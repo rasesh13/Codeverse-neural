@@ -142,14 +142,14 @@ const CampusScrollCanvas: React.FC<CampusScrollCanvasProps> = ({
       : weatherScenario === 'storm'
         ? '#cbd5e1'
         : weatherScenario === 'monsoon'
-          ? '#dbe3ee'
+          ? '#d6dfec'
           : weatherScenario === 'winter'
-            ? '#e6eef7'
-            : '#edf2f8';
+            ? '#dfe8f4'
+            : '#e4ebf5';
 
   const fallback = (
-    <div className="fixed inset-0 z-0 bg-[#edf2f8] surya-arch-grid">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_45%,rgba(217,119,6,0.08),transparent_55%)]" />
+    <div className="fixed inset-0 z-0 bg-[#e4ebf5] surya-arch-grid">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_45%,rgba(8,145,178,0.08),transparent_55%)]" />
     </div>
   );
 

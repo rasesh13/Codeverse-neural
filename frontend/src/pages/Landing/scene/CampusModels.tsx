@@ -667,7 +667,7 @@ const AdministrationBlock: React.FC<{
       {/* Stepped Podium */}
       <mesh position={[0, 0.35, 0]} castShadow receiveShadow>
         <boxGeometry args={[7.2, 0.7, 5.4]} />
-        <meshStandardMaterial color="#e3ebf5" roughness={0.75} metalness={0.02} />
+        <meshStandardMaterial color="#dce4f1" roughness={0.75} metalness={0.02} />
       </mesh>
       {/* Central Tiered Tower */}
       <mesh position={[0, 2.7, -0.2]} castShadow receiveShadow>
