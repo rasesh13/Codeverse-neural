@@ -2,6 +2,7 @@ import csv
 import io
 from datetime import datetime
 from typing import Any, Dict, List, Optional
+from xml.sax.saxutils import escape as xml_escape
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
@@ -22,6 +23,7 @@ from backend.models.base import utc_now
 from backend.models.decision_log import DecisionLog
 from backend.models.digital_twin import Site
 from backend.models.telemetry import TelemetryPoint, TelemetryQuality
+from backend.services.ai_service import generate_pdf_executive_summary
 
 
 class ExportService:
@@ -247,12 +249,20 @@ class ExportService:
         site_id: int,
         from_dt: Optional[datetime] = None,
         to_dt: Optional[datetime] = None,
+        ai_api_key: Optional[str] = None,
     ) -> bytes:
         """Generates executive PDF summary report using ReportLab."""
         site, decisions, quality = await self._fetch_site_and_decisions(
             site_id, from_dt, to_dt
         )
         stats = await self.get_export_stats(site_id, from_dt, to_dt)
+        ai_summary = await generate_pdf_executive_summary(
+            api_key=ai_api_key,
+            site_name=site.name,
+            stats=stats,
+            decisions=decisions,
+            quality=quality,
+        )
         buffer = io.BytesIO()
 
         doc = SimpleDocTemplate(
@@ -358,6 +368,25 @@ class ExportService:
         )
         elements.append(kpi_table)
         elements.append(Spacer(1, 12))
+
+        if ai_summary:
+            elements.append(
+                Paragraph(
+                    "AI Executive Summary (DeepSeek V4.1 Flash via Command Code)",
+                    heading2_style,
+                )
+            )
+            ai_html = xml_escape(ai_summary).replace("\n\n", "<br/><br/>").replace("\n", " ")
+            ai_box = Table([[Paragraph(ai_html, body_style)]], colWidths=[540])
+            ai_box.setStyle(
+                TableStyle([
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F0F9FF")),
+                    ("BOX", (0, 0), (-1, -1), 1, colors.HexColor("#BAE6FD")),
+                    ("PADDING", (0, 0), (-1, -1), 10),
+                ])
+            )
+            elements.append(ai_box)
+            elements.append(Spacer(1, 12))
 
         # Decision Breakdown Section
         elements.append(Paragraph("Optimization Breakdown by Category", heading2_style))
