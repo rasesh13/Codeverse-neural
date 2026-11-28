@@ -10,7 +10,7 @@ Related: [installation-and-setup.md](installation-and-setup.md) · [deployment.m
 
 ### `ModuleNotFoundError: No module named 'pandas'` (or `lightgbm` / `xgboost`) at startup or in tests (confirmed)
 
-- **Cause:** `backend/main.py` imports `routes_forecast`, which imports `agnitia_ml_forecaster`, which imports pandas, joblib and the ML libraries. These are listed in `requirements.txt` but not in `pyproject.toml`.
+- **Cause:** `backend/main.py` imports `routes_forecast`, which imports `surya_ml_forecaster`, which imports pandas, joblib and the ML libraries. These are listed in `requirements.txt` but not in `pyproject.toml`.
 - **Fix:** `pip install -r requirements.txt` into the active virtualenv.
 
 ### `ModuleNotFoundError: No module named 'training'` (confirmed in Docker; potential elsewhere)
@@ -66,7 +66,7 @@ A cycle is marked degraded when the forecast is degraded, overall telemetry qual
 
 ### Forecast metrics look "too round", or `models_count` is 18 with no model files (confirmed)
 
-The model directory is hard-coded to `D:\codes\model files for agnitia hack it`. Without it, dummy models and generated metrics are used. See [ml-and-forecasting.md](ml-and-forecasting.md).
+The model directory is hard-coded to `D:\codes\model files for surya`. Without it, dummy models and generated metrics are used. See [ml-and-forecasting.md](ml-and-forecasting.md).
 
 ### The database keeps growing (confirmed)
 

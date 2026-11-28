@@ -7,7 +7,7 @@ four primary renewable operating regions:
   4. deccan_plateau (Bengaluru / Pavagada, Karnataka) - Major hybrid solar-wind parks
 
 Saves aligned weather data to:
-  D:\\codes\\datasets for agnitia hack it\\regional_weather\\
+  D:\\codes\\datasets for surya\\regional_weather\\
 """
 import json
 import time
@@ -15,7 +15,7 @@ import urllib.request
 from pathlib import Path
 import pandas as pd
 
-WEATHER_DIR = Path(r"D:\codes\datasets for agnitia hack it\regional_weather")
+WEATHER_DIR = Path(r"D:\codes\datasets for surya\regional_weather")
 WEATHER_DIR.mkdir(parents=True, exist_ok=True)
 
 REGIONS = {
@@ -78,7 +78,7 @@ def fetch_regional_weather(region_id: str, cfg: dict, start_date: str = "2024-01
         f"diffuse_radiation,shortwave_radiation,wind_speed_10m,wind_direction_10m,cloud_cover"
     )
 
-    req = urllib.request.Request(url, headers={"User-Agent": "AgnitiaVPP/2.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "SuryaVPP/2.0"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         data = json.loads(resp.read().decode())
 
@@ -115,7 +115,7 @@ def main():
         except Exception as e:
             print(f"Error fetching {r_id}: {e}")
 
-    print("\nRegional NWP Weather Archive successfully built in D:\\codes\\datasets for agnitia hack it\\regional_weather\\")
+    print("\nRegional NWP Weather Archive successfully built in D:\\codes\\datasets for surya\\regional_weather\\")
 
 
 if __name__ == "__main__":

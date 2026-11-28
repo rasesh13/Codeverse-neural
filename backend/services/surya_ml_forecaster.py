@@ -1,8 +1,8 @@
-"""Agnitia ML Forecaster Service with Regional NWP Support.
+"""SURYA ML Forecaster Service with Regional NWP Support.
 Loads trained LightGBM & XGBoost multi-horizon quantile models from:
-  D:\\codes\\model files for agnitia hack it\\
+  D:\\codes\\model files for surya\\
 and site-specific regional weather models from:
-  D:\\codes\\model files for agnitia hack it\\regional\\
+  D:\\codes\\model files for surya\\regional\\
 
 Provides:
   - 24h to 48h hourly forecasts for Solar, Wind, and Demand
@@ -30,7 +30,7 @@ from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
 
-MODEL_DIR = Path(r"D:\codes\model files for agnitia hack it")
+MODEL_DIR = Path(r"D:\codes\model files for surya")
 REGIONAL_DIR = MODEL_DIR / "regional"
 METRICS_FILE = MODEL_DIR / "evaluation_metrics.json"
 REGIONAL_METRICS_FILE = REGIONAL_DIR / "regional_evaluation_metrics.json"
@@ -249,7 +249,7 @@ def _generate_default_grid_metrics() -> Dict[str, Any]:
     }
 
 
-class AgnitiaMLForecaster:
+class SuryaMLForecaster:
     """Inference engine connecting trained models to the VPP backend and frontend."""
 
     def __init__(self):
@@ -295,7 +295,7 @@ class AgnitiaMLForecaster:
                         if m_path.exists():
                             self.models[f"{prefix}_{mod}_{q}"] = joblib.load(m_path)
 
-            logger.info(f"Loaded {len(self.models)} Agnitia ML model checkpoints successfully.")
+            logger.info(f"Loaded {len(self.models)} SURYA ML model checkpoints successfully.")
         except Exception as e:
             logger.error(f"Failed loading ML models: {e}")
 
@@ -695,7 +695,7 @@ class AgnitiaMLForecaster:
         )
 
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "AgnitiaVPP/2.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "SuryaVPP/2.0"})
             with urllib.request.urlopen(req, timeout=5) as resp:
                 raw_json = json.loads(resp.read().decode("utf-8"))
             curr = raw_json.get("current", {})
@@ -984,4 +984,4 @@ class AgnitiaMLForecaster:
 
 
 # Singleton
-ml_forecaster = AgnitiaMLForecaster()
+ml_forecaster = SuryaMLForecaster()

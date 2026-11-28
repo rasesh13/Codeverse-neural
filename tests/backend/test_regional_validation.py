@@ -6,12 +6,12 @@ Tests:
   4. Accuracy metrics and empirical coverage validity.
 """
 import pytest
-from backend.services.agnitia_ml_forecaster import AgnitiaMLForecaster
+from backend.services.surya_ml_forecaster import SuryaMLForecaster
 
 
 @pytest.fixture(scope="module")
 def forecaster():
-    f = AgnitiaMLForecaster()
+    f = SuryaMLForecaster()
     return f
 
 

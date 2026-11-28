@@ -46,7 +46,7 @@ The package also imports `training/step5_test_and_train_custom_region.py` from `
 
 Importing `backend.main` also has side effects:
 
-- `agnitia_ml_forecaster.ml_forecaster` loads the model files at import time.
+- `surya_ml_forecaster.ml_forecaster` loads the model files at import time.
 - `training/step5_...` creates its output directories at import time (`mkdir` on `D:\...`, falling back to relative `datasets/` and `model_files/`).
 
 On shutdown, the lifespan stops the ML stream, stops the scheduler (waiting up to 5 s for it to finish) and disposes the DB engine.
@@ -100,7 +100,7 @@ Many settings are declared but not read by runtime code: the adapter settings, a
 | `load_advisor.py` | `LoadAdvisor` | Recommends moving flexible building load into forecast surplus windows | decision manager (only when building configs are passed) |
 | `digital_twin_store.py` | `DigitalTwinStore`, `CampusAggregate` | Campus totals from asset states; snapshot ingestion | twin routes, decision manager, ML sync |
 | `telemetry_quality.py` | functions | Unit normalisation, plausibility, stale/missing classification | adapters and tests only |
-| `agnitia_ml_forecaster.py` | `AgnitiaMLForecaster` (`ml_forecaster` singleton) | Model loading, `forecast_48h`, `predict_realtime_point`, `get_realtime_weather` | forecast and twin routes, ML sync |
+| `surya_ml_forecaster.py` | `SuryaMLForecaster` (`ml_forecaster` singleton) | Model loading, `forecast_48h`, `predict_realtime_point`, `get_realtime_weather` | forecast and twin routes, ML sync |
 | `ml_microgrid_sync.py` | `MLMicrogridSyncService` (`ml_sync_service` singleton) | Reset to zero, apply ML prediction, fluctuation step and stream, comparison | lifespan, forecast and twin routes |
 | `export_service.py` | `ExportService` | Stats, CSV (with `#` comment disclosures), PDF via ReportLab | export routes |
 | `auth_crypto.py` | `hash_password`, `verify_password`, `create_access_token`, `decode_access_token` | Argon2id (time 3, memory 64 MiB, parallelism 4), HS256 JWT | auth, deps, ws |

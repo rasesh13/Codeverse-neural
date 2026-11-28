@@ -21,8 +21,8 @@ Related: [environment-configuration.md](environment-configuration.md) · [troubl
 ## 2. Clone
 
 ```bash
-git clone https://github.com/rasesh13/Agnitia-hack-it.git
-cd Agnitia-hack-it
+git clone https://github.com/rasesh13/Codeverse-neural.git
+cd Codeverse-neural
 ```
 
 ## 3. Backend

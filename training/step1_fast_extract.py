@@ -1,7 +1,7 @@
 """STEP 1: Ultra-fast streaming extractor for SCADA Excel files.
 Aggregates 1s / 5min rows directly to 1-hour resolution per file, caches to parquet,
 and produces the unified dataset in:
-D:\\codes\\model files for agnitia hack it\\processed\\hourly_energy_2021_2025.parquet
+D:\\codes\\model files for surya\\processed\\hourly_energy_2021_2025.parquet
 """
 import io
 import re
@@ -16,8 +16,8 @@ import numpy as np
 import pandas as pd
 import openpyxl
 
-ZIP_PATH = Path(r"D:\codes\datasets for agnitia hack it\Electricity Demand, Solar and Wind Generation Data.zip")
-MODEL_DIR = Path(r"D:\codes\model files for agnitia hack it")
+ZIP_PATH = Path(r"D:\codes\datasets for surya\Electricity Demand, Solar and Wind Generation Data.zip")
+MODEL_DIR = Path(r"D:\codes\model files for surya")
 OUT_DIR = MODEL_DIR / "processed"
 CACHE_DIR = OUT_DIR / "cache"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)

@@ -33,7 +33,7 @@
 
 ## 1. The one-paragraph version
 
-**SURYA** stands for **S**mart **U**nified **R**enewable **Y**ield **A**utomation. It is an energy-management platform for **campus microgrids** — the combination of rooftop solar panels, wind turbines, battery storage, campus buildings, and a connection to the public electricity grid that you find on a modern university campus. SURYA keeps a **live digital twin** of every energy asset, **forecasts** how much sun and wind power will be available over the next 48 hours, and every 10 seconds runs an **explainable optimiser** that decides the best way to move energy around while balancing **cost** against **carbon emissions** — and it always refuses to do anything that would endanger critical loads like a research lab. The results are shown in a **React web console**, a **3D campus simulator**, and an **Android app** that pushes alerts to an operator's phone. It was built for the **Agnitia Hackathon 2026** by a 3-person team.
+**SURYA** stands for **S**mart **U**nified **R**enewable **Y**ield **A**utomation. It is an energy-management platform for **campus microgrids** — the combination of rooftop solar panels, wind turbines, battery storage, campus buildings, and a connection to the public electricity grid that you find on a modern university campus. SURYA keeps a **live digital twin** of every energy asset, **forecasts** how much sun and wind power will be available over the next 48 hours, and every 10 seconds runs an **explainable optimiser** that decides the best way to move energy around while balancing **cost** against **carbon emissions** — and it always refuses to do anything that would endanger critical loads like a research lab. The results are shown in a **React web console**, a **3D campus simulator**, and an **Android app** that pushes alerts to an operator's phone. It was built by a 3-person team.
 
 ---
 
@@ -608,7 +608,7 @@ This is the path that actually drives decisions in production. It is simple, exp
 
 ### 9.2 Path B — the ML forecaster (the fancy one)
 
-`agnitia_ml_forecaster.py` → the `ml_forecaster` singleton
+`surya_ml_forecaster.py` → the `ml_forecaster` singleton
 
 - Horizon: **48 hours, hourly**
 - Models: **LightGBM** and **XGBoost quantile regressors**, three each (P10 / P50 / P90) for three targets (solar, wind, demand)
@@ -634,7 +634,7 @@ Point forecasts hide risk. Quantile bands make risk visible. If P10 and P90 are 
 ### 9.4 The model loading problem (be honest about this)
 
 ```python
-MODEL_DIR = Path(r"D:\codes\model files for agnitia hack it")
+MODEL_DIR = Path(r"D:\codes\model files for surya")
 ```
 
 **No model artifacts are committed to the repository.** On any machine without that exact Windows path — including Render, Docker, CI, and your laptop — this happens:
@@ -1197,10 +1197,10 @@ Use this verbatim if someone asks "so what did you build?"
 | Fact | Value |
 |---|---|
 | **Full name** | SURYA — Smart Unified Renewable Yield Automation |
-| **Built for** | Agnitia Hackathon 2026 |
-| **Team** | `rasesh13` (200 commits — simulator, Android, styling), `Kunal-669` (94 — architecture, DB, optimisers), `daksh nagar` (22 — ML, telemetry sync, NWP) |
+| **Platform** | SURYA Operations Platform 2026 |
+| **Team** | `rasesh13` (simulator, Android, styling), `Kunal-669` (architecture, DB, optimisers), `daksh nagar` (ML, telemetry sync, NWP) |
 | **Total commits** | 316 |
-| **Repo** | `github.com/rasesh13/Agnitia-hack-it` |
+| **Repo** | `github.com/rasesh13/Codeverse-neural` |
 | **License** | **None** — no LICENSE file. Prior README said "Proprietary and Confidential." Ask the owner before reuse. |
 | **Backend** | FastAPI, Python 3.11+, SQLAlchemy 2 async, Alembic, Pydantic v2, PyJWT, Argon2, ReportLab |
 | **Database** | PostgreSQL (asyncpg) prod / SQLite (aiosqlite) dev — **14 tables**, 2 migrations |

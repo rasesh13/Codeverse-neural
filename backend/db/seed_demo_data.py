@@ -4,7 +4,7 @@ Initializes and seeds:
   - Campus Site (VIT Bhopal University - Kothri Kalan Microgrid)
   - 8 Connected Assets (300 kW Solar PV, 120 kW Wind Turbines, 500 kWh BESS, Academic Blocks, MPMKVVCL 11kV Grid)
   - Building Criticality Configurations & Battery Boundaries
-  - Live Initial Telemetry & States calibrated to Agnitia ML Model (Central India - Bhopal)
+  - Live Initial Telemetry & States calibrated to SURYA ML Model (Central India - Bhopal)
   - Initial Optimization Decision Cycles & Alternatives
 """
 import asyncio
@@ -29,7 +29,7 @@ from backend.models.telemetry import (
     TelemetryQuality,
 )
 from backend.models.user import User, UserRole
-from backend.services.agnitia_ml_forecaster import ml_forecaster
+from backend.services.surya_ml_forecaster import ml_forecaster
 from backend.services.auth_crypto import hash_password
 from backend.services.decision_manager import DecisionManager
 

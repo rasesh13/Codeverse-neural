@@ -6,7 +6,7 @@ Multi-Model Comparison & Quantile Uncertainty Pipeline:
   4. Accuracy metrics: MAE, RMSE, MAPE, R^2, and [P10, P90] Empirical Coverage Rate
 
 Saves all artifacts directly to:
-  D:\\codes\\model files for agnitia hack it\\
+  D:\\codes\\model files for surya\\
 """
 import json
 import math
@@ -21,8 +21,8 @@ import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 import xgboost as xgb
 
-DATA_PATH = Path(r"D:\codes\model files for agnitia hack it\processed\hourly_energy_2021_2025.parquet")
-MODEL_DIR = Path(r"D:\codes\model files for agnitia hack it")
+DATA_PATH = Path(r"D:\codes\model files for surya\processed\hourly_energy_2021_2025.parquet")
+MODEL_DIR = Path(r"D:\codes\model files for surya")
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
 

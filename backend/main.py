@@ -395,7 +395,7 @@ def create_app() -> FastAPI:
     </div>
 
     <footer>
-      SURYA Operations Platform &copy; 2026 &bull; Agnitia Hackathon
+      SURYA Operations Platform &copy; 2026
     </footer>
   </div>
 </body>

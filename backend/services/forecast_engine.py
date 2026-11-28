@@ -176,7 +176,7 @@ class ForecastEngine:
 
         ml_forecast = None
         try:
-            from backend.services.agnitia_ml_forecaster import ml_forecaster
+            from backend.services.surya_ml_forecaster import ml_forecaster
             if ml_forecaster.is_ready():
                 ml_forecast = ml_forecaster.forecast_48h(region_id="central_india_mp_bhopal", start_dt=now_dt)
         except Exception:

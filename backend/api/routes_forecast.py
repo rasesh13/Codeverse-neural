@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.db.database import get_db, get_session_maker
-from backend.services.agnitia_ml_forecaster import ForecastResponse, RegionInfo, ml_forecaster
+from backend.services.surya_ml_forecaster import ForecastResponse, RegionInfo, ml_forecaster
 from backend.services.ml_microgrid_sync import ml_sync_service
 from training.step5_test_and_train_custom_region import train_and_evaluate_region
 
@@ -105,10 +105,10 @@ async def train_new_region(payload: TrainRegionRequest):
 @router.get("/site-metrics")
 async def get_site_sensor_metrics():
     """Retrieve fine-grained inverter and turbine sensor benchmarks (Plant 1 Inverter & Commercial Wind Turbine)."""
-    from backend.services.agnitia_ml_forecaster import MODEL_DIR
+    from backend.services.surya_ml_forecaster import MODEL_DIR
     site_metrics_file = MODEL_DIR / "site_models" / "site_evaluation_metrics.json"
     if not site_metrics_file.exists():
-        site_metrics_file = Path(r"D:\codes\model files for agnitia hack it\site_models\site_evaluation_metrics.json")
+        site_metrics_file = Path(r"D:\codes\model files for surya\site_models\site_evaluation_metrics.json")
     if site_metrics_file.exists():
         import json
         with open(site_metrics_file, "r") as f:

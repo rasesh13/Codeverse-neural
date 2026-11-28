@@ -9,7 +9,7 @@ Covers all 4 operating regions:
   4. deccan_hybrid_karnataka
 
 Saves regional model checkpoints and benchmarks to:
-  D:\\codes\\model files for agnitia hack it\\regional\\
+  D:\\codes\\model files for surya\\regional\\
 """
 import json
 import math
@@ -22,8 +22,8 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
-DATA_DIR = Path(r"D:\codes\datasets for agnitia hack it\regional_weather")
-MODEL_OUT_DIR = Path(r"D:\codes\model files for agnitia hack it\regional")
+DATA_DIR = Path(r"D:\codes\datasets for surya\regional_weather")
+MODEL_OUT_DIR = Path(r"D:\codes\model files for surya\regional")
 MODEL_OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 

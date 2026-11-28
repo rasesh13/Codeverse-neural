@@ -23,7 +23,7 @@ Security issues are tracked separately in [security.md](security.md). Everything
 | Hardware adapters (REST/Modbus/MQTT) | **Partial**: implemented and tested, but not wired | `backend/adapters/` |
 | Telemetry quality evaluation | **Partial**: used only by adapters and tests | `telemetry_quality.py` |
 | Live telemetry | Simulation-backed: ML or dummy P50 plus noise from real weather | `ml_microgrid_sync.py` |
-| ML forecasting | **Partial**: models load only from a developer's local `D:\` path; deployed instances use dummy models | `agnitia_ml_forecaster.py` |
+| ML forecasting | **Partial**: models load only from a developer's local `D:\` path; deployed instances use dummy models | `surya_ml_forecaster.py` |
 | Server-side alerting (`alert` WebSocket events, threshold evaluation) | **Not implemented**: thresholds are stored but never evaluated; the mobile app evaluates rules on the device | `routes_settings.py`, `mobile/src/lib/alerts.ts` |
 | Data retention and purging | **Not implemented** | settings exist; no job |
 | User and role management API | **Not implemented** | |
@@ -55,7 +55,7 @@ Security issues are tracked separately in [security.md](security.md). Everything
 
 ## 3. Technical debt
 
-- **Hard-coded machine paths:** `D:\codes\...` in `agnitia_ml_forecaster.py`, `routes_forecast.py` and every `training/` script.
+- **Hard-coded machine paths:** `D:\codes\...` in `surya_ml_forecaster.py`, `routes_forecast.py` and every `training/` script.
 - **Single-process state:** the E-stop flag, WebSocket hub, rate limiter, ML stream and policy changes all live in process memory.
 - **Blocking I/O on the event loop:** the `urllib` weather fetch and synchronous training.
 - **Frontend:**

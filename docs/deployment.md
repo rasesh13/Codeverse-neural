@@ -31,7 +31,7 @@ flowchart TB
 
 In the hosted topology the browser talks to Render directly. The console finds the backend through the build-time `VITE_API_URL`, and the backend must list the Vercel origin in `CORS_ORIGINS`. In the Compose topology nginx serves the SPA and proxies `/api/`, `/ws` and `/health` to the backend on the same origin, so no CORS setup is needed.
 
-Live URLs: `render.yaml` and the backend's root page refer to `https://surya-sim.vercel.app` and `https://agnitia-hack-it.vercel.app` as console origins. **This audit did not verify that these deployments are currently live**, and it did not find the Render backend's URL in the repository.
+Live URLs: `render.yaml` and the backend's root page refer to `https://surya-sim.vercel.app` and `https://Codeverse-neural.vercel.app` as console origins. **This audit did not verify that these deployments are currently live**, and it did not find the Render backend's URL in the repository.
 
 ## 2. Backend on Render (`render.yaml`)
 

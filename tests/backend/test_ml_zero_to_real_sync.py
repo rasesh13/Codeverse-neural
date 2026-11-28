@@ -3,7 +3,7 @@ import pytest
 from backend.db.database import get_session_maker, init_db
 from backend.models.digital_twin import Asset
 from backend.models.telemetry import AssetCurrentState
-from backend.services.agnitia_ml_forecaster import ml_forecaster
+from backend.services.surya_ml_forecaster import ml_forecaster
 from backend.services.ml_microgrid_sync import ml_sync_service
 from sqlalchemy import select
 

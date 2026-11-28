@@ -3,7 +3,7 @@
 SURYA has two forecasting paths:
 
 1. **Heuristic campus forecast** (`backend/services/forecast_engine.py`). Used inside every decision cycle: 4 h at 15 min resolution, built from a diurnal solar factor and persistence of current values. It needs no model files.
-2. **ML forecaster** (`backend/services/agnitia_ml_forecaster.py`). LightGBM and XGBoost quantile models (P10/P50/P90) trained offline by the scripts in `training/`. It powers the `/api/v1/forecast/*` routes, the Forecast page and the live fluctuation stream.
+2. **ML forecaster** (`backend/services/surya_ml_forecaster.py`). LightGBM and XGBoost quantile models (P10/P50/P90) trained offline by the scripts in `training/`. It powers the `/api/v1/forecast/*` routes, the Forecast page and the live fluctuation stream.
 
 Related: [workflows.md](workflows.md#ml-fluctuation-stream-the-source-of-live-values) · [api-reference.md](api-reference.md#10-forecasting-and-ml-apiv1forecast)
 
@@ -11,10 +11,10 @@ Related: [workflows.md](workflows.md#ml-fluctuation-stream-the-source-of-live-va
 
 ## 1. Model artifacts and loading
 
-`AgnitiaMLForecaster._load_artifacts()` runs when `backend.services.agnitia_ml_forecaster` is imported (`ml_forecaster` is a module singleton). It reads from a **hard-coded absolute Windows path**:
+`SuryaMLForecaster._load_artifacts()` runs when `backend.services.surya_ml_forecaster` is imported (`ml_forecaster` is a module singleton). It reads from a **hard-coded absolute Windows path**:
 
 ```python
-MODEL_DIR = Path(r"D:\codes\model files for agnitia hack it")
+MODEL_DIR = Path(r"D:\codes\model files for surya")
 REGIONAL_DIR = MODEL_DIR / "regional"
 ```
 

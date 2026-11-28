@@ -24,7 +24,7 @@ from backend.db.repositories.twin_repo import TwinRepository
 from backend.models.base import utc_now
 from backend.models.digital_twin import Asset
 from backend.models.telemetry import AssetCurrentState, TelemetryPoint, TelemetryQuality
-from backend.services.agnitia_ml_forecaster import ml_forecaster
+from backend.services.surya_ml_forecaster import ml_forecaster
 from backend.services.decision_manager import DecisionManager
 from backend.services.digital_twin_store import CampusAggregate, DigitalTwinStore
 from backend.ws import ws_manager

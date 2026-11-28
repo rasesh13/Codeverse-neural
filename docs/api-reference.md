@@ -521,7 +521,7 @@ All routes here are **public**. Model files are loaded from a hard-coded local W
 | `POST /fluctuate-stream/stop`, `GET /fluctuate-stream/status` | | See §5 |
 | `GET /weather-live` | `region_id` | `{ region_id, weather, physics_baseline: { solar_physics_kw, wind_physics_kw, total_generation_kw }, streaming_status }` |
 
-Region IDs defined in `REGIONAL_COORDINATES` (`backend/services/agnitia_ml_forecaster.py`) are `central_india_mp_bhopal`, `western_india_gujarat`, `southern_india_tamil_nadu`, `northern_india_rajasthan` and `all_india_grid`. An unknown `region_id` falls back to the Bhopal coordinates for weather.
+Region IDs defined in `REGIONAL_COORDINATES` (`backend/services/surya_ml_forecaster.py`) are `central_india_mp_bhopal`, `western_india_gujarat`, `southern_india_tamil_nadu`, `northern_india_rajasthan` and `all_india_grid`. An unknown `region_id` falls back to the Bhopal coordinates for weather.
 
 `weather-live` and the fluctuation routes call the Open-Meteo API (`api.open-meteo.com`) with a 5 s timeout and a 60 s per-region cache. If the call fails, they use the last cached value or a time-of-day solar fallback (`"is_live_api": false`).
 

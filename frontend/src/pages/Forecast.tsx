@@ -489,7 +489,7 @@ export const Forecast: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <span className="rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-400 border border-amber-500/20">
-              Agnitia AI Forecasting Engine
+              SURYA AI Forecasting Engine
             </span>
             <span className="text-xs text-slate-400 font-mono">
               {horizonHours}-Hour Horizon • LightGBM + Physics Baseline
@@ -753,7 +753,7 @@ export const Forecast: React.FC = () => {
                 Model Comparison
               </span>
               <h2 className="text-base font-bold text-white">
-                Simple Baseline vs. Agnitia Gradient-Boosted ML Model
+                Simple Baseline vs. SURYA Gradient-Boosted ML Model
               </h2>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
@@ -773,7 +773,7 @@ export const Forecast: React.FC = () => {
               <tr className="border-b border-slate-800 text-slate-400 font-semibold uppercase text-[10px] tracking-wider">
                 <th className="pb-3">Model Dimension</th>
                 <th className="pb-3 text-slate-300">Simple Physical Baseline</th>
-                <th className="pb-3 text-amber-400">Agnitia LightGBM ML Model</th>
+                <th className="pb-3 text-amber-400">SURYA LightGBM ML Model</th>
                 <th className="pb-3 text-right text-emerald-400">Performance Improvement</th>
               </tr>
             </thead>
