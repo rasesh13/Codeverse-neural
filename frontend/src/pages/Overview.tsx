@@ -169,7 +169,7 @@ export const Overview: React.FC = () => {
           <button
             onClick={() => refresh()}
             disabled={isLoading}
-            className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2 text-sm font-semibold text-slate-100 transition-all hover:bg-slate-700 disabled:opacity-50"
+            className="surya-neu-pill-light flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#0f172a] disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -180,7 +180,7 @@ export const Overview: React.FC = () => {
               onClick={handleForceCycle}
               disabled={isTriggeringCycle}
               title="Ask the optimizer to decide again right now"
-              className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-emerald-600/20 transition-all hover:from-emerald-500 hover:to-teal-500 disabled:opacity-50"
+              className="surya-neu-pill-dark flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#ffffff] disabled:opacity-50"
             >
               <Play className={`h-4 w-4 ${isTriggeringCycle ? 'animate-spin' : ''}`} />
               <span>{isTriggeringCycle ? 'Running...' : 'Run Optimizer Now'}</span>
@@ -474,33 +474,35 @@ const campusStatus = (gridKw: number, batteryKw: number, renewableShare: number)
 
 // Large ring showing how much of the campus load solar and wind are covering.
 const ShareRing: React.FC<{ percent: number }> = ({ percent }) => {
-  const radius = 70;
+  const radius = 66;
   const circumference = 2 * Math.PI * radius;
   const color = percent >= 75 ? '#059669' : percent >= 30 ? '#d97706' : '#dc2626';
   return (
-    <div className="relative h-44 w-44 shrink-0 rounded-full bg-[#eaf0f8] p-2 shadow-[inset_6px_6px_14px_rgba(148,169,198,0.28),inset_-6px_-6px_14px_rgba(255,255,255,0.95)]">
-      <svg viewBox="0 0 160 160" className="h-full w-full -rotate-90">
-        <circle cx="80" cy="80" r={radius} fill="none" stroke="#dce6f2" strokeWidth="14" />
-        <circle
-          cx="80"
-          cy="80"
-          r={radius}
-          fill="none"
-          stroke={color}
-          strokeWidth="14"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference * (1 - percent / 100)}
-          style={{ transition: 'stroke-dashoffset 0.8s ease, stroke 0.8s ease' }}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-display text-5xl font-bold tabular-nums text-white">{percent.toFixed(0)}%</span>
-        <span className="mt-1 flex items-center gap-1 text-sm font-semibold text-slate-300">
-          <Sun className="h-4 w-4 text-amber-400" />
-          <Wind className="h-4 w-4 text-sky-400" />
-          renewable
-        </span>
+    <div className="relative flex h-44 w-44 shrink-0 items-center justify-center rounded-full border border-white/60 bg-[#e4ebf5] p-2 shadow-[-8px_-8px_18px_rgba(255,255,255,0.92),8px_8px_18px_rgba(162,177,198,0.54)]">
+      <div className="relative flex h-full w-full items-center justify-center rounded-full bg-[#dfe7f2] p-1 shadow-[inset_5px_5px_10px_rgba(162,177,198,0.48),inset_-5px_-5px_10px_rgba(255,255,255,0.92)]">
+        <svg viewBox="0 0 160 160" className="h-full w-full -rotate-90">
+          <circle cx="80" cy="80" r={radius} fill="none" stroke="rgba(148,163,184,0.22)" strokeWidth="12" />
+          <circle
+            cx="80"
+            cy="80"
+            r={radius}
+            fill="none"
+            stroke={color}
+            strokeWidth="12"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={circumference * (1 - percent / 100)}
+            style={{ transition: 'stroke-dashoffset 0.8s ease, stroke 0.8s ease' }}
+          />
+        </svg>
+        <div className="absolute flex h-[106px] w-[106px] flex-col items-center justify-center rounded-full border border-white/65 bg-gradient-to-br from-[#ecf1f9] to-[#dce4f1] shadow-[-5px_-5px_12px_rgba(255,255,255,0.92),5px_5px_12px_rgba(162,177,198,0.50)]">
+          <span className="font-display text-4xl font-bold tabular-nums text-white">{percent.toFixed(0)}%</span>
+          <span className="mt-0.5 flex items-center gap-1 text-[11px] font-semibold text-slate-300">
+            <Sun className="h-3.5 w-3.5 text-amber-400" />
+            <Wind className="h-3.5 w-3.5 text-sky-400" />
+            renewable
+          </span>
+        </div>
       </div>
     </div>
   );

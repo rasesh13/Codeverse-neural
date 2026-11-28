@@ -131,7 +131,7 @@ export const Reports: React.FC = () => {
           <button
             onClick={() => handleDownload('csv')}
             disabled={downloading !== null}
-            className="surya-clay-pill-light disabled:opacity-60 flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#0b1220]"
+            className="surya-neu-pill-light disabled:opacity-60 flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#0f172a]"
           >
             <FileSpreadsheet className="h-4 w-4 text-[#059669]" strokeWidth={1.5} />
             <span>{downloading === 'csv' ? 'Preparing CSV...' : 'Export CSV'}</span>
@@ -141,7 +141,7 @@ export const Reports: React.FC = () => {
           <button
             onClick={() => handleDownload('pdf')}
             disabled={downloading !== null}
-            className="surya-clay-pill-dark disabled:opacity-60 flex items-center gap-1.5 px-5 py-2.5 text-xs font-bold text-[#ffffff]"
+            className="surya-neu-pill-dark disabled:opacity-60 flex items-center gap-1.5 px-5 py-2.5 text-xs font-bold text-[#ffffff]"
           >
             <FileText className="h-4 w-4 text-[#ffffff]" strokeWidth={1.5} />
             <span>{downloading === 'pdf' ? 'Preparing PDF...' : 'Executive PDF Report'}</span>

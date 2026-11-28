@@ -112,7 +112,7 @@ export const DigitalTwin: React.FC = () => {
           <button
             onClick={() => refresh()}
             disabled={isLoading}
-            className="surya-clay-pill-light flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#0b1220] disabled:opacity-50"
+            className="surya-neu-pill-light flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#0f172a] disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} strokeWidth={1.5} />
             <span>Refresh State</span>
@@ -126,17 +126,17 @@ export const DigitalTwin: React.FC = () => {
         className={
           simulatorFullscreen
             ? 'fixed inset-0 z-[100] bg-black'
-            : 'surya-clay-surface overflow-hidden'
+            : 'surya-neu-surface overflow-hidden'
         }
       >
         {!simulatorFullscreen && (
           <div className="flex items-center justify-between border-b border-slate-900/[0.06] px-5 py-3.5">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#ecfdf5] text-[#059669] shadow-inner">
+              <div className="surya-neu-socket flex h-8 w-8 items-center justify-center rounded-xl text-[#059669]">
                 <Box className="h-4 w-4" strokeWidth={1.5} />
               </div>
               <div>
-                <h2 className="text-sm font-bold uppercase tracking-wider text-[#0b1220]">3D Campus Simulator</h2>
+                <h2 className="text-sm font-bold uppercase tracking-wider text-[#0f172a]">3D Campus Simulator</h2>
                 <p className="text-[11px] text-slate-500">
                   VIT Bhopal University • drag to orbit, scroll to zoom, use the top bar to jump to buildings
                 </p>
@@ -147,14 +147,14 @@ export const DigitalTwin: React.FC = () => {
                 href={SIMULATOR_URL.replace('embed=1', 'embed=0')}
                 target="_blank"
                 rel="noreferrer"
-                className="surya-clay-pill-light flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#0b1220]"
+                className="surya-neu-pill-light flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#0f172a]"
               >
                 <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
                 <span className="hidden sm:inline">New Tab</span>
               </a>
               <button
                 onClick={toggleSimulatorFullscreen}
-                className="surya-clay-pill-light flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#0b1220]"
+                className="surya-neu-pill-light flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#0f172a]"
               >
                 <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                 <span className="hidden sm:inline">Full Screen</span>

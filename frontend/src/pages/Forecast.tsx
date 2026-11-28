@@ -486,13 +486,13 @@ export const Forecast: React.FC = () => {
         {/* Controls: Horizon Toggle & Refresh */}
         <div className="flex flex-wrap items-center gap-3">
           {/* 24h vs 48h Horizon Toggle */}
-          <div className="flex items-center rounded-xl border border-slate-800 bg-slate-900/90 p-1 text-xs font-semibold">
+          <div className="surya-neu-recessed flex items-center gap-1 rounded-full p-1 text-xs font-semibold">
             <button
               onClick={() => setHorizonHours(24)}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-all ${
+              className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition-all ${
                 horizonHours === 24
-                  ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'surya-neu-pill-dark font-bold'
+                  : 'text-slate-600 hover:text-[#0f172a]'
               }`}
             >
               <Clock className="h-3.5 w-3.5" />
@@ -500,10 +500,10 @@ export const Forecast: React.FC = () => {
             </button>
             <button
               onClick={() => setHorizonHours(48)}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-all ${
+              className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition-all ${
                 horizonHours === 48
-                  ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'surya-neu-pill-dark font-bold'
+                  : 'text-slate-600 hover:text-[#0f172a]'
               }`}
             >
               <Clock className="h-3.5 w-3.5" />
@@ -514,7 +514,7 @@ export const Forecast: React.FC = () => {
           <button
             onClick={() => fetchForecast(selectedRegion)}
             disabled={loading}
-            className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2 text-xs font-semibold text-slate-200 transition-all hover:bg-slate-700 disabled:opacity-50"
+            className="surya-neu-pill-light flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#0f172a] disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -967,11 +967,11 @@ export const Forecast: React.FC = () => {
           )}
 
           {/* Visual Chart SVG */}
-          <div className="surya-clay-recessed relative w-full overflow-hidden p-3 pt-4">
+          <div className="surya-neu-recessed relative w-full overflow-hidden p-3 pt-4">
             {!hasSeries && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 text-center bg-[#e7eef7]/92">
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 text-center bg-[#dfe7f2]/92">
                 <LineChartIcon className="h-8 w-8 text-slate-400" strokeWidth={1.5} />
-                <span className="text-sm font-semibold text-[#0b1220]">No forecast data to plot yet</span>
+                <span className="text-sm font-semibold text-[#0f172a]">No forecast data to plot yet</span>
                 <span className="max-w-sm text-xs text-slate-500">The {horizonHours}-hour curves will appear here once the forecast models are loaded.</span>
               </div>
             )}

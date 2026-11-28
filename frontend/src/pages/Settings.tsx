@@ -272,10 +272,10 @@ export const Settings: React.FC = () => {
 
           <button
             onClick={() => setIsEmergencyModalOpen(true)}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-white shadow-lg transition-all active:scale-95 ${
+            className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-[#ffffff] shadow-[-4px_-4px_10px_rgba(255,255,255,0.85),5px_5px_12px_rgba(162,177,198,0.5)] transition-all active:scale-95 ${
               policy.emergency_stop_active
-                ? 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/30'
-                : 'bg-rose-600 hover:bg-rose-500 shadow-rose-600/30'
+                ? 'bg-[#059669] hover:bg-[#047857]'
+                : 'bg-[#e11d48] hover:bg-[#be123c]'
             }`}
           >
             <ShieldAlert className="h-4 w-4" />
@@ -468,7 +468,7 @@ export const Settings: React.FC = () => {
             <button
               type="submit"
               disabled={isSaving}
-              className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-2.5 text-xs font-bold text-slate-950 shadow-md shadow-emerald-500/20 transition-all hover:from-emerald-400 hover:to-teal-400 active:scale-95 disabled:opacity-50"
+              className="surya-neu-pill-dark flex items-center gap-2 px-6 py-2.5 text-xs font-bold text-[#ffffff] disabled:opacity-50"
             >
               <Save className="h-4 w-4" />
               <span>{isSaving ? 'Saving...' : 'Save Control Policy'}</span>
