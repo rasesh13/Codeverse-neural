@@ -21,7 +21,7 @@ REGIONAL_DIR = MODEL_DIR / "regional"
 | Artifact | Expected file |
 | --- | --- |
 | Grid models | `MODEL_DIR/{solar_mw,wind_mw,demand_mw}_{lgb,xgb}_{p10,p50,p90}.joblib` (18 files) |
-| Indore regional models | `REGIONAL_DIR/central_india_mp_indore_{solar_lgb,solar,wind_lgb,wind}_{p10,p50,p90}.joblib` |
+| Bhopal regional models | `REGIONAL_DIR/central_india_mp_bhopal_{solar_lgb,solar,wind_lgb,wind}_{p10,p50,p90}.joblib` |
 | Metrics | `MODEL_DIR/evaluation_metrics.json`, `REGIONAL_DIR/regional_evaluation_metrics.json` |
 | Feature list | `MODEL_DIR/feature_metadata.json` |
 
@@ -45,7 +45,7 @@ To use real models elsewhere, the path has to become configurable (see [limitati
 | `get_available_regions()` | `GET /forecast/regions` | `all_india_grid` plus the regions in the regional metrics |
 | `get_evaluation_metrics()` | `GET /forecast/metrics` | `metrics["results"]` |
 
-Regions with coordinates (`REGIONAL_COORDINATES`): Indore (300 kW solar / 120 kW wind), Gujarat, Tamil Nadu, Rajasthan, and an all-India reference.
+Regions with coordinates (`REGIONAL_COORDINATES`): Bhopal (300 kW solar / 120 kW wind), Gujarat, Tamil Nadu, Rajasthan, and an all-India reference.
 
 ## 3. Offline training pipeline (`training/`)
 

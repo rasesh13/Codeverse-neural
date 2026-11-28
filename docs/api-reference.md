@@ -330,7 +330,7 @@ The main dashboard payload:
 
 ```json
 {
-  "site": { "id": 1, "name": "VIT Bhopal University Microgrid", "timezone": "Asia/Kolkata", "jurisdiction": "Madhya Pradesh, India", "currency": "INR", "config_version": 1, "total_assets": 9 },
+  "site": { "id": 1, "name": "VIT Bhopal University (Kothri Kalan Microgrid)", "timezone": "Asia/Kolkata", "jurisdiction": "Madhya Pradesh, India", "currency": "INR", "config_version": 1, "total_assets": 9 },
   "aggregate": {
     "site_id": 1,
     "captured_at": "...",
@@ -377,7 +377,7 @@ These routes delegate to `ml_sync_service` (`backend/services/ml_microgrid_sync.
 | Route | Query params | Effect |
 | --- | --- | --- |
 | `POST /twin/reset-to-zero` | `site_id` | Writes `active_power_kw = 0` to every asset state and inserts telemetry points. Returns a per-asset summary. Raises `ValueError` (→ 500) if the site has no assets. |
-| `POST /twin/apply-ml-prediction` | `site_id`, `region_id` (default `central_india_mp_indore`), `simulate_daylight_peak` (default `true`) | Runs `ml_forecaster.predict_realtime_point`, writes setpoints to asset states, runs one decision cycle, and returns the prediction details. Its WebSocket broadcast always fails silently because of undefined variables (see [limitations-and-roadmap.md](limitations-and-roadmap.md)). |
+| `POST /twin/apply-ml-prediction` | `site_id`, `region_id` (default `central_india_mp_bhopal`), `simulate_daylight_peak` (default `true`) | Runs `ml_forecaster.predict_realtime_point`, writes setpoints to asset states, runs one decision cycle, and returns the prediction details. Its WebSocket broadcast always fails silently because of undefined variables (see [limitations-and-roadmap.md](limitations-and-roadmap.md)). |
 | `GET /twin/ml-comparison` | `site_id`, `region_id` | Side-by-side zero-baseline vs. ML values per asset |
 | `POST /twin/fluctuate-step` | `site_id`, `region_id` | Gets live weather, samples a stochastic step around the ML P50, writes states and telemetry, and broadcasts `twin_update` |
 | `POST /twin/fluctuate-stream/start` | `site_id`, `interval_seconds` (default 2.0, **no lower bound**), `region_id` | Starts the background loop if it is not already running; returns `{status: "started" or "already_running", ...}` |
@@ -508,7 +508,7 @@ All routes here are **public**. Model files are loaded from a hard-coded local W
 | Route | Params / body | Response |
 | --- | --- | --- |
 | `GET /regions` | | `RegionInfo[]`: `{ id, name, grid_emission_factor }` |
-| `GET /48h` | `region_id` (default `central_india_mp_indore`) | `ForecastResponse`: hourly baseline vs. ML P10/P50/P90 points, alerts, available regions, grid implications |
+| `GET /48h` | `region_id` (default `central_india_mp_bhopal`) | `ForecastResponse`: hourly baseline vs. ML P10/P50/P90 points, alerts, available regions, grid implications |
 | `GET /metrics` | | Evaluation metrics (`metrics["results"]`) |
 | `POST /reload` | | `{ status: "ok", ready, models_count }` |
 | `POST /train-region` | JSON `TrainRegionRequest`: `region_id`, `name`, `lat`, `lon`, `solar_pv_capacity_kw` (>0), `wind_capacity_kw` (>0), `grid_emission_factor` (default 0.74), `custom_file_path` (optional, **server-side file path**) | `{ status, message, report }`. Runs synchronously in the request (downloads weather, trains models). Failures return `500` with a string detail. |
@@ -521,7 +521,7 @@ All routes here are **public**. Model files are loaded from a hard-coded local W
 | `POST /fluctuate-stream/stop`, `GET /fluctuate-stream/status` | | See §5 |
 | `GET /weather-live` | `region_id` | `{ region_id, weather, physics_baseline: { solar_physics_kw, wind_physics_kw, total_generation_kw }, streaming_status }` |
 
-Region IDs defined in `REGIONAL_COORDINATES` (`backend/services/agnitia_ml_forecaster.py`) are `central_india_mp_indore`, `western_india_gujarat`, `southern_india_tamil_nadu`, `northern_india_rajasthan` and `all_india_grid`. An unknown `region_id` falls back to the Indore coordinates for weather.
+Region IDs defined in `REGIONAL_COORDINATES` (`backend/services/agnitia_ml_forecaster.py`) are `central_india_mp_bhopal`, `western_india_gujarat`, `southern_india_tamil_nadu`, `northern_india_rajasthan` and `all_india_grid`. An unknown `region_id` falls back to the Bhopal coordinates for weather.
 
 `weather-live` and the fluctuation routes call the Open-Meteo API (`api.open-meteo.com`) with a 5 s timeout and a 60 s per-region cache. If the call fails, they use the last cached value or a time-of-day solar fallback (`"is_live_api": false`).
 

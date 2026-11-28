@@ -210,8 +210,8 @@ The Alembic migrations, however, declare lower-case `server_default` values (for
 `seed_vit_bhopal_microgrid()` in `backend/db/seed_demo_data.py` is idempotent (it checks before inserting) and creates:
 
 - Two admin demo accounts (credentials are hard-coded in the file; see [security.md](security.md#findings)).
-- Site `1`: "VIT Bhopal University Microgrid".
-- Nine assets: `solar-pv-01` (180 kW), `solar-pv-02` (120 kW), `wind-wt-01` (120 kW), `bess-unit-01` and `bess-unit-02` (125 kW each), `bldg-eng`, `bldg-admin`, `bldg-hostel`, `grid-mppkvvcl-01`.
+- Site `1`: "VIT Bhopal University (Kothri Kalan Microgrid)".
+- Nine assets: `solar-pv-01` (180 kW), `solar-pv-02` (120 kW), `wind-wt-01` (120 kW), `bess-unit-01` and `bess-unit-02` (125 kW each), `bldg-eng`, `bldg-admin`, `bldg-hostel`, `grid-mpmkvvcl-01`.
 - Building configs (Engineering = essential/shiftable HVAC, Administration = critical/uninterruptible, Hostels = non-critical/shiftable water heating), battery configs, VNM sharing rules, initial current-state rows and a few telemetry points.
 
 `backend/scripts/seed_dev.py` is a separate, older script that **drops and recreates** the schema and seeds a different data set including alert thresholds. It is not called by the application. Run it only against a disposable database.

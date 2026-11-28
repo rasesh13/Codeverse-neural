@@ -42,7 +42,7 @@ The package also imports `training/step5_test_and_train_custom_region.py` from `
 3. If `ENVIRONMENT` is `development` or `test`, `init_db()` runs `create_all`.
 4. If `ENVIRONMENT` is `development` or `test`, or `SEED_DEMO_DATA` is true, `seed_vit_bhopal_microgrid()` runs.
 5. A `DecisionScheduler` is created with the session factory and `ws_manager.broadcast` as its callback, registered for `/health/scheduler`, and **started unconditionally**. `SCHEDULER_ENABLED` is not checked.
-6. `ml_sync_service.start_background_streaming(interval_seconds=3.0, site_id=1, region_id="central_india_mp_indore")` starts.
+6. `ml_sync_service.start_background_streaming(interval_seconds=3.0, site_id=1, region_id="central_india_mp_bhopal")` starts.
 
 Importing `backend.main` also has side effects:
 

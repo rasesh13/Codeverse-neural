@@ -1,8 +1,8 @@
 # 3D Campus Simulator
 
-`simulator/` is a standalone React 19 + three.js application that renders 3D digital-twin visualisations of 12 Indian campuses. The flagship campus is VIT Bhopal University. The web console embeds it in the Digital Twin tab.
+`simulator/` is a standalone React 19 + three.js application that renders 3D digital-twin visualisations of 11 Indian campuses. The flagship campus is VIT Bhopal University. The web console embeds it in the Digital Twin tab.
 
-> The simulator is a **visualisation with its own energy model**. It does **not** read SURYA backend telemetry. `simulator/README.md` predates the VIT Bhopal integration and describes the older VIT Bhopal / Rajasthan scope.
+> The simulator is a **visualisation with its own energy model**. It does **not** read SURYA backend telemetry. `simulator/README.md` covers the VIT Bhopal flagship twin and the regional Rajasthan campuses.
 
 Related: [frontend.md](frontend.md) · [architecture.md](architecture.md)
 
@@ -29,8 +29,8 @@ npm test
 - `src/main.jsx` → `src/App.jsx`, which routes on the URL hash:
   - No hash: `CampusDashboard.jsx`, a searchable list of campuses.
   - `#vit-bhopal`: the detailed VIT Bhopal scene (`CampusScene.jsx`, about 6.7k lines).
-  - Any other campus ID: `RegionalCampusSimulator.jsx` and `RegionalCampusScene.jsx`. VIT Bhopal uses the bespoke models in `src/VIT BhopalCampus.jsx` (academic block, hostel towers, sports arena, gate).
-- `src/campuses.js`: 12 campus definitions with coordinates and solar, wind and demand capacities.
+  - Any other campus ID: `RegionalCampusSimulator.jsx` and `RegionalCampusScene.jsx`.
+- `src/campuses.js`: 11 campus definitions with coordinates and solar, wind and demand capacities.
 - `src/energyIntelligence.js`: energy model covering PV wiring, turbine curve, BESS C-rate and reserve, diesel backup, losses, financial and carbon metrics.
 - `src/weather.js`: weather scenarios (clear, monsoon, storm, winter, night) and live weather from **wttr.in**, with **Open-Meteo** as backup. Cached in `localStorage`, with an offline fallback.
 - `EngineeringLab.jsx`, `engineeringEngine.js`, `useHazardSimulation.js`: hazard drills (overload, transformer fire, battery thermal, solar DC fire, wind overspeed, lightning).

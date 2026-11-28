@@ -20,7 +20,7 @@ Forecast horizons span **24 to 48 hours** at 1-hour resolution, providing **Quan
 Feature transformation is implemented in [`training/step2_train_models.py`](../training/step2_train_models.py) and [`backend/services/agnitia_ml_forecaster.py`](../backend/services/agnitia_ml_forecaster.py).
 
 ### 2.1 Astronomical & Solar Geometry Features
-- **Solar Zenith Angle**: Evaluated using campus latitude ($\phi = 22.72^\circ\text{N}$ for Indore) and solar declination:
+- **Solar Zenith Angle**: Evaluated using campus latitude ($\phi = 23.08^\circ\text{N}$ for Bhopal) and solar declination:
   $$\delta = 23.45^\circ \times \sin\left(\frac{360}{365} \times (284 + d)\right)$$
   $$\cos \theta_z = \sin \phi \sin \delta + \cos \phi \cos \delta \cos \omega$$
 - **Clear-Sky Solar Potential**: $\max(0, \cos \theta_z)$

@@ -117,7 +117,7 @@ Authorization: Bearer <jwt_access_token>
 
 | Method | Path | Auth Role | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/forecast/regions` | Viewer+ | Available regional microgrid profiles (National Grid, Rajasthan, Tamil Nadu, MP Indore, Gujarat). |
+| `GET` | `/api/v1/forecast/regions` | Viewer+ | Available regional microgrid profiles (National Grid, Rajasthan, Tamil Nadu, MP Bhopal, Gujarat). |
 | `GET` | `/api/v1/forecast/48h` | Viewer+ | 48-hour hourly solar, wind, and demand forecasts with P10/P50/P90 quantile uncertainty bands. |
 | `GET` | `/api/v1/forecast/metrics` | Viewer+ | Model accuracy benchmarks (MAE, RMSE, MAPE, $R^2$, and P10-P90 coverage). |
 | `GET` | `/api/v1/forecast/site-metrics` | Viewer+ | Campus-specific model evaluation metrics for site 1. |

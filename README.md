@@ -2,7 +2,7 @@
 
 SURYA is an energy-management platform for campus microgrids. It keeps a live digital twin of a campus (solar, wind, battery storage, buildings, grid), forecasts renewable generation with ML models driven by live weather, and runs an explainable cost-and-carbon optimiser every few seconds. Results are delivered to a web console, a 3D campus simulator and an Android alerts app.
 
-The reference deployment models **VIT Bhopal University**: 300 kW solar, 120 kW wind, 2 × 125 kW battery units, three campus buildings and an 11 kV grid feeder. The project was built for the Agnitia Hackathon 2026.
+The reference deployment models **VIT Bhopal University**: 300 kW solar, 120 kW wind, 2 × 125 kW battery units, three buildings and an 11 kV grid feeder. The project was built for the Agnitia Hackathon 2026.
 
 ## Problem and objectives
 

@@ -128,10 +128,10 @@ Two pages bypass this layer:
 | Page | Data sources | Notes |
 | --- | --- | --- |
 | Overview | `useLiveTwin`, WebSocket `latestCycle` and alerts, decisions latest and stats, relative forecast fetch, `forceCycle` (operator+) | MetricCards, `PowerFlowDiagram`, `FreshnessIndicator`, `MLTelemetryController` |
-| Forecast | Relative `fetch /api/v1/forecast/48h` | SVG P10/P50/P90 chart. Falls back to `generateFallbackForecast` with hard-coded accuracy metrics. The region is fixed to `central_india_mp_indore`. |
+| Forecast | Relative `fetch /api/v1/forecast/48h` | SVG P10/P50/P90 chart. Falls back to `generateFallbackForecast` with hard-coded accuracy metrics. The region is fixed to `central_india_mp_bhopal`. |
 | Digital Twin | `useLiveTwin` | Simulator iframe, building cards, filterable asset table, `AssetDetailModal` (its telemetry call returns 404) |
 | Optimizer | `listDecisions`, `getDecisionStats`, `getLatestCycle` | `DecisionCard` list with paging by 10. The "alternatives" button always shows the **latest** cycle, not the selected decision's cycle. |
-| Renewables / Battery / Grid | `useLiveTwin` | Grid shows hard-coded MPPKVVCL time-of-day tariffs (8.5 / 12.0 / 6.0 ₹, export 3.5) and a 0.82 emission factor, based on the browser's local hour |
+| Renewables / Battery / Grid | `useLiveTwin` | Grid shows hard-coded MPMKVVCL time-of-day tariffs (8.5 / 12.0 / 6.0 ₹, export 3.5) and a 0.82 emission factor, based on the browser's local hour |
 | Scheduler | `getSchedulerHealth` every 15 s, `forceCycle` | Shows fabricated health values if the call fails |
 | Alerts | WebSocket alerts plus three hard-coded demo alerts | Acknowledge is **local only** (no API call) |
 | Reports | `getExportStats`, CSV/PDF links | Shows fabricated stats on error. Downloads fail with 401 (see §8). |

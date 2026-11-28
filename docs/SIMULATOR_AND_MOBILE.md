@@ -9,7 +9,7 @@
 The 3D simulator is a standalone WebGL application built with **React 19, `@react-three/fiber`, and Three.js**. It provides an interactive spatial digital twin visualization of campus buildings, rooftop solar installations, helical wind turbines, and hazard drills.
 
 ### 1.1 What It Demonstrates
-- **Spatial Campus Microgrid Geometry**: 3D geometric models of VIT Bhopal University (Indore), VIT Bhopal, IIT Jodhpur, MNIT Jaipur, and other regional institutions.
+- **Spatial Campus Microgrid Geometry**: 3D geometric models of VIT Bhopal University, VIT Bhopal, IIT Jodhpur, MNIT Jaipur, and other regional institutions.
 - **Dynamic Physics & Lighting**: Sun orientation and sky color dynamically reflect time-of-day and simulated cloud cover (`simulator/src/weather.js`).
 - **Active Asset Telemetry Overlays**: Floating 3D badges showing active wattage on rooftop solar arrays, battery enclosures, and academic blocks.
 - **Engineering Calculation Engine**: Computes localized irradiance, panel tilt efficiencies, and aerodynamic wind turbine spin speeds (`simulator/src/engineeringEngine.js`).

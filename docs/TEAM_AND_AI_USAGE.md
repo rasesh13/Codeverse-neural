@@ -25,7 +25,7 @@ The team personally designed, engineered, and reviewed all core platform specifi
 
 - **System Architecture & VNM Physics**: Conceptualized the multi-tier campus microgrid hierarchy, the Virtual Net Metering (VNM) sharing conservation constraints ($\sum \alpha_i = 1.0$), and the Central Electricity Authority (CEA) carbon factor integration ($0.82\text{ kg CO}_2\text{e/kWh}$).
 - **Safety & Reliability Constraints**: Defined the non-negotiable battery protection envelopes ($\le 0.5\text{C}$ C-rate limit, $20\%$ reserve floor, and $10\text{--}95\%$ State of Charge boundaries).
-- **Physical Campus Modeling**: Handcrafted 3D structural models and campus site configurations representing VIT Bhopal University (Indore), VIT Bhopal, and regional institutions.
+- **Physical Campus Modeling**: Handcrafted 3D structural models and campus site configurations representing VIT Bhopal University, VIT Bhopal, and regional institutions.
 - **Operator User Experience**: Designed the console layout, plain-language operational status summaries, and emergency stop interlocks.
 
 ```text
