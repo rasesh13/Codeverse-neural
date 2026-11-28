@@ -87,7 +87,7 @@ export const Alerts: React.FC = () => {
 
   // Fetch forecast alerts from the live backend
   useEffect(() => {
-    fetch('/api/v1/forecast/48h?region_id=central_india_mp_indore')
+    fetch('/api/v1/forecast/48h?region_id=central_india_mp_bhopal')
       .then((r) => r.json())
       .then((data) => {
         if (data?.alerts && data.alerts.length > 0) {

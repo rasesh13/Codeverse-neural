@@ -41,9 +41,9 @@ export const Grid: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Grid Interconnection & MPPKVVCL Tariffs</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-white">Grid Interconnection & MPMKVVCL Tariffs</h1>
           <p className="mt-1 text-xs text-slate-400">
-            VIT Bhopal University • MPPKVVCL 11kV Grid Interconnection, Time-of-Day (TOD) tariffs & MP carbon accounting
+            VIT Bhopal University • MPMKVVCL 11kV Grid Interconnection, Time-of-Day (TOD) tariffs & MP carbon accounting
           </p>
         </div>
 
