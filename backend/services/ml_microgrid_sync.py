@@ -238,6 +238,15 @@ class MLMicrogridSyncService:
         await session.commit()
 
         # 5. Broadcast updated twin & cycle over WebSocket
+        assets = await repo.get_site_assets(site_id=site_id)
+        solar_total = flow_summary["total_solar_kw"]
+        wind_total = flow_summary["total_wind_kw"]
+        tot_gen = flow_summary["total_generation_kw"]
+        tot_load = flow_summary["total_demand_kw"]
+        batt_power = flow_summary["net_battery_kw"]
+        net_balance = flow_summary["net_balance_kw"]
+        grid_power = flow_summary["grid_import_kw"] if net_balance <= 0 else flow_summary["grid_export_kw"]
+        setpoints = asset_setpoints
         try:
             site_payload = {
                 "id": site_id,

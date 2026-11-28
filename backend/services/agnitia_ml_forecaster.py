@@ -259,6 +259,8 @@ class AgnitiaMLForecaster:
         self.feature_columns: List[str] = []
         self._weather_cache: Dict[str, Tuple[float, Dict[str, Any]]] = {}
         self._weather_cache_ttl: float = 60.0  # Cache Open-Meteo live readings for 60 seconds
+        self._multi_day_weather_cache: Dict[Tuple[str, int], Tuple[float, pd.DataFrame]] = {}
+        self._multi_day_cache_ttl: float = 900.0  # Cache 14-day NWP forecast for 15 minutes
         self._load_artifacts()
 
     def _load_artifacts(self):
@@ -285,7 +287,7 @@ class AgnitiaMLForecaster:
 
             # Load regional microgrid models (Central India - Bhopal)
             for q in ["p10", "p50", "p90"]:
-                for prefix in ["central_india_mp_bhopal"]:
+                for prefix in ["central_india_mp_bhopal", "central_india_mp_indore", "western_desert_rajasthan", "southern_coastal_tamilnadu", "northern_plains_delhincr", "deccan_hybrid_karnataka"]:
                     for mod in ["solar_lgb", "solar", "wind_lgb", "wind"]:
                         m_path = REGIONAL_DIR / f"{prefix}_{mod}_{q}.joblib"
                         if m_path.exists():
@@ -334,132 +336,269 @@ class AgnitiaMLForecaster:
             )
         return res
 
-    def forecast_48h(self, region_id: str = "central_india_mp_bhopal", start_dt: Optional[datetime] = None) -> ForecastResponse:
-        """Generate 48-hour forward projection with uncertainty bounds and alerts for specified region."""
+    def get_multi_day_weather(self, region_id: str = "central_india_mp_bhopal", days: int = 14) -> pd.DataFrame:
+        """Fetch up to 14-16 days of hourly NWP forecast from Open-Meteo with 15-min caching and physics fallback."""
+        days = max(2, min(16, int(days)))
+        now_ts = time.time()
+        cache_key = (region_id, days)
+        if cache_key in self._multi_day_weather_cache:
+            c_ts, c_df = self._multi_day_weather_cache[cache_key]
+            if now_ts - c_ts < self._multi_day_cache_ttl:
+                return c_df
+
+        cfg = REGIONAL_COORDINATES.get(region_id, REGIONAL_COORDINATES["central_india_mp_bhopal"])
+        lat, lon = cfg["lat"], cfg["lon"]
+        url = (
+            f"https://api.open-meteo.com/v1/forecast?"
+            f"latitude={lat}&longitude={lon}"
+            f"&hourly=temperature_2m,direct_normal_irradiance,diffuse_radiation,shortwave_radiation,wind_speed_10m,cloud_cover"
+            f"&forecast_days={days}&timezone=Asia%2FKolkata"
+        )
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "AgnitiaVPP/2.0"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                raw_json = json.loads(resp.read().decode("utf-8"))
+            hourly = raw_json["hourly"]
+            df = pd.DataFrame({
+                "temp_c": hourly["temperature_2m"],
+                "dni_wm2": hourly["direct_normal_irradiance"],
+                "dhi_wm2": hourly["diffuse_radiation"],
+                "ghi_wm2": hourly["shortwave_radiation"],
+                "wind_speed_mps": [round((v or 0.0) / 3.6, 2) for v in hourly["wind_speed_10m"]],
+                "cloud_pct": hourly["cloud_cover"],
+            }, index=pd.to_datetime(hourly["time"]))
+            df = df.interpolate(method="time").bfill().ffill()
+            self._multi_day_weather_cache[cache_key] = (now_ts, df)
+            return df
+        except Exception as e:
+            logger.warning("Failed fetching %dd NWP forecast for %s (%s). Using astronomical fallback.", days, region_id, e)
+            now_ist = datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)
+            start_hr = now_ist.replace(minute=0, second=0, microsecond=0, tzinfo=None)
+            dates = pd.date_range(start_hr, periods=days * 24, freq="h")
+            h_arr = dates.hour.values
+            doy = dates.day_of_year.values
+            decl = 23.45 * np.sin(np.radians(360.0 * (284 + doy) / 365.0))
+            lat_rad = np.radians(lat)
+            cos_z = np.sin(lat_rad) * np.sin(np.radians(decl)) + np.cos(lat_rad) * np.cos(np.radians(decl)) * np.cos(np.radians(15.0 * (h_arr - 12)))
+            elev = np.maximum(0.0, cos_z)
+            # Multi-day synoptic cloud & wind wave
+            t_idx = np.arange(len(dates))
+            cloud = np.clip(18.0 + 14.0 * np.sin(2 * np.pi * t_idx / 84.0) + 6.0 * np.cos(2 * np.pi * t_idx / 36.0), 2.0, 85.0)
+            ghi = np.round(930.0 * (elev ** 1.1) * (1.0 - 0.3 * cloud / 100.0), 1)
+            dni = np.round(800.0 * (elev ** 1.3) * (1.0 - 0.45 * cloud / 100.0), 1)
+            dhi = np.maximum(0.0, np.round(ghi - dni * elev, 1))
+            temp = np.round(25.0 + 7.5 * elev + 2.0 * np.sin(2 * np.pi * t_idx / 120.0), 1)
+            wind = np.round(np.clip(4.6 + 1.8 * np.sin(2 * np.pi * (t_idx - 14) / 24.0) + 1.2 * np.cos(2 * np.pi * t_idx / 96.0), 1.5, 13.5), 2)
+            df = pd.DataFrame({
+                "temp_c": temp, "dni_wm2": dni, "dhi_wm2": dhi,
+                "ghi_wm2": ghi, "wind_speed_mps": wind, "cloud_pct": np.round(cloud, 1),
+            }, index=dates)
+            self._multi_day_weather_cache[cache_key] = (now_ts, df)
+            return df
+
+    def forecast_horizon(
+        self,
+        region_id: str = "central_india_mp_bhopal",
+        horizon_hours: int = 48,
+        start_dt: Optional[datetime] = None,
+    ) -> ForecastResponse:
+        """Generate 24h to 336h (14-day) forward projection with calibrated uncertainty bounds and alerts."""
+        if region_id == "central_india_mp_bhopal" and region_id not in self.regional_metrics and "central_india_mp_indore" in self.regional_metrics:
+            region_id = "central_india_mp_indore"
         if start_dt is None:
             start_dt = datetime.now(timezone.utc)
+        horizon_hours = max(1, min(336, int(horizon_hours)))
 
-        horizon_hours = 48
         timestamps = [start_dt + timedelta(hours=i) for i in range(horizon_hours)]
         ts_strings = [t.isoformat() for t in timestamps]
-        # Sample profiles are indexed by local (IST) hour of day, so align them to the clock
-        # rather than to "hours from now"; otherwise the solar peak drifts into the night.
         ist_hours = [(t + timedelta(hours=5, minutes=30)).hour for t in timestamps]
         ist_start_hour = ist_hours[0]
 
         series_map: Dict[str, List[HorizonPoint]] = {"solar": [], "wind": [], "demand": []}
 
-        # Check if regional profile requested
         if region_id != "all_india_grid" and region_id in self.regional_metrics:
             reg_data = self.regional_metrics[region_id]
             site_name = reg_data["name"]
             emission_factor = reg_data["grid_emission_factor"]
             metrics = reg_data["targets"]
 
-            solar_test = reg_data["targets"]["solar"].get("sample_test", {})
-            wind_test = reg_data["targets"]["wind"].get("sample_test", {})
+            sol_cap = reg_data["targets"]["solar"]["capacity_kw"]
+            wind_cap = reg_data["targets"]["wind"]["capacity_kw"]
 
-            for i in range(horizon_hours):
-                idx = (i + ist_start_hour) % len(solar_test.get("p50", [0.0])) if solar_test else 0
-                # Solar
-                series_map["solar"].append(
-                    HorizonPoint(
-                        timestamp=ts_strings[i],
-                        target="solar",
-                        actual=solar_test.get("actual", [None])[idx] if solar_test else None,
+            # Live multi-day NWP weather + batch LightGBM inference when models are loaded
+            m_s50 = self.models.get(f"{region_id}_solar_lgb_p50") or self.models.get(f"{region_id}_solar_p50")
+            m_s10 = self.models.get(f"{region_id}_solar_lgb_p10") or self.models.get(f"{region_id}_solar_p10")
+            m_s90 = self.models.get(f"{region_id}_solar_lgb_p90") or self.models.get(f"{region_id}_solar_p90")
+            m_w50 = self.models.get(f"{region_id}_wind_lgb_p50") or self.models.get(f"{region_id}_wind_p50")
+            m_w10 = self.models.get(f"{region_id}_wind_lgb_p10") or self.models.get(f"{region_id}_wind_p10")
+            m_w90 = self.models.get(f"{region_id}_wind_lgb_p90") or self.models.get(f"{region_id}_wind_p90")
+
+            if m_s50 is not None and m_w50 is not None and not isinstance(m_s50, DummyQuantileModel):
+                days_needed = max(2, min(16, math.ceil(horizon_hours / 24) + 1))
+                w_df = self.get_multi_day_weather(region_id=region_id, days=days_needed)
+                # Align to current IST hour and slice horizon_hours
+                now_ist_naive = (start_dt + timedelta(hours=5, minutes=30)).replace(minute=0, second=0, microsecond=0, tzinfo=None)
+                w_future = w_df[w_df.index >= now_ist_naive]
+                if len(w_future) < horizon_hours:
+                    w_future = w_df.iloc[:horizon_hours]
+                else:
+                    w_future = w_future.iloc[:horizon_hours]
+
+                # Build 21-column feature matrix
+                feat = w_future.copy()
+                hr = feat.index.hour
+                mo = feat.index.month
+                feat["hour_sin"] = np.sin(2 * np.pi * hr / 24.0)
+                feat["hour_cos"] = np.cos(2 * np.pi * hr / 24.0)
+                feat["month_sin"] = np.sin(2 * np.pi * mo / 12.0)
+                feat["month_cos"] = np.cos(2 * np.pi * mo / 12.0)
+
+                t_cell = feat["temp_c"] + 0.03 * feat["ghi_wm2"]
+                temp_derate = 1.0 - 0.004 * np.maximum(0.0, t_cell - 25.0)
+                feat["solar_physics_kw"] = np.maximum(0.0, sol_cap * (feat["ghi_wm2"] / 1000.0) * 0.85 * temp_derate)
+
+                v = feat["wind_speed_mps"].values
+                w_ratio = np.zeros_like(v, dtype=float)
+                mask_g = (v >= 3.5) & (v < 12.0)
+                w_ratio[mask_g] = (v[mask_g]**3 - 3.5**3) / (12.0**3 - 3.5**3)
+                w_ratio[(v >= 12.0) & (v < 25.0)] = 1.0
+                feat["wind_physics_kw"] = np.maximum(0.0, wind_cap * w_ratio)
+
+                for col in ["ghi_wm2", "wind_speed_mps", "temp_c"]:
+                    feat[f"{col}_lag1"] = feat[col].shift(1).bfill()
+                    feat[f"{col}_lag24"] = feat[col].shift(24).bfill()
+                    feat[f"{col}_roll6_mean"] = feat[col].shift(1).rolling(6, min_periods=1).mean().bfill()
+
+                feat_cols = [
+                    "hour_sin", "hour_cos", "month_sin", "month_cos",
+                    "ghi_wm2", "dni_wm2", "dhi_wm2", "wind_speed_mps", "temp_c", "cloud_pct",
+                    "solar_physics_kw", "wind_physics_kw",
+                    "ghi_wm2_lag1", "ghi_wm2_lag24", "ghi_wm2_roll6_mean",
+                    "wind_speed_mps_lag1", "wind_speed_mps_lag24", "wind_speed_mps_roll6_mean",
+                    "temp_c_lag1", "temp_c_lag24", "temp_c_roll6_mean",
+                ]
+                X_h = feat[feat_cols]
+
+                s_p50 = np.clip(m_s50.predict(X_h), 0.0, sol_cap * 1.05)
+                s_p10 = np.clip(m_s10.predict(X_h) if m_s10 is not None else s_p50 * 0.85, 0.0, sol_cap * 1.05)
+                s_p90 = np.clip(m_s90.predict(X_h) if m_s90 is not None else s_p50 * 1.15, 0.0, sol_cap * 1.05)
+
+                w_p50 = np.clip(m_w50.predict(X_h), 0.0, wind_cap * 1.05)
+                w_p10 = np.clip(m_w10.predict(X_h) if m_w10 is not None else w_p50 * 0.85, 0.0, wind_cap * 1.05)
+                w_p90 = np.clip(m_w90.predict(X_h) if m_w90 is not None else w_p50 * 1.15, 0.0, wind_cap * 1.05)
+
+                s_base = feat["solar_physics_kw"].values
+                w_base = feat["wind_physics_kw"].values
+                temps = feat["temp_c"].values
+
+                solar_test = reg_data["targets"]["solar"].get("sample_test", {})
+                wind_test = reg_data["targets"]["wind"].get("sample_test", {})
+
+                for i in range(min(horizon_hours, len(X_h))):
+                    # Horizon uncertainty growth factor: +3.5% band expansion per day ahead
+                    h_scale = 1.0 + 0.035 * (i / 24.0)
+                    sp50 = float(s_p50[i])
+                    sp10 = max(0.0, sp50 - (sp50 - min(float(s_p10[i]), sp50)) * h_scale)
+                    sp90 = min(sol_cap * 1.05, sp50 + (max(float(s_p90[i]), sp50) - sp50) * h_scale)
+                    if s_base[i] <= 0.1:
+                        sp10, sp50, sp90 = 0.0, 0.0, 0.0
+
+                    wp50 = float(w_p50[i])
+                    wp10 = max(0.0, wp50 - (wp50 - min(float(w_p10[i]), wp50)) * h_scale)
+                    wp90 = min(wind_cap * 1.05, wp50 + (max(float(w_p90[i]), wp50) - wp50) * h_scale)
+
+                    idx_ref = (i + ist_start_hour) % len(solar_test.get("actual", [0.0])) if solar_test else 0
+                    s_act = solar_test.get("actual", [None])[idx_ref] if (i < 48 and solar_test) else None
+                    w_act = wind_test.get("actual", [None])[idx_ref] if (i < 48 and wind_test) else None
+
+                    series_map["solar"].append(HorizonPoint(
+                        timestamp=ts_strings[i], target="solar", actual=s_act,
+                        baseline=round(float(s_base[i]), 2), p10_lower=round(sp10, 2),
+                        p50_prediction=round(sp50, 2), p90_upper=round(sp90, 2), unit="kW",
+                    ))
+                    series_map["wind"].append(HorizonPoint(
+                        timestamp=ts_strings[i], target="wind", actual=w_act,
+                        baseline=round(float(w_base[i]), 2), p10_lower=round(wp10, 2),
+                        p50_prediction=round(wp50, 2), p90_upper=round(wp90, 2), unit="kW",
+                    ))
+
+                    hour = ist_hours[i]
+                    occ = 0.9 if 9 <= hour <= 19 else 0.4
+                    cooling_add = max(0.0, (float(temps[i]) - 26.0) * 1.8)
+                    dem = round((sol_cap + wind_cap) * 0.60 * occ * (1.0 + 0.05 * math.sin(hour)) + cooling_add, 1)
+                    band = 0.12 * h_scale
+                    series_map["demand"].append(HorizonPoint(
+                        timestamp=ts_strings[i], target="demand", actual=dem if i < 24 else None,
+                        baseline=round(dem * 0.95, 1), p10_lower=round(max(0.0, dem * (1.0 - band)), 1),
+                        p50_prediction=dem, p90_upper=round(dem * (1.0 + band), 1), unit="kW",
+                    ))
+            else:
+                solar_test = reg_data["targets"]["solar"].get("sample_test", {})
+                wind_test = reg_data["targets"]["wind"].get("sample_test", {})
+                for i in range(horizon_hours):
+                    idx = (i + ist_start_hour) % len(solar_test.get("p50", [0.0])) if solar_test else 0
+                    series_map["solar"].append(HorizonPoint(
+                        timestamp=ts_strings[i], target="solar",
+                        actual=solar_test.get("actual", [None])[idx] if (i < 48 and solar_test) else None,
                         baseline=solar_test.get("baseline", [0.0])[idx] if solar_test else 0.0,
                         p10_lower=solar_test.get("p10", [0.0])[idx] if solar_test else 0.0,
                         p50_prediction=solar_test.get("p50", [0.0])[idx] if solar_test else 0.0,
                         p90_upper=solar_test.get("p90", [0.0])[idx] if solar_test else 0.0,
                         unit="kW",
-                    )
-                )
-                # Wind
-                series_map["wind"].append(
-                    HorizonPoint(
-                        timestamp=ts_strings[i],
-                        target="wind",
-                        actual=wind_test.get("actual", [None])[idx] if wind_test else None,
+                    ))
+                    series_map["wind"].append(HorizonPoint(
+                        timestamp=ts_strings[i], target="wind",
+                        actual=wind_test.get("actual", [None])[idx] if (i < 48 and wind_test) else None,
                         baseline=wind_test.get("baseline", [0.0])[idx] if wind_test else 0.0,
                         p10_lower=wind_test.get("p10", [0.0])[idx] if wind_test else 0.0,
                         p50_prediction=wind_test.get("p50", [0.0])[idx] if wind_test else 0.0,
                         p90_upper=wind_test.get("p90", [0.0])[idx] if wind_test else 0.0,
                         unit="kW",
-                    )
-                )
-                # Synthetic campus demand profile matching generation capacity
-                cap_total = reg_data["targets"]["solar"]["capacity_kw"] + reg_data["targets"]["wind"]["capacity_kw"]
-                hour = ist_hours[i]
-                occ = 0.9 if 9 <= hour <= 19 else 0.4
-                dem = round(cap_total * 0.65 * occ * (1.0 + 0.05 * np.sin(hour)), 1)
-                series_map["demand"].append(
-                    HorizonPoint(
-                        timestamp=ts_strings[i],
-                        target="demand",
-                        actual=dem,
-                        baseline=round(dem * 0.95, 1),
-                        p10_lower=round(dem * 0.85, 1),
-                        p50_prediction=dem,
-                        p90_upper=round(dem * 1.15, 1),
-                        unit="kW",
-                    )
-                )
-
+                    ))
+                    cap_total = sol_cap + wind_cap
+                    hour = ist_hours[i]
+                    occ = 0.9 if 9 <= hour <= 19 else 0.4
+                    dem = round(cap_total * 0.65 * occ * (1.0 + 0.05 * np.sin(hour)), 1)
+                    series_map["demand"].append(HorizonPoint(
+                        timestamp=ts_strings[i], target="demand", actual=dem if i < 24 else None,
+                        baseline=round(dem * 0.95, 1), p10_lower=round(dem * 0.85, 1),
+                        p50_prediction=dem, p90_upper=round(dem * 1.15, 1), unit="kW",
+                    ))
             unit = "kW"
         else:
-            # All-India Grid SCADA
+            # All-India Grid SCADA (uses 72h short-horizon or 336h 14-day long-horizon out-of-sample series)
             site_name = "All-India Integrated Grid Microcosm"
             emission_factor = 0.74
-            metrics = self.get_evaluation_metrics()
-            sample_results = self.metrics.get("results", {})
+            use_14d = horizon_hours > 48 and "long_horizon_14d" in self.metrics
+            if use_14d:
+                metrics = self.metrics["long_horizon_14d"]
+                sample_key = "test_sample_336h"
+            else:
+                metrics = self.get_evaluation_metrics()
+                sample_key = "test_sample"
 
-            solar_sample = sample_results.get("solar_mw", {}).get("test_sample", {})
-            wind_sample = sample_results.get("wind_mw", {}).get("test_sample", {})
-            demand_sample = sample_results.get("demand_mw", {}).get("test_sample", {})
+            solar_sample = metrics.get("solar_mw", {}).get(sample_key, {})
+            wind_sample = metrics.get("wind_mw", {}).get(sample_key, {})
+            demand_sample = metrics.get("demand_mw", {}).get(sample_key, {})
+            sample_len = max(1, len(solar_sample.get("p50", [0.0])))
 
             for i in range(horizon_hours):
-                idx = (i + ist_start_hour) % 72
-                series_map["solar"].append(
-                    HorizonPoint(
-                        timestamp=ts_strings[i],
-                        target="solar",
-                        actual=solar_sample.get("actual", [None])[idx] if solar_sample else None,
-                        baseline=solar_sample.get("baseline", [0.0])[idx] if solar_sample else 0.0,
-                        p10_lower=solar_sample.get("p10", [0.0])[idx] if solar_sample else 0.0,
-                        p50_prediction=solar_sample.get("p50", [0.0])[idx] if solar_sample else 0.0,
-                        p90_upper=solar_sample.get("p90", [0.0])[idx] if solar_sample else 0.0,
+                idx = (i + ist_start_hour) % sample_len
+                for tgt_key, s_obj in [("solar", solar_sample), ("wind", wind_sample), ("demand", demand_sample)]:
+                    series_map[tgt_key].append(HorizonPoint(
+                        timestamp=ts_strings[i], target=tgt_key,
+                        actual=s_obj.get("actual", [None])[idx] if s_obj else None,
+                        baseline=s_obj.get("baseline", [0.0])[idx] if s_obj else 0.0,
+                        p10_lower=s_obj.get("p10", [0.0])[idx] if s_obj else 0.0,
+                        p50_prediction=s_obj.get("p50", [0.0])[idx] if s_obj else 0.0,
+                        p90_upper=s_obj.get("p90", [0.0])[idx] if s_obj else 0.0,
                         unit="MW",
-                    )
-                )
-                series_map["wind"].append(
-                    HorizonPoint(
-                        timestamp=ts_strings[i],
-                        target="wind",
-                        actual=wind_sample.get("actual", [None])[idx] if wind_sample else None,
-                        baseline=wind_sample.get("baseline", [0.0])[idx] if wind_sample else 0.0,
-                        p10_lower=wind_sample.get("p10", [0.0])[idx] if wind_sample else 0.0,
-                        p50_prediction=wind_sample.get("p50", [0.0])[idx] if wind_sample else 0.0,
-                        p90_upper=wind_sample.get("p90", [0.0])[idx] if wind_sample else 0.0,
-                        unit="MW",
-                    )
-                )
-                series_map["demand"].append(
-                    HorizonPoint(
-                        timestamp=ts_strings[i],
-                        target="demand",
-                        actual=demand_sample.get("actual", [None])[idx] if demand_sample else None,
-                        baseline=demand_sample.get("baseline", [0.0])[idx] if demand_sample else 0.0,
-                        p10_lower=demand_sample.get("p10", [0.0])[idx] if demand_sample else 0.0,
-                        p50_prediction=demand_sample.get("p50", [0.0])[idx] if demand_sample else 0.0,
-                        p90_upper=demand_sample.get("p90", [0.0])[idx] if demand_sample else 0.0,
-                        unit="MW",
-                    )
-                )
+                    ))
             unit = "MW"
 
-        # Automated Alerts
+        # Automated Alerts across full horizon
         alerts: List[GenerationAlert] = []
-        for i in range(1, horizon_hours):
+        for i in range(1, len(series_map["solar"])):
             curr_s = series_map["solar"][i].p50_prediction
             if curr_s > (40000 if unit == "MW" else 180):
                 alerts.append(
@@ -476,7 +615,7 @@ class AgnitiaMLForecaster:
                 )
                 break
 
-        for i in range(1, horizon_hours):
+        for i in range(1, len(series_map["wind"])):
             curr_w = series_map["wind"][i].p50_prediction
             prev_w = series_map["wind"][i - 1].p50_prediction
             threshold = 5000 if unit == "MW" else 40
@@ -520,6 +659,10 @@ class AgnitiaMLForecaster:
                 "carbon_intensity_offset_tons": round(float((avg_gen * (1000 if unit == "MW" else 1.0) * emission_factor * horizon_hours) / 1000.0), 2),
             },
         )
+
+    def forecast_48h(self, region_id: str = "central_india_mp_indore", start_dt: Optional[datetime] = None) -> ForecastResponse:
+        """Backward-compatible 48-hour forecast wrapper."""
+        return self.forecast_horizon(region_id=region_id, horizon_hours=48, start_dt=start_dt)
 
     def get_realtime_weather(
         self,
