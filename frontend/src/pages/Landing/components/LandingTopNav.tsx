@@ -34,20 +34,23 @@ export const LandingTopNav: React.FC<LandingTopNavProps> = ({
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-40 px-4 pt-3.5 sm:px-6 lg:px-10 pointer-events-none">
-        <div className="surya-clay-nav mx-auto flex max-w-[1120px] items-center justify-between gap-3 rounded-full px-3 py-2 sm:px-4 pointer-events-auto">
+        <div className="surya-neu-nav mx-auto flex max-w-[1120px] items-center justify-between gap-3 rounded-full px-3 py-2 sm:px-4 pointer-events-auto">
           {/* Brand Identity */}
           <button
             onClick={() => onJumpToSection('hero')}
-            className="flex items-center gap-2.5 rounded-full py-0.5 pl-0.5 pr-2 text-left transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b1220]"
+            className="flex items-center gap-2.5 rounded-full py-0.5 pl-0.5 pr-2 text-left transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891b2]"
           >
-            <SuryaMark size={30} className="shrink-0 rounded-xl shadow-sm" />
-            <span className="font-display text-sm font-bold tracking-tight text-[#0b1220] sm:text-base">
+            <SuryaMark size={30} className="shrink-0 rounded-xl shadow-[-3px_-3px_6px_rgba(255,255,255,0.9),3px_3px_6px_rgba(162,177,198,0.5)]" />
+            <span className="font-display text-sm font-bold tracking-tight text-[#0f172a] sm:text-base">
               SURYA
             </span>
           </button>
 
-          {/* Center Chapter Links */}
-          <nav aria-label="Story sections" className="hidden items-center gap-1.5 lg:flex">
+          {/* Center Chapter Links inside Debossed Soft-UI Channel */}
+          <nav
+            aria-label="Story sections"
+            className="surya-neu-well hidden items-center gap-1 rounded-full p-1 lg:flex"
+          >
             {quickLinks.map((link) => {
               const isCurrent = current.id === link.id;
               return (
@@ -56,8 +59,8 @@ export const LandingTopNav: React.FC<LandingTopNavProps> = ({
                   onClick={() => onJumpToSection(link.id)}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-300 surya-ease ${
                     isCurrent
-                      ? 'surya-clay-btn-dark'
-                      : 'text-slate-600 hover:bg-white/75 hover:text-[#0b1220]'
+                      ? 'surya-neu-btn-dark'
+                      : 'text-slate-600 hover:text-[#0f172a]'
                   }`}
                 >
                   {link.label}
@@ -67,11 +70,11 @@ export const LandingTopNav: React.FC<LandingTopNavProps> = ({
           </nav>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             {onLogin && (
               <button
                 onClick={onLogin}
-                className="hidden rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-white/80 hover:text-[#0b1220] sm:inline-flex"
+                className="surya-neu-btn-light hidden rounded-full px-3.5 py-1.5 text-xs font-semibold sm:inline-flex"
               >
                 Sign In
               </button>
@@ -79,10 +82,10 @@ export const LandingTopNav: React.FC<LandingTopNavProps> = ({
 
             <button
               onClick={onLaunchConsole}
-              className="surya-clay-btn-dark group inline-flex items-center gap-2.5 rounded-full py-1.5 pl-4 pr-1.5 text-xs font-semibold"
+              className="surya-neu-btn-dark group inline-flex items-center gap-2.5 rounded-full py-1.5 pl-4 pr-1.5 text-xs font-semibold"
             >
               <span>Open Console</span>
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#0b1220] shadow-inner transition-transform duration-300 surya-ease group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#0f172a] shadow-sm transition-transform duration-300 surya-ease group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                 <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
               </span>
             </button>
@@ -91,15 +94,15 @@ export const LandingTopNav: React.FC<LandingTopNavProps> = ({
               onClick={() => setDrawerOpen((v) => !v)}
               aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={drawerOpen}
-              className="surya-clay-btn-light relative inline-flex h-9 w-9 flex-col items-center justify-center rounded-full lg:hidden"
+              className="surya-neu-btn-light relative inline-flex h-9 w-9 flex-col items-center justify-center rounded-full lg:hidden"
             >
               <span
-                className={`block h-[1.5px] w-4 rounded-full bg-[#0b1220] transition-all duration-300 surya-ease ${
+                className={`block h-[1.5px] w-4 rounded-full bg-[#0f172a] transition-all duration-300 surya-ease ${
                   drawerOpen ? 'translate-y-[1.5px] rotate-45' : '-translate-y-1'
                 }`}
               />
               <span
-                className={`block h-[1.5px] w-4 rounded-full bg-[#0b1220] transition-all duration-300 surya-ease ${
+                className={`block h-[1.5px] w-4 rounded-full bg-[#0f172a] transition-all duration-300 surya-ease ${
                   drawerOpen ? '-translate-y-0 -rotate-45' : 'translate-y-1'
                 }`}
               />
@@ -107,8 +110,8 @@ export const LandingTopNav: React.FC<LandingTopNavProps> = ({
           </div>
         </div>
 
-        {/* Minimal Sculpted Scroll Progress Track */}
-        <div className="mx-auto mt-1.5 h-[3px] max-w-[1040px] overflow-hidden rounded-full bg-white/50 shadow-inner">
+        {/* Recessed Neumorphic Scroll Progress Groove */}
+        <div className="mx-auto mt-2 h-[4px] max-w-[1040px] overflow-hidden rounded-full bg-[#dfe7f2] shadow-[inset_2px_2px_4px_rgba(162,177,198,0.5),inset_-2px_-2px_4px_rgba(255,255,255,0.9)]">
           <div
             className="h-full rounded-full bg-gradient-to-r from-[#d97706] via-[#0891b2] to-[#059669] transition-[width] duration-200 surya-ease"
             style={{ width: `${Math.round(scrollProgress * 100)}%` }}
@@ -116,7 +119,7 @@ export const LandingTopNav: React.FC<LandingTopNavProps> = ({
         </div>
       </header>
 
-      {/* Mobile Clay Glass Overlay */}
+      {/* Mobile Neumorphic Overlay */}
       <AnimatePresence>
         {drawerOpen && (
           <motion.div
@@ -124,7 +127,7 @@ export const LandingTopNav: React.FC<LandingTopNavProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25, ease: SURYA_EASE }}
-            className="fixed inset-0 z-30 flex flex-col justify-between bg-[#edf2f8]/94 px-6 pt-24 pb-8 backdrop-blur-2xl lg:hidden"
+            className="fixed inset-0 z-30 flex flex-col justify-between bg-[#e4ebf5]/96 px-6 pt-24 pb-8 backdrop-blur-2xl lg:hidden"
           >
             <div className="mx-auto w-full max-w-md space-y-3">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
@@ -132,7 +135,7 @@ export const LandingTopNav: React.FC<LandingTopNavProps> = ({
                 <span>Sections</span>
               </div>
 
-              <div className="grid grid-cols-1 gap-2.5">
+              <div className="grid grid-cols-1 gap-3">
                 {STORY_SECTIONS.map((sec, idx) => {
                   const isActive = idx === activeSection;
                   return (
@@ -143,7 +146,7 @@ export const LandingTopNav: React.FC<LandingTopNavProps> = ({
                         onJumpToSection(sec.id);
                       }}
                       className={`flex items-center justify-between rounded-[1.25rem] px-4 py-3 text-left font-display text-sm font-semibold ${
-                        isActive ? 'surya-clay-btn-dark' : 'surya-clay-tile text-[#0b1220]'
+                        isActive ? 'surya-neu-btn-dark' : 'surya-neu-tile text-[#0f172a]'
                       }`}
                     >
                       <span>{sec.shortLabel}</span>
@@ -161,7 +164,7 @@ export const LandingTopNav: React.FC<LandingTopNavProps> = ({
                     setDrawerOpen(false);
                     onLogin();
                   }}
-                  className="surya-clay-btn-light w-full rounded-full py-3.5 text-xs font-semibold"
+                  className="surya-neu-btn-light w-full rounded-full py-3.5 text-xs font-semibold"
                 >
                   Sign In to SURYA Console
                 </button>
@@ -171,7 +174,7 @@ export const LandingTopNav: React.FC<LandingTopNavProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Tactile Clay Progress Dots */}
+      {/* Tactile Soft-UI Progress Beacons */}
       <aside
         aria-label="Section progress navigation"
         className="fixed right-5 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-end gap-3 xl:flex pointer-events-auto"
@@ -188,8 +191,8 @@ export const LandingTopNav: React.FC<LandingTopNavProps> = ({
               <span
                 className={`text-xs font-semibold transition-all duration-200 surya-ease ${
                   isActive
-                    ? 'surya-clay-btn-light px-3 py-1 rounded-full'
-                    : 'opacity-0 translate-x-1 text-slate-600 group-hover:opacity-100 group-hover:translate-x-0 group-hover:bg-white group-hover:px-3 group-hover:py-1 group-hover:rounded-full'
+                    ? 'surya-neu-btn-light px-3 py-1 rounded-full'
+                    : 'opacity-0 translate-x-1 text-slate-600 group-hover:opacity-100 group-hover:translate-x-0 group-hover:bg-[#ecf1f9] group-hover:shadow-[-4px_-4px_8px_rgba(255,255,255,0.9),4px_4px_8px_rgba(162,177,198,0.45)] group-hover:px-3 group-hover:py-1 group-hover:rounded-full'
                 }`}
               >
                 {sec.shortLabel}
@@ -197,8 +200,8 @@ export const LandingTopNav: React.FC<LandingTopNavProps> = ({
               <span
                 className={`block rounded-full transition-all duration-200 ${
                   isActive
-                    ? 'h-3 w-3 bg-[#0b1220] shadow-[0_4px_10px_rgba(11,18,32,0.35),inset_0_1px_2px_rgba(255,255,255,0.6)] ring-2 ring-white'
-                    : 'h-2 w-2 bg-slate-300 shadow-[inset_0_1px_2px_rgba(255,255,255,0.9)] group-hover:bg-[#0891b2]'
+                    ? 'h-3.5 w-3.5 bg-gradient-to-tr from-[#0891b2] to-[#0f172a] shadow-[-3px_-3px_6px_rgba(255,255,255,0.9),3px_3px_6px_rgba(15,23,42,0.35)] ring-2 ring-[#e4ebf5]'
+                    : 'h-2.5 w-2.5 bg-[#dfe7f2] shadow-[inset_2px_2px_4px_rgba(162,177,198,0.6),inset_-2px_-2px_4px_rgba(255,255,255,0.95)] group-hover:bg-[#0891b2]'
                 }`}
               />
             </button>

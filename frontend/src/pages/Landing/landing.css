@@ -1,11 +1,12 @@
-/* Claymorphism Architectural Light Theme for SURYA 3D Experience */
+/* Architectural Soft-UI (Neumorphism) Theme for SURYA 3D Experience */
 
 .landing-root {
-  --surya-bg: #edf2f8;
-  --surya-surface: #ffffff;
-  --surya-clay-tint: #f3f7fd;
-  --surya-clay-well: #e3ebf5;
-  --surya-ink: #0b1220;
+  --surya-bg: #e4ebf5;
+  --surya-surface: #e4ebf5;
+  --surya-neu-hi: #edf2fa;
+  --surya-neu-lo: #dce4f1;
+  --surya-neu-well: #dfe7f2;
+  --surya-ink: #0f172a;
   --surya-ink-muted: #475569;
   --surya-amber: #d97706;
   --surya-cyan: #0891b2;
@@ -38,196 +39,218 @@
 /* Architectural survey grid fallback */
 .landing-root .surya-arch-grid {
   background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
 /* -------------------------------------------------------------------------- */
-/* Primary Claymorphic Surfaces (3-layer shadow physics: float + rim + depth) */
+/* Extruded & Debossed Neumorphic Surfaces (Soft UI Relief Physics)           */
 /* -------------------------------------------------------------------------- */
 
-.landing-root .surya-clay-card {
-  background: linear-gradient(145deg, #ffffff 0%, #f3f7fd 100%);
-  border-radius: 2rem;
-  box-shadow:
-    0 24px 48px -16px rgba(15, 35, 68, 0.14),
-    0 8px 18px -8px rgba(15, 35, 68, 0.07),
-    inset 0 6px 12px rgba(255, 255, 255, 0.96),
-    inset 0 -8px 16px rgba(148, 169, 198, 0.24);
-}
-
-.landing-root .surya-clay-bar {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.97) 0%, rgba(242, 247, 253, 0.97) 100%);
+.landing-root .surya-neu-card {
+  background: linear-gradient(145deg, #eaeff8 0%, #dde5f1 100%);
+  border: 1px solid rgba(255, 255, 255, 0.58);
   border-radius: 1.85rem;
   box-shadow:
-    0 18px 36px -14px rgba(15, 35, 68, 0.13),
-    inset 0 5px 10px rgba(255, 255, 255, 0.98),
-    inset 0 -6px 12px rgba(148, 169, 198, 0.2);
+    -9px -9px 18px rgba(255, 255, 255, 0.92),
+    9px 9px 20px rgba(162, 177, 198, 0.56);
 }
 
-.landing-root .surya-clay-tile {
-  background: linear-gradient(145deg, #f9fbff 0%, #eaf0f8 100%);
-  border-radius: 1.25rem;
+.landing-root .surya-neu-bar {
+  background: rgba(228, 235, 245, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  border-radius: 1.75rem;
   box-shadow:
-    0 8px 18px -6px rgba(15, 35, 68, 0.09),
-    inset 0 4px 8px rgba(255, 255, 255, 0.95),
-    inset 0 -4px 10px rgba(148, 169, 198, 0.24);
-  transition:
-    transform 0.25s cubic-bezier(0.32, 0.72, 0, 1),
-    box-shadow 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+    -7px -7px 16px rgba(255, 255, 255, 0.90),
+    8px 8px 18px rgba(162, 177, 198, 0.52);
 }
 
-.landing-root button.surya-clay-tile:hover {
+.landing-root .surya-neu-tile {
+  background: linear-gradient(145deg, #ecf1f9 0%, #dce4f1 100%);
+  border: 1px solid rgba(255, 255, 255, 0.54);
+  border-radius: 1.2rem;
+  box-shadow:
+    -5px -5px 12px rgba(255, 255, 255, 0.90),
+    5px 5px 12px rgba(162, 177, 198, 0.50);
+  transition:
+    transform 0.22s cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.landing-root button.surya-neu-tile:hover {
   transform: translateY(-2px);
   box-shadow:
-    0 12px 24px -8px rgba(15, 35, 68, 0.13),
-    inset 0 4px 8px rgba(255, 255, 255, 0.98),
-    inset 0 -5px 11px rgba(148, 169, 198, 0.26);
+    -7px -7px 15px rgba(255, 255, 255, 0.95),
+    7px 7px 15px rgba(162, 177, 198, 0.56);
 }
 
-/* Soft recessed clay well for displays, SVG chart canvas, and equations */
-.landing-root .surya-clay-well {
-  background: #e7eef7;
-  border-radius: 1.35rem;
+.landing-root button.surya-neu-tile:active {
+  transform: scale(0.985);
+  background: #dfe7f2;
   box-shadow:
-    inset 5px 5px 12px rgba(148, 169, 198, 0.34),
-    inset -5px -5px 12px rgba(255, 255, 255, 0.92);
+    inset 4px 4px 8px rgba(162, 177, 198, 0.52),
+    inset -4px -4px 8px rgba(255, 255, 255, 0.90);
 }
 
-/* Sculpted photo well */
-.landing-root .surya-clay-photo {
+/* Pressed / Debossed Soft-UI well for SVG chart tray, balances, and progress tracks */
+.landing-root .surya-neu-well {
+  background: #dfe7f2;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 1.3rem;
+  box-shadow:
+    inset 5px 5px 11px rgba(162, 177, 198, 0.54),
+    inset -5px -5px 11px rgba(255, 255, 255, 0.92);
+}
+
+/* Sculpted Double-Bezel Neumorphic Photo Frame */
+.landing-root .surya-neu-photo {
   border-radius: 1.25rem;
   box-shadow:
-    0 12px 24px -10px rgba(15, 35, 68, 0.18),
-    0 0 0 3px #ffffff;
+    -6px -6px 14px rgba(255, 255, 255, 0.92),
+    6px 6px 14px rgba(162, 177, 198, 0.55),
+    0 0 0 3px #e4ebf5,
+    0 0 0 4px rgba(255, 255, 255, 0.68);
 }
 
-/* Fixed Clay Glass Navigation Pill */
-.landing-root .surya-clay-nav {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.93), rgba(241, 246, 253, 0.9));
+/* Fixed Floating Neumorphic Navigation Pill */
+.landing-root .surya-neu-nav {
+  background: linear-gradient(145deg, rgba(235, 240, 249, 0.92), rgba(222, 230, 242, 0.90));
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
   box-shadow:
-    0 18px 40px -14px rgba(15, 35, 68, 0.16),
-    inset 0 4px 8px rgba(255, 255, 255, 0.98),
-    inset 0 -5px 10px rgba(148, 169, 198, 0.24);
+    -7px -7px 16px rgba(255, 255, 255, 0.88),
+    8px 8px 18px rgba(162, 177, 198, 0.54);
 }
 
 /* -------------------------------------------------------------------------- */
-/* Tactile Clay Pill Buttons                                                  */
+/* Tactile Neumorphic Pill Buttons                                            */
 /* -------------------------------------------------------------------------- */
 
-.landing-root .surya-clay-btn-dark {
-  background: linear-gradient(145deg, #1b2842 0%, #0b1220 100%);
+.landing-root .surya-neu-btn-dark {
+  background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
   color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
-    0 14px 26px -10px rgba(11, 18, 32, 0.42),
-    inset 0 3px 6px rgba(255, 255, 255, 0.24),
-    inset 0 -5px 10px rgba(0, 0, 0, 0.48);
+    -5px -5px 13px rgba(255, 255, 255, 0.86),
+    6px 6px 16px rgba(15, 23, 42, 0.34),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.18);
   transition:
-    transform 0.25s cubic-bezier(0.32, 0.72, 0, 1),
-    box-shadow 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+    transform 0.22s cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 0.22s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.landing-root .surya-clay-btn-dark:hover {
+.landing-root .surya-neu-btn-dark:hover {
   transform: translateY(-2px);
   box-shadow:
-    0 18px 30px -10px rgba(11, 18, 32, 0.48),
-    inset 0 4px 8px rgba(255, 255, 255, 0.28),
-    inset 0 -5px 10px rgba(0, 0, 0, 0.5);
+    -6px -6px 15px rgba(255, 255, 255, 0.92),
+    8px 8px 20px rgba(15, 23, 42, 0.42),
+    inset 1px 1px 3px rgba(255, 255, 255, 0.24);
 }
 
-.landing-root .surya-clay-btn-dark:active {
-  transform: scale(0.97);
-}
-
-.landing-root .surya-clay-btn-light {
-  background: linear-gradient(145deg, #ffffff 0%, #ebf1f9 100%);
-  color: #0b1220;
+.landing-root .surya-neu-btn-dark:active {
+  transform: scale(0.98);
   box-shadow:
-    0 10px 22px -8px rgba(15, 35, 68, 0.14),
-    inset 0 4px 8px rgba(255, 255, 255, 0.98),
-    inset 0 -4px 9px rgba(148, 169, 198, 0.28);
+    inset 3px 3px 7px rgba(0, 0, 0, 0.45),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.12);
+}
+
+.landing-root .surya-neu-btn-light {
+  background: linear-gradient(145deg, #ecf1f9 0%, #dce4f1 100%);
+  color: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.64);
+  box-shadow:
+    -5px -5px 11px rgba(255, 255, 255, 0.92),
+    5px 5px 11px rgba(162, 177, 198, 0.52);
   transition:
-    transform 0.25s cubic-bezier(0.32, 0.72, 0, 1),
-    box-shadow 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+    transform 0.22s cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 0.22s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.landing-root .surya-clay-btn-light:hover {
-  transform: translateY(-2px);
+.landing-root .surya-neu-btn-light:hover {
+  transform: translateY(-1.5px);
+  box-shadow:
+    -6px -6px 14px rgba(255, 255, 255, 0.96),
+    6px 6px 14px rgba(162, 177, 198, 0.58);
 }
 
-.landing-root .surya-clay-btn-light:active {
-  transform: scale(0.97);
+.landing-root .surya-neu-btn-light:active {
+  transform: scale(0.98);
+  background: #dfe7f2;
+  box-shadow:
+    inset 4px 4px 8px rgba(162, 177, 198, 0.54),
+    inset -4px -4px 8px rgba(255, 255, 255, 0.90);
 }
 
-.landing-root .surya-clay-btn-cyan {
+.landing-root .surya-neu-btn-cyan {
   background: linear-gradient(145deg, #22b8cf 0%, #0891b2 100%);
   color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.30);
   box-shadow:
-    0 12px 24px -8px rgba(8, 145, 178, 0.36),
-    inset 0 3px 6px rgba(255, 255, 255, 0.42),
-    inset 0 -5px 10px rgba(14, 116, 144, 0.45);
+    -4px -4px 11px rgba(255, 255, 255, 0.88),
+    5px 5px 14px rgba(8, 145, 178, 0.36);
 }
 
-.landing-root .surya-clay-btn-rose {
+.landing-root .surya-neu-btn-rose {
   background: linear-gradient(145deg, #f43f5e 0%, #e11d48 100%);
   color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow:
-    0 12px 24px -8px rgba(225, 29, 72, 0.38),
-    inset 0 3px 6px rgba(255, 255, 255, 0.38),
-    inset 0 -5px 10px rgba(159, 18, 57, 0.48);
+    -4px -4px 11px rgba(255, 255, 255, 0.88),
+    5px 5px 14px rgba(225, 29, 72, 0.38);
 }
 
-.landing-root .surya-clay-btn-amber {
+.landing-root .surya-neu-btn-amber {
   background: linear-gradient(145deg, #fef3c7 0%, #fde68a 100%);
   color: #78350f;
+  border: 1px solid rgba(255, 255, 255, 0.72);
   box-shadow:
-    0 8px 16px -6px rgba(217, 119, 6, 0.22),
-    inset 0 3px 6px rgba(255, 255, 255, 0.9),
-    inset 0 -4px 8px rgba(217, 119, 6, 0.25);
+    -4px -4px 10px rgba(255, 255, 255, 0.92),
+    4px 4px 11px rgba(180, 130, 50, 0.26);
 }
 
-.landing-root .surya-clay-card-emerald {
-  background: linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%);
+.landing-root .surya-neu-card-emerald {
+  background: linear-gradient(145deg, #e8fbf3 0%, #d4f3e5 100%);
+  border: 1px solid rgba(16, 185, 129, 0.34);
   border-radius: 1.15rem;
   box-shadow:
-    0 10px 20px -8px rgba(5, 150, 105, 0.22),
-    inset 0 4px 8px rgba(255, 255, 255, 0.92),
-    inset 0 -4px 9px rgba(16, 185, 129, 0.24);
+    -5px -5px 12px rgba(255, 255, 255, 0.90),
+    5px 5px 12px rgba(5, 150, 105, 0.20);
 }
 
 /* -------------------------------------------------------------------------- */
-/* Directional Light Scrims matched cleanly to Claymorphic Ground (#edf2f8)   */
+/* Directional Light Scrims matched cleanly to Neumorphic Ground (#e4ebf5)    */
 /* -------------------------------------------------------------------------- */
 
 .landing-root .scrim-left-light {
   background: linear-gradient(
     90deg,
-    rgba(237, 242, 248, 0.96) 0%,
-    rgba(237, 242, 248, 0.88) 36%,
-    rgba(237, 242, 248, 0.42) 54%,
-    rgba(237, 242, 248, 0) 72%
+    rgba(228, 235, 245, 0.96) 0%,
+    rgba(228, 235, 245, 0.88) 36%,
+    rgba(228, 235, 245, 0.42) 54%,
+    rgba(228, 235, 245, 0) 72%
   );
 }
 
 .landing-root .scrim-right-light {
   background: linear-gradient(
     270deg,
-    rgba(237, 242, 248, 0.96) 0%,
-    rgba(237, 242, 248, 0.88) 38%,
-    rgba(237, 242, 248, 0.42) 56%,
-    rgba(237, 242, 248, 0) 74%
+    rgba(228, 235, 245, 0.96) 0%,
+    rgba(228, 235, 245, 0.88) 38%,
+    rgba(228, 235, 245, 0.42) 56%,
+    rgba(228, 235, 245, 0) 74%
   );
 }
 
 .landing-root .scrim-band-light {
   background: linear-gradient(
     180deg,
-    rgba(237, 242, 248, 0.9) 0%,
-    rgba(237, 242, 248, 0.82) 55%,
-    rgba(237, 242, 248, 0.94) 100%
+    rgba(228, 235, 245, 0.9) 0%,
+    rgba(228, 235, 245, 0.82) 55%,
+    rgba(228, 235, 245, 0.94) 100%
   );
 }
 
@@ -236,9 +259,9 @@
   .landing-root .scrim-right-light {
     background: linear-gradient(
       180deg,
-      rgba(237, 242, 248, 0.92) 0%,
-      rgba(237, 242, 248, 0.78) 60%,
-      rgba(237, 242, 248, 0.92) 100%
+      rgba(228, 235, 245, 0.92) 0%,
+      rgba(228, 235, 245, 0.78) 60%,
+      rgba(228, 235, 245, 0.92) 100%
     );
   }
 }
@@ -252,5 +275,5 @@
   border-radius: 9999px;
 }
 .landing-root::-webkit-scrollbar-track {
-  background: #edf2f8;
+  background: #e4ebf5;
 }

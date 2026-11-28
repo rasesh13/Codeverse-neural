@@ -93,7 +93,7 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
   return (
     <>
       {/* ===================================================================== */}
-      {/* CHAPTER 01 — CLAYMORPHIC HERO                                         */}
+      {/* CHAPTER 01 — NEUMORPHIC ARCHITECTURAL HERO                            */}
       {/* ===================================================================== */}
       <section
         id="hero"
@@ -109,7 +109,7 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
             transition={{ duration: 0.65, ease: SURYA_EASE }}
             className="max-w-lg space-y-5 pointer-events-auto"
           >
-            <h1 className="font-editorial text-4xl font-bold leading-[1.04] text-[#0b1220] sm:text-5xl lg:text-6xl">
+            <h1 className="font-editorial text-4xl font-bold leading-[1.04] text-[#0f172a] sm:text-5xl lg:text-6xl">
               The Future of Campus Energy Is Intelligent.
             </h1>
 
@@ -118,18 +118,18 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
               optimisation, and reliability-first protection.
             </p>
 
-            <div className="surya-clay-tile border-l-4 border-[#0891b2] px-4 py-3 text-sm leading-relaxed text-slate-700">
+            <div className="surya-neu-well border-l-4 border-l-[#0891b2] px-4 py-3 text-sm leading-relaxed text-slate-700">
               “Most campus energy tools are a rear-view mirror. SURYA is a decision engine with a
               reason for every decision.”
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-3.5 pt-1">
               <button
                 onClick={() => onJumpToSection('campus')}
-                className="surya-clay-btn-dark group inline-flex items-center gap-3 rounded-full py-2 pl-5 pr-2 text-sm font-semibold"
+                className="surya-neu-btn-dark group inline-flex items-center gap-3 rounded-full py-2 pl-5 pr-2 text-sm font-semibold"
               >
                 <span>Explore Campus</span>
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#0b1220] shadow-inner transition-transform duration-300 surya-ease group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#0f172a] shadow-sm transition-transform duration-300 surya-ease group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                   <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
                 </span>
               </button>
@@ -137,25 +137,25 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
               {onLaunchConsole && (
                 <button
                   onClick={onLaunchConsole}
-                  className="surya-clay-btn-light inline-flex items-center rounded-full px-5 py-3 text-sm font-semibold"
+                  className="surya-neu-btn-light inline-flex items-center rounded-full px-5 py-3 text-sm font-semibold"
                 >
                   Open Console
                 </button>
               )}
             </div>
 
-            {/* Sculpted Clay Preview Card */}
-            <div className="surya-clay-card flex items-center gap-4 p-3.5 max-w-md">
+            {/* Extruded Soft-UI Reference Microgrid Plaque */}
+            <div className="surya-neu-card flex items-center gap-4 p-3.5 max-w-md">
               <img
                 src="/landing/solar_canopy.jpg"
                 alt="Prestige University campus solar canopy under clear daylight"
-                className="surya-clay-photo h-16 w-24 shrink-0 object-cover"
+                className="surya-neu-photo h-16 w-24 shrink-0 object-cover"
               />
               <div className="pr-1">
-                <div className="font-display text-xs font-bold text-[#0b1220]">
+                <div className="font-display text-xs font-bold text-[#0f172a]">
                   Prestige University Reference Microgrid
                 </div>
-                <p className="mt-0.5 text-[11px] leading-snug text-slate-500">
+                <p className="mt-0.5 text-[11px] leading-snug text-slate-600">
                   300 kW solar, 120 kW wind, and 250 kW battery storage orchestrated in 3D.
                 </p>
               </div>
@@ -163,16 +163,16 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
           </motion.div>
         </div>
 
-        {/* Tactile Clay Scroll Pill */}
+        {/* Tactile Soft-UI Scroll Pill */}
         <div className="relative z-10 mx-auto flex w-full max-w-[1320px] items-center pt-4 pointer-events-auto">
           <button
             onClick={() => onJumpToSection('campus')}
-            className="surya-clay-btn-light group flex items-center gap-3 rounded-full px-4 py-2 text-left focus-visible:outline-none"
+            className="surya-neu-btn-light group flex items-center gap-3 rounded-full px-4 py-2 text-left focus-visible:outline-none"
           >
             <div className="scroll-cue-track">
               <div className="scroll-cue-dot" />
             </div>
-            <span className="text-xs font-semibold text-[#0b1220]">
+            <span className="text-xs font-semibold text-[#0f172a]">
               Scroll to explore the 3D campus
             </span>
           </button>
@@ -187,11 +187,11 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
         data-story-section="1"
         className="relative flex min-h-[104dvh] flex-col justify-between px-4 py-16 sm:px-8 lg:px-14 pointer-events-none"
       >
-        {/* Clay Header Bar + Generation Totals */}
-        <div className="surya-clay-bar mx-auto w-full max-w-[1320px] px-6 py-4 pointer-events-auto">
+        {/* Neumorphic Header Dock + Generation Balance Well */}
+        <div className="surya-neu-bar mx-auto w-full max-w-[1320px] px-6 py-4 pointer-events-auto">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-xl space-y-1">
-              <h2 className="font-editorial text-2xl font-bold leading-tight text-[#0b1220] sm:text-3xl">
+              <h2 className="font-editorial text-2xl font-bold leading-tight text-[#0f172a] sm:text-3xl">
                 Nine Connected Assets. One Intelligent Microgrid.
               </h2>
               <p className="text-xs sm:text-sm text-slate-600">
@@ -199,15 +199,15 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
               </p>
             </div>
 
-            <div className="surya-clay-well flex flex-wrap items-center gap-4 px-5 py-2.5 font-mono text-xs">
+            <div className="surya-neu-well flex flex-wrap items-center gap-4 px-5 py-2.5 font-mono text-xs">
               <span>
                 <strong className="text-[#d97706]">300 kW</strong> Solar
               </span>
-              <span className="h-4 w-px bg-slate-300/70" />
+              <span className="h-4 w-px bg-slate-400/40" />
               <span>
                 <strong className="text-[#0891b2]">120 kW</strong> Wind
               </span>
-              <span className="h-4 w-px bg-slate-300/70" />
+              <span className="h-4 w-px bg-slate-400/40" />
               <span>
                 <strong className="text-[#2563eb]">250 kW</strong> Battery
               </span>
@@ -218,12 +218,12 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
         {/* Open 3D Campus Viewport */}
         <div className="min-h-[300px] sm:min-h-[350px]" aria-hidden="true" />
 
-        {/* Unified Claymorphic Asset Explorer */}
+        {/* Unified Neumorphic Asset Explorer Console */}
         <div className="mx-auto w-full max-w-[1320px] pointer-events-auto">
-          <div className="surya-clay-card grid grid-cols-1 gap-5 p-5 sm:p-6 lg:grid-cols-12 items-center">
-            {/* 9 Tactile Asset Clay Chips */}
+          <div className="surya-neu-card grid grid-cols-1 gap-5 p-5 sm:p-6 lg:grid-cols-12 items-center">
+            {/* 9 Tactile Asset Buttons */}
             <div className="lg:col-span-6 space-y-3.5">
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {CAMPUS_ASSETS.map((asset) => {
                   const selected =
                     focusedAssetId === asset.id ||
@@ -236,11 +236,11 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
                       onClick={() => onSelectAsset(focusedAssetId === asset.id ? null : asset.id)}
                       className={`px-3.5 py-2.5 text-left rounded-[1.2rem] transition-all ${
                         selected
-                          ? 'surya-clay-btn-dark text-white'
-                          : 'surya-clay-tile text-[#0b1220]'
+                          ? 'surya-neu-btn-dark text-white'
+                          : 'surya-neu-tile text-[#0f172a]'
                       }`}
                     >
-                      <div className="flex items-center gap-1.5 font-mono text-[10px] opacity-80">
+                      <div className="flex items-center gap-1.5 font-mono text-[10px] opacity-85">
                         <span
                           className="h-2 w-2 rounded-full shrink-0 shadow-sm"
                           style={{ backgroundColor: asset.flowColor }}
@@ -253,9 +253,9 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
                 })}
               </div>
 
-              {/* Recessed Clay Power Balance Well */}
-              <div className="surya-clay-well flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 font-mono text-[11px]">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[#0b1220]">
+              {/* Recessed Power Balance Instrument Readout */}
+              <div className="surya-neu-well flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 font-mono text-[11px]">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#0f172a]">
                   <Activity className="h-3.5 w-3.5 text-[#0891b2]" strokeWidth={1.5} />
                   Balance (demo):
                 </span>
@@ -276,17 +276,17 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
                   src={inspectedAsset.imageSrc}
                   alt={inspectedAsset.imageAlt}
                   loading="lazy"
-                  className="surya-clay-photo h-36 w-full object-cover"
+                  className="surya-neu-photo h-36 w-full object-cover"
                 />
               </div>
 
-              <div className="sm:col-span-7 surya-clay-tile p-4 space-y-2.5">
+              <div className="sm:col-span-7 surya-neu-tile p-4 space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="font-mono text-[10px] text-slate-500">
                       {inspectedAsset.backendId} · {inspectedAsset.capacityLabel}
                     </div>
-                    <h3 className="font-display text-base font-bold text-[#0b1220]">
+                    <h3 className="font-display text-base font-bold text-[#0f172a]">
                       {inspectedAsset.name}
                     </h3>
                   </div>
@@ -294,7 +294,7 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
                   {focusedAssetId ? (
                     <button
                       onClick={() => onSelectAsset(null)}
-                      className="surya-clay-btn-light inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold"
+                      className="surya-neu-btn-light inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold"
                     >
                       <RotateCcw className="h-3 w-3" strokeWidth={1.5} />
                       <span>Reset</span>
@@ -302,7 +302,7 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
                   ) : (
                     <button
                       onClick={() => onSelectAsset(inspectedAsset.id)}
-                      className="surya-clay-btn-dark shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-semibold"
+                      className="surya-neu-btn-dark shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-semibold"
                     >
                       Focus
                     </button>
@@ -341,7 +341,7 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
         <div className="relative z-10 mx-auto grid w-full max-w-[1320px] grid-cols-1 items-center gap-8 lg:grid-cols-12">
           <div className="lg:col-span-6 space-y-5 pointer-events-auto">
             <div className="space-y-2.5">
-              <h2 className="font-editorial text-3xl font-bold leading-tight text-[#0b1220] sm:text-4xl lg:text-[2.65rem]">
+              <h2 className="font-editorial text-3xl font-bold leading-tight text-[#0f172a] sm:text-4xl lg:text-[2.65rem]">
                 Predict Energy. Explain Every Dispatch Decision.
               </h2>
               <p className="text-sm leading-relaxed text-slate-600">
@@ -350,16 +350,17 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
               </p>
             </div>
 
-            {/* Sculpted Clay Instrument Card */}
-            <div className="surya-clay-card p-5 sm:p-6 space-y-4">
+            {/* Extruded Soft-UI Instrument Plaque */}
+            <div className="surya-neu-card p-5 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
-                <div className="flex items-center gap-2">
+                {/* Segmented Mode Rocker Switch */}
+                <div className="surya-neu-well inline-flex items-center gap-1 rounded-full p-1">
                   <button
                     onClick={() => setIntelligenceTab('forecast')}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
                       intelligenceTab === 'forecast'
-                        ? 'surya-clay-btn-dark'
-                        : 'surya-clay-btn-light text-slate-600'
+                        ? 'surya-neu-btn-dark'
+                        : 'text-slate-600 hover:text-[#0f172a]'
                     }`}
                   >
                     <Sun className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -367,10 +368,10 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
                   </button>
                   <button
                     onClick={() => setIntelligenceTab('decision')}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
                       intelligenceTab === 'decision'
-                        ? 'surya-clay-btn-dark'
-                        : 'surya-clay-btn-light text-slate-600'
+                        ? 'surya-neu-btn-dark'
+                        : 'text-slate-600 hover:text-[#0f172a]'
                     }`}
                   >
                     <Cpu className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -379,7 +380,7 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
                 </div>
 
                 {intelligenceTab === 'forecast' && (
-                  <div className="flex items-center gap-1.5 font-mono text-[10px]">
+                  <div className="flex items-center gap-2 font-mono text-[10px]">
                     {[
                       { id: 'clear' as WeatherScenarioId, label: 'Sun' },
                       { id: 'monsoon' as WeatherScenarioId, label: 'Rain' },
@@ -390,8 +391,8 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
                         onClick={() => onWeatherChange(w.id)}
                         className={`rounded-full px-3 py-1 font-semibold ${
                           weatherScenario === w.id
-                            ? 'surya-clay-btn-cyan'
-                            : 'surya-clay-btn-light text-slate-600'
+                            ? 'surya-neu-btn-cyan'
+                            : 'surya-neu-btn-light text-slate-600'
                         }`}
                       >
                         {w.label}
@@ -403,7 +404,7 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
 
               {intelligenceTab === 'forecast' ? (
                 <div className="space-y-3.5">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                     {[
                       { id: 'solar' as const, label: 'Solar (300 kW)', icon: Sun },
                       { id: 'wind' as const, label: 'Wind (120 kW)', icon: Wind },
@@ -417,8 +418,8 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
                           onClick={() => setForecastTarget(tab.id)}
                           className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-semibold ${
                             active
-                              ? 'surya-clay-btn-amber'
-                              : 'surya-clay-btn-light text-slate-600'
+                              ? 'surya-neu-btn-amber'
+                              : 'surya-neu-btn-light text-slate-600'
                           }`}
                         >
                           <Icon className="h-3 w-3" strokeWidth={1.5} />
@@ -428,13 +429,13 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
                     })}
                   </div>
 
-                  {/* Recessed Clay Chart Display */}
-                  <div className="surya-clay-well p-3.5">
+                  {/* Debossed Soft-UI Chart Bezel */}
+                  <div className="surya-neu-well p-3.5">
                     <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-auto overflow-visible">
                       <defs>
-                        <linearGradient id="suryaForecastBandClay" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#d97706" stopOpacity="0.28" />
-                          <stop offset="100%" stopColor="#0891b2" stopOpacity="0.08" />
+                        <linearGradient id="suryaForecastBandNeu" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#d97706" stopOpacity="0.30" />
+                          <stop offset="100%" stopColor="#0891b2" stopOpacity="0.10" />
                         </linearGradient>
                       </defs>
 
@@ -447,7 +448,7 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
                               y1={y}
                               x2={svgW - pad.right}
                               y2={y}
-                              stroke="rgba(15,23,42,0.08)"
+                              stroke="rgba(15,23,42,0.09)"
                               strokeDasharray="3 4"
                             />
                             <text
@@ -464,7 +465,7 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
                         );
                       })}
 
-                      <polygon points={points.bandPolygon} fill="url(#suryaForecastBandClay)" />
+                      <polygon points={points.bandPolygon} fill="url(#suryaForecastBandNeu)" />
                       <path d={points.p90Line} fill="none" stroke="#059669" strokeWidth="1.5" strokeDasharray="4 3" />
                       <path d={points.p10Line} fill="none" stroke="#0891b2" strokeWidth="1.5" strokeDasharray="4 3" />
                       <path d={points.p50Line} fill="none" stroke="#d97706" strokeWidth="2.8" strokeLinecap="round" />
@@ -498,11 +499,11 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="surya-clay-well px-4 py-3 text-center font-mono text-xs font-bold text-[#0b1220]">
+                  <div className="surya-neu-well px-4 py-3 text-center font-mono text-xs font-bold text-[#0f172a]">
                     score = 0.6 × normalised cost + 0.4 × normalised carbon
                   </div>
 
-                  <div className="space-y-2.5">
+                  <div className="space-y-3">
                     {CANDIDATE_STRATEGIES.map((cand, idx) => {
                       const isWinner = cand.selected;
                       const isActive = idx === activeCandidateIndex;
@@ -512,10 +513,10 @@ export const StoryChaptersPart1: React.FC<Part1Props> = ({
                           onClick={() => onSelectCandidate(idx)}
                           className={`w-full px-4 py-3 text-left transition-all ${
                             isWinner
-                              ? 'surya-clay-card-emerald'
+                              ? 'surya-neu-card-emerald'
                               : isActive
-                              ? 'surya-clay-btn-dark rounded-[1.25rem]'
-                              : 'surya-clay-tile'
+                              ? 'surya-neu-btn-dark rounded-[1.2rem]'
+                              : 'surya-neu-tile'
                           }`}
                         >
                           <div className="flex items-center justify-between text-xs font-bold">

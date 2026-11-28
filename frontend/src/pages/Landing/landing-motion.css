@@ -8,19 +8,21 @@
   width: 22px;
   height: 38px;
   border-radius: 9999px;
-  border: 1.5px solid rgba(15, 23, 42, 0.28);
-  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: #dfe7f2;
   display: flex;
   justify-content: center;
   padding-top: 6px;
-  box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.16);
+  box-shadow:
+    inset 3px 3px 6px rgba(162, 177, 198, 0.55),
+    inset -3px -3px 6px rgba(255, 255, 255, 0.92);
 }
 
 .landing-root .scroll-cue-dot {
   width: 3px;
   height: 7px;
   border-radius: 9999px;
-  background: #0b1220;
+  background: #0891b2;
   animation: suryaScrollWheel 1.9s cubic-bezier(0.32, 0.72, 0, 1) infinite;
 }
 

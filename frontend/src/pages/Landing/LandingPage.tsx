@@ -199,13 +199,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     <MotionConfig reducedMotion="user">
       <div
         ref={containerRef}
-        className="landing-root min-h-[100dvh] bg-[#edf2f8] text-[#0b1220] selection:bg-amber-200 selection:text-[#0b1220]"
+        className="landing-root min-h-[100dvh] bg-[#e4ebf5] text-[#0f172a] selection:bg-cyan-200 selection:text-[#0f172a]"
       >
         {/* Lazy-Loaded Persistent 3D Campus Canvas */}
         <Suspense
           fallback={
-            <div className="fixed inset-0 z-0 bg-[#edf2f8] surya-arch-grid">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_45%,rgba(217,119,6,0.08),transparent_55%)]" />
+            <div className="fixed inset-0 z-0 bg-[#e4ebf5] surya-arch-grid">
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_45%,rgba(8,145,178,0.08),transparent_55%)]" />
             </div>
           }
         >

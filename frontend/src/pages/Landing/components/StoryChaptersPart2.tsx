@@ -49,11 +49,11 @@ export const StoryChaptersPart2: React.FC<Part2Props> = ({
         data-story-section="3"
         className="relative flex min-h-[104dvh] flex-col justify-between px-4 py-16 sm:px-8 lg:px-14 pointer-events-none"
       >
-        {/* Top Clay Control Bar */}
-        <div className="surya-clay-bar mx-auto w-full max-w-[1320px] px-6 py-4 pointer-events-auto">
+        {/* Top Neumorphic Control Bar */}
+        <div className="surya-neu-bar mx-auto w-full max-w-[1320px] px-6 py-4 pointer-events-auto">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-xl space-y-1">
-              <h2 className="font-editorial text-2xl font-bold leading-tight text-[#0b1220] sm:text-3xl">
+              <h2 className="font-editorial text-2xl font-bold leading-tight text-[#0f172a] sm:text-3xl">
                 Reliability First. Test Faults Live in 3D.
               </h2>
               <p className="text-xs sm:text-sm text-slate-600">
@@ -66,7 +66,7 @@ export const StoryChaptersPart2: React.FC<Part2Props> = ({
               <button
                 onClick={() => onToggleShortfall(!shortfallActive)}
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold ${
-                  shortfallActive ? 'surya-clay-btn-rose' : 'surya-clay-btn-dark'
+                  shortfallActive ? 'surya-neu-btn-rose' : 'surya-neu-btn-dark'
                 }`}
               >
                 <ShieldAlert className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -76,7 +76,7 @@ export const StoryChaptersPart2: React.FC<Part2Props> = ({
               <button
                 onClick={() => onToggleOrbit(!orbitEnabled)}
                 className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold ${
-                  orbitEnabled ? 'surya-clay-btn-cyan' : 'surya-clay-btn-light'
+                  orbitEnabled ? 'surya-neu-btn-cyan' : 'surya-neu-btn-light'
                 }`}
               >
                 <MousePointerClick className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -89,31 +89,31 @@ export const StoryChaptersPart2: React.FC<Part2Props> = ({
         {/* Open Center Interactive 3D Sandbox Viewport */}
         <div className="min-h-[300px] sm:min-h-[350px]" aria-hidden="true" />
 
-        {/* Bottom Tactile Clay Simulator Console + BESS Photo */}
+        {/* Bottom Tactile Soft-UI Simulator Console + BESS Photo */}
         <div className="mx-auto w-full max-w-[1320px] pointer-events-auto">
-          <div className="surya-clay-card grid grid-cols-1 gap-5 p-5 sm:p-6 lg:grid-cols-12 items-center">
+          <div className="surya-neu-card grid grid-cols-1 gap-5 p-5 sm:p-6 lg:grid-cols-12 items-center">
             <div className="lg:col-span-8 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2.5">
                   {WEATHER_PRESETS.map((w) => (
                     <button
                       key={w.id}
                       onClick={() => onWeatherChange(w.id)}
                       className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${
-                        weatherScenario === w.id ? 'surya-clay-btn-dark' : 'surya-clay-btn-light'
+                        weatherScenario === w.id ? 'surya-neu-btn-dark' : 'surya-neu-btn-light'
                       }`}
                     >
                       {w.label}
                     </button>
                   ))}
                 </div>
-                <span className="surya-clay-well px-3.5 py-1 font-mono text-[11px] text-slate-600">
+                <span className="surya-neu-well px-3.5 py-1 font-mono text-[11px] text-slate-600">
                   {WEATHER_PRESETS.find((w) => w.id === weatherScenario)?.irradiance} ·{' '}
                   {WEATHER_PRESETS.find((w) => w.id === weatherScenario)?.wind}
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 pt-1">
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 {HAZARD_DRILLS.map((h) => {
                   const active = activeHazard === h.id;
                   return (
@@ -121,7 +121,7 @@ export const StoryChaptersPart2: React.FC<Part2Props> = ({
                       key={h.id}
                       onClick={() => onTriggerHazard(active ? null : h.id)}
                       className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
-                        active ? 'surya-clay-btn-rose' : 'surya-clay-btn-light'
+                        active ? 'surya-neu-btn-rose' : 'surya-neu-btn-light'
                       }`}
                     >
                       <CloudLightning
@@ -136,7 +136,7 @@ export const StoryChaptersPart2: React.FC<Part2Props> = ({
                 {activeHazard && (
                   <button
                     onClick={() => onTriggerHazard(null)}
-                    className="surya-clay-btn-light inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold"
+                    className="surya-neu-btn-light inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold"
                   >
                     <RotateCcw className="h-3 w-3" strokeWidth={1.5} />
                     <span>Clear</span>
@@ -145,7 +145,7 @@ export const StoryChaptersPart2: React.FC<Part2Props> = ({
               </div>
 
               {activeHazard && (
-                <p className="surya-clay-well px-4 py-2.5 text-xs text-rose-900 font-medium">
+                <p className="surya-neu-well px-4 py-2.5 text-xs text-rose-900 font-medium">
                   <strong>{HAZARD_DRILLS.find((h) => h.id === activeHazard)?.asset}:</strong>{' '}
                   {HAZARD_DRILLS.find((h) => h.id === activeHazard)?.outcome}
                 </p>
@@ -153,22 +153,22 @@ export const StoryChaptersPart2: React.FC<Part2Props> = ({
             </div>
 
             {/* Compact LFP Reserve Protection Card */}
-            <div className="lg:col-span-4 surya-clay-tile flex items-center gap-3.5 p-3.5">
+            <div className="lg:col-span-4 surya-neu-tile flex items-center gap-3.5 p-3.5">
               <img
                 src="/landing/bess_daylight.jpg"
                 alt="Modular campus LFP battery energy storage unit"
                 loading="lazy"
-                className="surya-clay-photo h-24 w-28 shrink-0 object-cover"
+                className="surya-neu-photo h-24 w-28 shrink-0 object-cover"
               />
               <div className="space-y-1.5">
-                <div className="font-display text-xs font-bold text-[#0b1220]">
+                <div className="font-display text-xs font-bold text-[#0f172a]">
                   Protected Battery Reserve
                 </div>
                 <p className="text-[11px] leading-snug text-slate-600">
                   Economic dispatch cycles between 20% and 95% SoC, keeping 10%–20% locked for
                   critical loads.
                 </p>
-                <div className="surya-clay-well flex h-2.5 w-full overflow-hidden p-0.5">
+                <div className="surya-neu-well flex h-2.5 w-full overflow-hidden p-0.5">
                   <div className="rounded-l-full bg-rose-400" style={{ width: '10%' }} />
                   <div className="bg-amber-400" style={{ width: '10%' }} />
                   <div className="rounded-r-full bg-[#2563eb]" style={{ width: '75%' }} />
@@ -180,7 +180,7 @@ export const StoryChaptersPart2: React.FC<Part2Props> = ({
       </section>
 
       {/* ===================================================================== */}
-      {/* CHAPTER 05 — EXPERIENCE SURYA & GET STARTED (Clay Finale)             */}
+      {/* CHAPTER 05 — EXPERIENCE SURYA & GET STARTED (Neumorphic Finale)       */}
       {/* ===================================================================== */}
       <section
         id="get-started"
@@ -192,7 +192,7 @@ export const StoryChaptersPart2: React.FC<Part2Props> = ({
         <div className="relative z-10 mx-auto w-full max-w-[1320px] space-y-8 pointer-events-auto my-auto">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-xl space-y-2">
-              <h2 className="font-editorial text-3xl font-bold leading-tight text-[#0b1220] sm:text-5xl">
+              <h2 className="font-editorial text-3xl font-bold leading-tight text-[#0f172a] sm:text-5xl">
                 Build a Smarter Energy Future.
               </h2>
               <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -201,13 +201,13 @@ export const StoryChaptersPart2: React.FC<Part2Props> = ({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3.5">
               <button
                 onClick={onLaunchConsole}
-                className="surya-clay-btn-dark group inline-flex items-center gap-3 rounded-full py-2 pl-5 pr-2 text-sm font-semibold"
+                className="surya-neu-btn-dark group inline-flex items-center gap-3 rounded-full py-2 pl-5 pr-2 text-sm font-semibold"
               >
                 <span>Open SURYA Console</span>
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#0b1220] shadow-inner transition-transform duration-300 surya-ease group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#0f172a] shadow-sm transition-transform duration-300 surya-ease group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                   <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
                 </span>
               </button>
@@ -215,7 +215,7 @@ export const StoryChaptersPart2: React.FC<Part2Props> = ({
               {onSignup && (
                 <button
                   onClick={onSignup}
-                  className="surya-clay-btn-light inline-flex items-center rounded-full px-5 py-3 text-sm font-semibold"
+                  className="surya-neu-btn-light inline-flex items-center rounded-full px-5 py-3 text-sm font-semibold"
                 >
                   Create Account
                 </button>
@@ -224,7 +224,7 @@ export const StoryChaptersPart2: React.FC<Part2Props> = ({
               {onLogin && (
                 <button
                   onClick={onLogin}
-                  className="inline-flex items-center rounded-full px-4 py-3 text-sm font-semibold text-slate-600 transition-colors hover:text-[#0b1220]"
+                  className="surya-neu-btn-light inline-flex items-center rounded-full px-4 py-3 text-sm font-semibold text-slate-700"
                 >
                   Sign In
                 </button>
@@ -232,17 +232,17 @@ export const StoryChaptersPart2: React.FC<Part2Props> = ({
             </div>
           </div>
 
-          {/* 2-Up Clay Photographic Cards */}
+          {/* 2-Up Extruded Soft-UI Photographic Cards */}
           <div className="grid grid-cols-1 gap-7 lg:grid-cols-2">
-            <div className="surya-clay-card overflow-hidden p-4 space-y-4">
+            <div className="surya-neu-card overflow-hidden p-4 space-y-4">
               <img
                 src="/landing/campus_ops_tablet.jpg"
                 alt="Campus operations engineers reviewing live renewable energy curves on a tablet"
                 loading="lazy"
-                className="surya-clay-photo h-52 w-full object-cover"
+                className="surya-neu-photo h-52 w-full object-cover"
               />
               <div className="px-2 pb-1 space-y-2">
-                <h3 className="font-display text-lg font-bold text-[#0b1220]">
+                <h3 className="font-display text-lg font-bold text-[#0f172a]">
                   Web Console &amp; Android Companion
                 </h3>
                 <p className="text-xs leading-relaxed text-slate-600">
@@ -253,15 +253,15 @@ export const StoryChaptersPart2: React.FC<Part2Props> = ({
               </div>
             </div>
 
-            <div className="surya-clay-card overflow-hidden p-4 space-y-4">
+            <div className="surya-neu-card overflow-hidden p-4 space-y-4">
               <img
                 src="/landing/wind_solar_rooftop.jpg"
                 alt="Campus rooftop solar arrays and vertical-axis wind turbines"
                 loading="lazy"
-                className="surya-clay-photo h-52 w-full object-cover"
+                className="surya-neu-photo h-52 w-full object-cover"
               />
               <div className="px-2 pb-1 space-y-2">
-                <h3 className="font-display text-lg font-bold text-[#0b1220]">
+                <h3 className="font-display text-lg font-bold text-[#0f172a]">
                   Engineering Prototype Disclosure
                 </h3>
                 <p className="text-xs leading-relaxed text-slate-600">
@@ -275,27 +275,27 @@ export const StoryChaptersPart2: React.FC<Part2Props> = ({
           </div>
         </div>
 
-        {/* Clean Clay Footer Strip */}
+        {/* Clean Neumorphic Footer Strip */}
         <footer className="relative z-10 mx-auto mt-10 w-full max-w-[1320px] pt-4 pointer-events-auto">
-          <div className="surya-clay-bar flex flex-col justify-between gap-4 px-6 py-4 sm:flex-row sm:items-center">
+          <div className="surya-neu-bar flex flex-col justify-between gap-4 px-6 py-4 sm:flex-row sm:items-center">
             <div className="flex items-center gap-2.5">
-              <SuryaMark size={26} className="rounded-lg shadow-sm" />
-              <span className="font-display text-sm font-bold text-[#0b1220]">
+              <SuryaMark size={26} className="rounded-lg shadow-[-2px_-2px_5px_rgba(255,255,255,0.9),2px_2px_5px_rgba(162,177,198,0.45)]" />
+              <span className="font-display text-sm font-bold text-[#0f172a]">
                 SURYA — Smart Unified Renewable Yield Automation
               </span>
             </div>
 
             <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-5 text-xs font-semibold text-slate-600">
-              <button onClick={() => onJumpToSection('campus')} className="hover:text-[#0b1220]">
+              <button onClick={() => onJumpToSection('campus')} className="hover:text-[#0f172a]">
                 Campus
               </button>
-              <button onClick={() => onJumpToSection('intelligence')} className="hover:text-[#0b1220]">
+              <button onClick={() => onJumpToSection('intelligence')} className="hover:text-[#0f172a]">
                 Forecast &amp; Brain
               </button>
-              <button onClick={() => onJumpToSection('sandbox')} className="hover:text-[#0b1220]">
+              <button onClick={() => onJumpToSection('sandbox')} className="hover:text-[#0f172a]">
                 3D Sandbox
               </button>
-              <button onClick={onLaunchConsole} className="text-[#d97706] hover:text-amber-700">
+              <button onClick={onLaunchConsole} className="text-[#0891b2] hover:text-[#0e7490]">
                 Open Console
               </button>
             </nav>
