@@ -170,6 +170,20 @@ class Settings(BaseSettings):
         365, gt=0, description="Retention duration for decision audit trail"
     )
 
+    # AI Assistant Provider (Command Code only, model locked to deepseek/deepseek-v4.1-flash)
+    COMMANDCODE_API_KEY: Optional[str] = Field(
+        None,
+        description="Optional Command Code Provider API key for AI Assistant and PDF Executive Summary",
+    )
+    COMMANDCODE_API_BASE_URL: str = Field(
+        "https://api.commandcode.ai/provider/v1",
+        description="Command Code Provider API base URL",
+    )
+    COMMANDCODE_MODEL: str = Field(
+        "deepseek/deepseek-v4.1-flash",
+        description="Locked model identifier on Command Code Provider API",
+    )
+
     @field_validator("DATABASE_URL", mode="before")
     @classmethod
     def use_async_postgres_driver(cls, v: str) -> str:
