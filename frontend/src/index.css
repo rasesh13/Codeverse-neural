@@ -129,8 +129,8 @@ h3,
 
 @keyframes suryaRise {
   0% {
-    opacity: 0;
-    transform: translateY(10px);
+    opacity: 0.85;
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -145,7 +145,7 @@ h3,
 }
 
 .surya-page {
-  animation: suryaRise 0.32s cubic-bezier(0.32, 0.72, 0, 1) backwards;
+  animation: suryaRise 0.18s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .surya-page h1,
@@ -210,15 +210,6 @@ h3,
 .surya-console .surya-tabs::-webkit-scrollbar {
   display: none;
 }
-
-.surya-page > div > * {
-  animation: suryaRise 0.42s cubic-bezier(0.32, 0.72, 0, 1) backwards;
-}
-.surya-page > div > *:nth-child(2) { animation-delay: 0.04s; }
-.surya-page > div > *:nth-child(3) { animation-delay: 0.08s; }
-.surya-page > div > *:nth-child(4) { animation-delay: 0.12s; }
-.surya-page > div > *:nth-child(5) { animation-delay: 0.16s; }
-.surya-page > div > *:nth-child(n + 6) { animation-delay: 0.2s; }
 
 .surya-page h1 {
   color: #0b1220;

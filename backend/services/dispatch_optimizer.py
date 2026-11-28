@@ -449,10 +449,12 @@ class DispatchOptimizer:
 
         alternatives: List[DecisionAlternative] = []
         for alt in result.alternatives:
-            alt_reason = (
-                alt.rejection_reason
-                or f"Score {alt.weighted_score:.4f} > winning {sel.weighted_score:.4f}"
-            )
+            if alt.rejection_reason:
+                alt_reason = alt.rejection_reason
+            elif alt.weighted_score > sel.weighted_score:
+                alt_reason = f"Lower objective rank: score {alt.weighted_score:.4f} vs winning {sel.weighted_score:.4f}"
+            else:
+                alt_reason = f"Tie-breaker: lower reserve margin ({alt.reliability_margin_kw:.1f} kW vs {sel.reliability_margin_kw:.1f} kW)"
             alternatives.append(
                 DecisionAlternative(
                     cycle_id=cycle_id,

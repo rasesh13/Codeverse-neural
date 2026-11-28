@@ -121,6 +121,12 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({ onReturnToLanding }
     setActiveTab(id);
     localStorage.setItem(ACTIVE_TAB_KEY, id);
     window.scrollTo({ top: 0 });
+    setTimeout(() => {
+      const btn = navRef.current?.querySelector(`[data-tab-id="${id}"]`);
+      if (btn) {
+        btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+    }, 50);
   };
 
   useEffect(() => {
@@ -195,16 +201,16 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({ onReturnToLanding }
             </div>
 
             {/* Status, Clock, Notifications & User Pill */}
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
               <div
-                className={`hidden items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold shadow-sm sm:flex ${status.pill}`}
+                className={`hidden items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold shadow-sm sm:flex whitespace-nowrap ${status.pill}`}
               >
-                <span className={`h-2 w-2 rounded-full ${status.dot}`} />
+                <span className={`h-2 w-2 rounded-full flex-shrink-0 ${status.dot}`} />
                 <span>{statusLabel}</span>
               </div>
 
-              <div className="hidden items-center gap-1.5 text-sm font-semibold tabular-nums text-[#0b1220] md:flex">
-                <Clock className="h-4 w-4 text-slate-500" strokeWidth={1.5} />
+              <div className="hidden items-center gap-1.5 text-xs font-semibold tabular-nums text-[#0b1220] md:flex whitespace-nowrap">
+                <Clock className="h-3.5 w-3.5 text-slate-500 flex-shrink-0" strokeWidth={1.5} />
                 <span>{clock} IST</span>
               </div>
 
@@ -317,7 +323,7 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({ onReturnToLanding }
               ref={navRef}
               onScroll={updateNavFade}
               aria-label="Main navigation"
-              className="surya-tabs surya-clay-recessed flex gap-1.5 overflow-x-auto rounded-full p-1.5"
+              className="surya-tabs surya-clay-recessed flex gap-1 overflow-x-auto rounded-full p-1.5 scrollbar-none"
             >
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -326,16 +332,17 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({ onReturnToLanding }
                 return (
                   <button
                     key={item.id}
+                    data-tab-id={item.id}
                     onClick={() => selectTab(item.id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`group relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold transition-all duration-200 ${
+                    className={`group relative flex flex-shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
                       isActive
                         ? 'surya-clay-pill-dark text-[#ffffff]'
                         : 'text-[#475569] hover:bg-[#ffffff]/80 hover:text-[#0b1220]'
                     }`}
                   >
                     <Icon
-                      className={`h-4 w-4 flex-shrink-0 transition-colors ${
+                      className={`h-3.5 w-3.5 flex-shrink-0 transition-colors ${
                         isActive ? 'text-[#ffffff]' : 'text-[#64748b] group-hover:text-[#0b1220]'
                       }`}
                       strokeWidth={1.5}

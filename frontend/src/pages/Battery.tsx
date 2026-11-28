@@ -19,7 +19,7 @@ export const Battery: React.FC = () => {
   const { assets, aggregates, isStale, stalenessSeconds, refresh, isLoading } = useLiveTwin(1);
 
   const batteryAssets = assets.filter((a) => a.asset_type === 'battery');
-  const totalBatteryCapacity = batteryAssets.reduce((acc, a) => acc + a.rated_capacity_kw, 0);
+  const totalBatteryCapacity = batteryAssets.reduce((acc, a) => acc + (a.rated_capacity_kw * 2.0), 0) || 500;
 
   // Compute fleet average SoC
   const fleetSoc =
@@ -156,16 +156,16 @@ export const Battery: React.FC = () => {
 
                     <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-950/60 p-4 text-xs">
                       <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                        <span className="text-slate-400">Rated Energy</span>
-                        <span className="font-mono font-bold text-slate-200">{asset.rated_capacity_kw} kWh</span>
+                        <span className="text-slate-400">Rated Energy Capacity</span>
+                        <span className="font-mono font-bold text-slate-200">{(asset.rated_capacity_kw * 2.0).toFixed(0)} kWh</span>
                       </div>
                       <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                        <span className="text-slate-400">Max Discharge Rate</span>
-                        <span className="font-mono font-bold text-slate-200">{(asset.rated_capacity_kw * 0.5).toFixed(1)} kW (0.5C)</span>
+                        <span className="text-slate-400">Max Inverter Power</span>
+                        <span className="font-mono font-bold text-slate-200">{asset.rated_capacity_kw.toFixed(1)} kW (0.5C)</span>
                       </div>
                       <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                        <span className="text-slate-400">Max Charge Rate</span>
-                        <span className="font-mono font-bold text-slate-200">{(asset.rated_capacity_kw * 0.5).toFixed(1)} kW (0.5C)</span>
+                        <span className="text-slate-400">Max Charge / Discharge</span>
+                        <span className="font-mono font-bold text-slate-200">{asset.rated_capacity_kw.toFixed(1)} kW</span>
                       </div>
                       <div className="flex items-center justify-between border-b border-slate-800 pb-2">
                         <span className="text-slate-400">ML Dispatch Setpoint</span>

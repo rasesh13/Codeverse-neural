@@ -43,60 +43,60 @@ export const AlternativesModal: React.FC<AlternativesModalProps> = ({
             alternatives.map((alt) => (
               <div
                 key={alt.id}
-                className={`rounded-2xl border p-4.5 transition-all ${
+                className={`rounded-2xl p-4.5 transition-all ${
                   alt.is_selected
-                    ? 'border-emerald-500/40 bg-emerald-950/20 shadow-md shadow-emerald-500/10'
-                    : 'border-slate-800 bg-slate-950/60'
+                    ? 'border border-emerald-500/40 bg-emerald-50/70 shadow-sm'
+                    : 'surya-clay-recessed border border-slate-200/60'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2.5">
                     {alt.is_selected ? (
-                      <CheckCircle2 className="h-5 w-5 text-emerald-400 flex-shrink-0 mt-0.5" />
+                      <CheckCircle2 className="h-5 w-5 text-emerald-600 flex-shrink-0 mt-0.5" />
                     ) : (
-                      <XCircle className="h-5 w-5 text-slate-500 flex-shrink-0 mt-0.5" />
+                      <XCircle className="h-5 w-5 text-slate-400 flex-shrink-0 mt-0.5" />
                     )}
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="text-sm font-bold text-white">{alt.strategy_description}</h3>
+                        <h3 className="text-sm font-bold text-[#0b1220]">{alt.strategy_description}</h3>
                         <span
                           className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                             alt.is_selected
-                              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                              : 'bg-slate-800 text-slate-400'
+                              ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                              : 'bg-slate-200/80 text-slate-600'
                           }`}
                         >
-                          {alt.is_selected ? 'Selected Candidate' : 'Rejected'}
+                          {alt.is_selected ? 'Selected Candidate' : 'Rejected Alternative'}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-400 font-mono mt-0.5">
+                      <div className="text-[11px] text-slate-500 font-mono mt-0.5">
                         Candidate ID: {alt.candidate_id}
                       </div>
                     </div>
                   </div>
 
                   <div className="text-right">
-                    <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Score</div>
-                    <div className="text-base font-bold text-white mt-0.5">{alt.score.toFixed(2)}</div>
+                    <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Score</div>
+                    <div className="text-base font-bold text-[#0b1220] mt-0.5">{alt.score.toFixed(2)}</div>
                   </div>
                 </div>
 
                 {/* Score Breakdown Pills */}
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                  <div className="flex items-center gap-1 rounded-lg bg-slate-800/80 px-2.5 py-1 text-slate-300 border border-slate-700/60">
-                    <TrendingUp className="h-3 w-3 text-emerald-400" />
+                  <div className="flex items-center gap-1 rounded-lg bg-white/80 px-2.5 py-1 text-slate-700 border border-slate-200/80 shadow-xs">
+                    <TrendingUp className="h-3 w-3 text-emerald-600" />
                     <span>Cost Score: <b>{alt.cost_component.toFixed(2)}</b></span>
                   </div>
-                  <div className="flex items-center gap-1 rounded-lg bg-slate-800/80 px-2.5 py-1 text-slate-300 border border-slate-700/60">
-                    <Leaf className="h-3 w-3 text-blue-400" />
+                  <div className="flex items-center gap-1 rounded-lg bg-white/80 px-2.5 py-1 text-slate-700 border border-slate-200/80 shadow-xs">
+                    <Leaf className="h-3 w-3 text-cyan-600" />
                     <span>Carbon Score: <b>{alt.carbon_component.toFixed(2)}</b></span>
                   </div>
                 </div>
 
                 {/* Rejection Rationale */}
                 {!alt.is_selected && alt.rejected_reason && (
-                  <div className="mt-3 rounded-xl border border-slate-800 bg-slate-900/80 p-2.5 text-xs text-slate-300">
-                    <span className="font-semibold text-slate-400">Rejection Rationale: </span>
+                  <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50/70 p-2.5 text-xs text-amber-900">
+                    <span className="font-semibold text-amber-950">Evaluation Outcome: </span>
                     <span>{alt.rejected_reason}</span>
                   </div>
                 )}
@@ -110,11 +110,11 @@ export const AlternativesModal: React.FC<AlternativesModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-slate-800 px-6 py-3 bg-slate-950/60 text-xs text-slate-400">
-          <span>Objective function balances Economic Yield (w=0.7) & Carbon Intensity (w=0.3)</span>
+        <div className="flex items-center justify-between border-t border-slate-200/80 px-6 py-3 bg-[#edf2f8] text-xs text-slate-600">
+          <span>Multi-objective formulation: Economic Yield (w=0.6) &amp; Carbon Abatement (w=0.4)</span>
           <button
             onClick={onClose}
-            className="rounded-lg bg-slate-800 px-4 py-1.5 font-semibold text-slate-200 hover:bg-slate-700 transition-colors"
+            className="surya-clay-pill-light px-4 py-1.5 font-semibold text-[#0b1220] transition-colors"
           >
             Close
           </button>

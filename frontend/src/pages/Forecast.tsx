@@ -178,6 +178,13 @@ interface LiveWeatherState {
 const istTime = (timestamp: string) =>
   new Date(timestamp).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' });
 
+const getCompassDirection = (deg: number | undefined | null) => {
+  if (deg === undefined || deg === null) return 'SW';
+  const directions = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+  const idx = Math.round(((deg % 360) / 22.5)) % 16;
+  return directions[idx];
+};
+
 export const Forecast: React.FC = () => {
   const [data, setData] = useState<ForecastPayload | null>(null);
   const [weatherData, setWeatherData] = useState<LiveWeatherState | null>(null);
@@ -576,7 +583,7 @@ export const Forecast: React.FC = () => {
             <div className="text-lg font-bold text-sky-300 font-mono mt-1">
               {weatherData?.wind_speed_mps ?? 3.4} <span className="text-xs font-normal text-slate-400">m/s</span>
             </div>
-            <div className="text-[10px] text-slate-500 mt-0.5">Dir: {weatherData?.wind_direction_10m ?? 240}° (SW)</div>
+            <div className="text-[10px] text-slate-500 mt-0.5">Dir: {weatherData?.wind_direction_10m ?? 240}° ({getCompassDirection(weatherData?.wind_direction_10m ?? 240)})</div>
           </div>
 
           <div className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-3">

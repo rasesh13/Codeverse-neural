@@ -263,7 +263,7 @@ export const Optimizer: React.FC = () => {
 
         <div className="flex items-center gap-2 text-xs text-slate-400">
           <Sliders className="h-3.5 w-3.5" />
-          <span>Weights: Cost (70%) • Carbon (30%)</span>
+          <span>Weights: Cost (60%) • Carbon (40%)</span>
         </div>
       </div>
 

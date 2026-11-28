@@ -40,18 +40,18 @@ async def seed_vit_bhopal_microgrid(session: AsyncSession) -> None:
     now = utc_now()
 
     # 1. Seed or Verify Users
-    stmt = select(User).where(User.email == "operator@surya.local")
+    stmt = select(User).where(User.email == "operator@surya-campus.in")
     existing_user = (await session.execute(stmt)).scalar_one_or_none()
     if not existing_user:
         admin_user = User(
-            email="operator@surya.local",
+            email="operator@surya-campus.in",
             password_hash=hash_password("SuryaAdmin2026!"),
             role=UserRole.ADMIN,
             is_active=True,
             token_version=1,
         )
         session.add(admin_user)
-        logger.info("Created admin user: operator@surya.local")
+        logger.info("Created admin user: operator@surya-campus.in")
 
     stmt_edu = select(User).where(User.email == "admin@vitbhopal.ac.in")
     existing_edu = (await session.execute(stmt_edu)).scalar_one_or_none()

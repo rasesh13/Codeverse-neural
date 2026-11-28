@@ -61,7 +61,9 @@ const INITIAL_DEMO_ALERTS: SystemAlert[] = [
     current_value: 18.2,
     threshold_value: 20.0,
     created_at: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
-    is_acknowledged: false,
+    is_acknowledged: true,
+    acknowledged_at: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
+    acknowledged_by: 'bess_recharge_auto',
   },
   {
     id: 'alt-003',
@@ -87,7 +89,7 @@ export const Alerts: React.FC = () => {
 
   // Fetch forecast alerts from the live backend
   useEffect(() => {
-    fetch('/api/v1/forecast/48h?region_id=central_india_mp_bhopal')
+    fetch('/api/v1/forecast/48h?region_id=central_india_mp_indore')
       .then((r) => r.json())
       .then((data) => {
         if (data?.alerts && data.alerts.length > 0) {
