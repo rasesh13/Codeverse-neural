@@ -184,7 +184,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
           title: 'Agnitia ML Forecasting Telemetry',
           streamPill: 'Multi-Horizon LightGBM & XGBoost Quantile Regressors (P10/P50/P90)',
           engineStatus: 'Quantile Inference Engine',
-          cadenceLabel: '48h Lookahead',
+          cadenceLabel: '24h–14d (336h) Lookahead',
           accuracyPill: 'Empirical Coverage: 92.4%',
           description:
             'Probabilistic multi-horizon predictions for solar irradiance, wind kinetic conversion, and campus electrical demand envelopes calibrated with real-time numerical weather prediction.',
@@ -214,7 +214,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
                   <span>Physics Baseline: <strong className="text-white">{physVal.toFixed(1)} kW</strong></span>
                 </span>
                 <span className="rounded bg-cyan-500/20 px-2 py-0.5 text-[10px] font-semibold text-cyan-300 border border-cyan-500/30">
-                  48-Hour Multi-Horizon
+                  Up to 14-Day Multi-Horizon
                 </span>
               </div>
             </div>
@@ -223,7 +223,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
           eventText: `LightGBM Quantile regressors bounding dynamic fluctuations: P50 Solar at ${p50Solar.toFixed(1)} kW within [${p10Solar.toFixed(1)}, ${p90Solar.toFixed(1)}] kW envelope.`,
           eventMeta: (
             <div className="flex items-center gap-3 text-[11px] text-slate-400 font-mono">
-              <span>Horizon: <span className="text-cyan-400 font-bold">48h</span></span>
+              <span>Horizon: <span className="text-cyan-400 font-bold">24h–336h</span></span>
               <span>Quantiles: <span className="text-cyan-400 font-bold">P10/50/90</span></span>
               <span>Step #{stepVal}</span>
             </div>
