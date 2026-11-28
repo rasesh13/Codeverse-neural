@@ -81,7 +81,7 @@ export default {
       },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', '"Outfit Variable"', 'system-ui', 'sans-serif'],
-        display: ['"Space Grotesk"', '"Outfit Variable"', 'sans-serif'],
+        display: ['"Plus Jakarta Sans"', '"Outfit Variable"', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
     },

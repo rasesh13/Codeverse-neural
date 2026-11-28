@@ -485,20 +485,20 @@ export const Forecast: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* 1. Header & Regional Selector */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-400 border border-amber-500/20">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between pb-2">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2.5">
+            <span className="rounded-full bg-[#fef3c7] px-3 py-1 text-xs font-semibold text-[#d97706] border border-[#fde68a]">
               SURYA AI Forecasting Engine
             </span>
-            <span className="text-xs text-slate-400 font-mono">
+            <span className="text-xs text-[#64748b] font-medium">
               {horizonHours}-Hour Horizon • LightGBM + Physics Baseline
             </span>
           </div>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0b1220]">
             {data?.site_name || 'VIT Bhopal University (Kothri Kalan Microgrid)'}
           </h1>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="text-sm text-[#475569] max-w-3xl leading-relaxed">
             Physical clear-sky & aerodynamic baselines benchmarked against LightGBM and XGBoost multi-horizon quantile models [P10/P50/P90].
           </p>
         </div>
@@ -510,7 +510,7 @@ export const Forecast: React.FC = () => {
               value={selectedRegion}
               onChange={(e) => setSelectedRegion(e.target.value)}
               aria-label="Select Forecasting Region"
-              className="rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-200 focus:border-amber-500 focus:outline-none"
+              className="rounded-xl border border-[#e2e8f0] bg-[#ffffff] px-3.5 py-2 text-xs font-semibold text-[#0b1220] shadow-sm focus:border-[#d97706] focus:outline-none"
             >
               {data.available_regions.map((reg) => (
                 <option key={reg.id} value={reg.id}>
@@ -520,13 +520,13 @@ export const Forecast: React.FC = () => {
             </select>
           )}
           {/* 24h vs 48h Horizon Toggle */}
-          <div className="flex items-center rounded-xl border border-slate-800 bg-slate-900/90 p-1 text-xs font-semibold">
+          <div className="flex items-center rounded-xl border border-[#e2e8f0] bg-[#e7eef7] p-1 text-xs font-semibold shadow-inner">
             <button
               onClick={() => setHorizonHours(24)}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-all ${
+              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 transition-all ${
                 horizonHours === 24
-                  ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#d97706] text-[#ffffff] font-bold shadow-sm'
+                  : 'text-[#475569] hover:text-[#0b1220]'
               }`}
             >
               <Clock className="h-3.5 w-3.5" />
@@ -534,10 +534,10 @@ export const Forecast: React.FC = () => {
             </button>
             <button
               onClick={() => setHorizonHours(48)}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-all ${
+              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 transition-all ${
                 horizonHours === 48
-                  ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#d97706] text-[#ffffff] font-bold shadow-sm'
+                  : 'text-[#475569] hover:text-[#0b1220]'
               }`}
             >
               <Clock className="h-3.5 w-3.5" />
@@ -545,10 +545,10 @@ export const Forecast: React.FC = () => {
             </button>
             <button
               onClick={() => setHorizonHours(240)}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-all ${
+              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 transition-all ${
                 horizonHours === 240
-                  ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#d97706] text-[#ffffff] font-bold shadow-sm'
+                  : 'text-[#475569] hover:text-[#0b1220]'
               }`}
             >
               <Clock className="h-3.5 w-3.5" />
@@ -556,10 +556,10 @@ export const Forecast: React.FC = () => {
             </button>
             <button
               onClick={() => setHorizonHours(336)}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-all ${
+              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 transition-all ${
                 horizonHours === 336
-                  ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#d97706] text-[#ffffff] font-bold shadow-sm'
+                  : 'text-[#475569] hover:text-[#0b1220]'
               }`}
             >
               <Clock className="h-3.5 w-3.5" />
@@ -570,7 +570,7 @@ export const Forecast: React.FC = () => {
           <button
             onClick={() => fetchForecast(selectedRegion)}
             disabled={loading}
-            className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2 text-xs font-semibold text-slate-200 transition-all hover:bg-slate-700 disabled:opacity-50"
+            className="surya-clay-pill-light flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#0b1220] transition-all disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -579,95 +579,95 @@ export const Forecast: React.FC = () => {
       </div>
 
       {/* 2. Site Meteorological & Live NWP Weather Feed Card */}
-      <div className="rounded-3xl border border-slate-800 bg-gradient-to-r from-slate-950/90 via-slate-900/70 to-slate-950/90 p-5 shadow-2xl backdrop-blur-md">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between border-b border-slate-800/80 pb-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400">
+      <div className="surya-clay-surface rounded-3xl p-6 sm:p-7 shadow-lg border border-[#e2e8f0]">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between border-b border-[#e2e8f0] pb-5">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#fef3c7] border border-[#fde68a] text-[#d97706] shadow-sm">
               <CloudSun className="h-5 w-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+              <div className="flex items-center gap-2.5">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#d97706]">
                   Site Weather & NWP Atmospheric Stream
                 </span>
-                <span className="flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/20">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="flex items-center gap-1.5 rounded-full bg-[#ecfdf5] px-2.5 py-0.5 text-xs font-semibold text-[#059669] border border-[#a7f3d0]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#10b981] animate-pulse" />
                   {weatherData?.is_live_api ? 'Live Open-Meteo REST NWP Feed' : 'Atmospheric Solar/Wind Physics Fallback'}
                 </span>
               </div>
-              <div className="text-sm font-semibold text-white">
+              <div className="text-sm font-semibold text-[#0b1220] mt-0.5">
                 VIT Bhopal University Microgrid • Lat 23.0755° N, Lon 76.8498° E • Elev 500m
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-slate-400">
-            <div className="rounded-xl border border-slate-800 bg-slate-900/80 px-3 py-1.5 font-mono">
-              Solar PV: <span className="text-amber-400 font-bold">300 kW</span> | Wind: <span className="text-sky-400 font-bold">120 kW</span>
+          <div className="flex items-center gap-3 text-xs text-[#475569]">
+            <div className="rounded-xl border border-[#e2e8f0] bg-[#ffffff] px-3.5 py-2 shadow-sm font-mono">
+              Solar PV: <span className="text-[#d97706] font-bold tabular-nums">300 kW</span> | Wind: <span className="text-[#0284c7] font-bold tabular-nums">120 kW</span>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900/80 px-3 py-1.5 font-mono">
-              BESS: <span className="text-purple-400 font-bold">500 kWh</span>
+            <div className="rounded-xl border border-[#e2e8f0] bg-[#ffffff] px-3.5 py-2 shadow-sm font-mono">
+              BESS: <span className="text-[#9333ea] font-bold tabular-nums">500 kWh</span>
             </div>
           </div>
         </div>
 
         {/* Live Weather Parameters Bar */}
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 text-center">
-          <div className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-3">
-            <div className="text-[10px] uppercase font-bold text-slate-400 flex items-center justify-center gap-1">
-              <Sun className="h-3 w-3 text-amber-400" />
+        <div className="mt-5 grid grid-cols-2 gap-3.5 sm:grid-cols-3 xl:grid-cols-6 text-center">
+          <div className="rounded-2xl border border-[#e2e8f0] bg-[#ffffff] p-4 transition-all hover:shadow-md">
+            <div className="text-xs uppercase font-semibold text-[#64748b] flex items-center justify-center gap-1.5">
+              <Sun className="h-3.5 w-3.5 text-[#d97706]" />
               <span>GHI Irradiance</span>
             </div>
-            <div className="text-lg font-bold text-amber-300 font-mono mt-1">
-              {weatherData?.ghi_wm2 ?? 862.0} <span className="text-xs font-normal text-slate-400">W/m²</span>
+            <div className="text-2xl font-bold text-[#0b1220] tabular-nums my-1.5">
+              {weatherData?.ghi_wm2 ?? 862.0} <span className="text-xs font-normal text-[#64748b]">W/m²</span>
             </div>
-            <div className="text-[10px] text-slate-500 mt-0.5">DNI: {weatherData?.dni_wm2 ?? 740} W/m²</div>
+            <div className="text-xs text-[#94a3b8]">DNI: {weatherData?.dni_wm2 ?? 740} W/m²</div>
           </div>
 
-          <div className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-3">
-            <div className="text-[10px] uppercase font-bold text-slate-400 flex items-center justify-center gap-1">
-              <Wind className="h-3 w-3 text-sky-400" />
+          <div className="rounded-2xl border border-[#e2e8f0] bg-[#ffffff] p-4 transition-all hover:shadow-md">
+            <div className="text-xs uppercase font-semibold text-[#64748b] flex items-center justify-center gap-1.5">
+              <Wind className="h-3.5 w-3.5 text-[#0284c7]" />
               <span>Wind Velocity</span>
             </div>
-            <div className="text-lg font-bold text-sky-300 font-mono mt-1">
-              {weatherData?.wind_speed_mps ?? 3.4} <span className="text-xs font-normal text-slate-400">m/s</span>
+            <div className="text-2xl font-bold text-[#0b1220] tabular-nums my-1.5">
+              {weatherData?.wind_speed_mps ?? 3.4} <span className="text-xs font-normal text-[#64748b]">m/s</span>
             </div>
-            <div className="text-[10px] text-slate-500 mt-0.5">Dir: {weatherData?.wind_direction_10m ?? 240}° ({getCompassDirection(weatherData?.wind_direction_10m ?? 240)})</div>
+            <div className="text-xs text-[#94a3b8]">Dir: {weatherData?.wind_direction_10m ?? 240}° ({getCompassDirection(weatherData?.wind_direction_10m ?? 240)})</div>
           </div>
 
-          <div className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-3">
-            <div className="text-[10px] uppercase font-bold text-slate-400 flex items-center justify-center gap-1">
-              <Thermometer className="h-3 w-3 text-rose-400" />
+          <div className="rounded-2xl border border-[#e2e8f0] bg-[#ffffff] p-4 transition-all hover:shadow-md">
+            <div className="text-xs uppercase font-semibold text-[#64748b] flex items-center justify-center gap-1.5">
+              <Thermometer className="h-3.5 w-3.5 text-[#e11d48]" />
               <span>Ambient Temp</span>
             </div>
-            <div className="text-lg font-bold text-rose-300 font-mono mt-1">
-              {weatherData?.temp_c ?? 32.5} <span className="text-xs font-normal text-slate-400">°C</span>
+            <div className="text-2xl font-bold text-[#0b1220] tabular-nums my-1.5">
+              {weatherData?.temp_c ?? 32.5} <span className="text-xs font-normal text-[#64748b]">°C</span>
             </div>
-            <div className="text-[10px] text-slate-500 mt-0.5">Cell: {((weatherData?.temp_c ?? 32.5) + 3.8).toFixed(1)} °C</div>
+            <div className="text-xs text-[#94a3b8]">Cell: {((weatherData?.temp_c ?? 32.5) + 3.8).toFixed(1)} °C</div>
           </div>
 
-          <div className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-3">
-            <div className="text-[10px] uppercase font-bold text-slate-400">Cloud Cover</div>
-            <div className="text-lg font-bold text-slate-200 font-mono mt-1">
-              {weatherData?.cloud_pct ?? 10.0} <span className="text-xs font-normal text-slate-400">%</span>
+          <div className="rounded-2xl border border-[#e2e8f0] bg-[#ffffff] p-4 transition-all hover:shadow-md">
+            <div className="text-xs uppercase font-semibold text-[#64748b]">Cloud Cover</div>
+            <div className="text-2xl font-bold text-[#0b1220] tabular-nums my-1.5">
+              {weatherData?.cloud_pct ?? 10.0} <span className="text-xs font-normal text-[#64748b]">%</span>
             </div>
-            <div className="text-[10px] text-emerald-400 mt-0.5">Clear-sky conditions</div>
+            <div className="text-xs text-[#059669] font-medium">Clear-sky conditions</div>
           </div>
 
-          <div className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-3">
-            <div className="text-[10px] uppercase font-bold text-slate-400">Physics Solar</div>
-            <div className="text-lg font-bold text-amber-400 font-mono mt-1">
-              {weatherData?.physics_baseline?.solar_physics_kw ?? 188.0} <span className="text-xs font-normal text-slate-400">kW</span>
+          <div className="rounded-2xl border border-[#e2e8f0] bg-[#ffffff] p-4 transition-all hover:shadow-md">
+            <div className="text-xs uppercase font-semibold text-[#64748b]">Physics Solar</div>
+            <div className="text-2xl font-bold text-[#d97706] tabular-nums my-1.5">
+              {weatherData?.physics_baseline?.solar_physics_kw ?? 188.0} <span className="text-xs font-normal text-[#64748b]">kW</span>
             </div>
-            <div className="text-[10px] text-slate-500 mt-0.5">First-principles</div>
+            <div className="text-xs text-[#94a3b8]">First-principles</div>
           </div>
 
-          <div className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-3">
-            <div className="text-[10px] uppercase font-bold text-slate-400">Physics Wind</div>
-            <div className="text-lg font-bold text-cyan-400 font-mono mt-1">
-              {weatherData?.physics_baseline?.wind_physics_kw ?? 1.8} <span className="text-xs font-normal text-slate-400">kW</span>
+          <div className="rounded-2xl border border-[#e2e8f0] bg-[#ffffff] p-4 transition-all hover:shadow-md">
+            <div className="text-xs uppercase font-semibold text-[#64748b]">Physics Wind</div>
+            <div className="text-2xl font-bold text-[#0284c7] tabular-nums my-1.5">
+              {weatherData?.physics_baseline?.wind_physics_kw ?? 1.8} <span className="text-xs font-normal text-[#64748b]">kW</span>
             </div>
-            <div className="text-[10px] text-slate-500 mt-0.5">Betz law aerodynamic</div>
+            <div className="text-xs text-[#94a3b8]">Betz law aerodynamic</div>
           </div>
         </div>
       </div>
@@ -682,12 +682,12 @@ export const Forecast: React.FC = () => {
       />
 
       {/* 4. Target Selector Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-3">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/50 pb-3.5 pt-1">
+        <div className="flex items-center gap-2.5">
           {[
-            { id: 'solar', label: 'Solar Photovoltaic (300 kW)', icon: Sun, color: 'text-amber-400' },
-            { id: 'wind', label: 'Wind Generation (120 kW)', icon: Wind, color: 'text-sky-400' },
-            { id: 'demand', label: 'Campus Demand (250 kW)', icon: Zap, color: 'text-emerald-400' },
+            { id: 'solar', label: 'Solar Photovoltaic (300 kW)', icon: Sun, color: 'text-amber-500' },
+            { id: 'wind', label: 'Wind Generation (120 kW)', icon: Wind, color: 'text-sky-500' },
+            { id: 'demand', label: 'Campus Demand (250 kW)', icon: Zap, color: 'text-emerald-500' },
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = selectedTarget === tab.id;
@@ -695,10 +695,10 @@ export const Forecast: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => setSelectedTarget(tab.id as any)}
-                className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
+                className={`flex items-center gap-2 rounded-xl px-4.5 py-2 text-xs font-semibold transition-all ${
                   isActive
-                    ? 'bg-slate-800 text-white shadow-sm border border-slate-700'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                    ? 'bg-slate-900 text-white shadow-sm border border-slate-800'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
                 }`}
               >
                 <Icon className={`h-4 w-4 ${tab.color}`} />
@@ -709,24 +709,24 @@ export const Forecast: React.FC = () => {
         </div>
 
         {/* Chart Series Toggle Controls */}
-        <div className="flex items-center gap-2 text-xs text-slate-400">
-          <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Layers:</span>
+        <div className="flex items-center gap-2.5 text-xs text-slate-500">
+          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Layers:</span>
           <button
             onClick={() => setShowUncertaintyBand(!showUncertaintyBand)}
-            className={`rounded-lg px-2.5 py-1 text-xs border transition-colors ${
+            className={`rounded-lg px-3 py-1.5 text-xs border transition-colors ${
               showUncertaintyBand
-                ? 'bg-amber-500/20 border-amber-500/40 text-amber-300 font-medium'
-                : 'bg-slate-900 border-slate-800 text-slate-500'
+                ? 'bg-amber-500/15 border-amber-500/40 text-amber-600 font-semibold'
+                : 'bg-white/80 border-slate-700/50 text-slate-500 hover:text-slate-800'
             }`}
           >
             Uncertainty Band [P10–P90]
           </button>
           <button
             onClick={() => setShowBaseline(!showBaseline)}
-            className={`rounded-lg px-2.5 py-1 text-xs border transition-colors ${
+            className={`rounded-lg px-3 py-1.5 text-xs border transition-colors ${
               showBaseline
-                ? 'bg-slate-700/60 border-slate-600 text-slate-200 font-medium'
-                : 'bg-slate-900 border-slate-800 text-slate-500'
+                ? 'bg-slate-800 border-slate-700 text-white font-semibold'
+                : 'bg-white/80 border-slate-700/50 text-slate-500 hover:text-slate-800'
             }`}
           >
             Physics Baseline

@@ -4,7 +4,7 @@
 
 :root {
   font-family: 'Plus Jakarta Sans', 'Outfit Variable', system-ui, sans-serif;
-  line-height: 1.5;
+  line-height: 1.6;
   font-weight: 400;
   color-scheme: light;
   background-color: #edf2f8;
@@ -17,14 +17,15 @@ body {
   min-height: 100vh;
   background-color: #edf2f8;
   color: #0b1220;
+  letter-spacing: -0.01em;
 }
 
 h1,
 h2,
 h3,
 .font-display {
-  font-family: 'Space Grotesk', 'Outfit Variable', system-ui, sans-serif;
-  letter-spacing: -0.025em;
+  font-family: 'Plus Jakarta Sans', 'Outfit Variable', system-ui, sans-serif;
+  letter-spacing: -0.015em;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -32,21 +33,21 @@ h3,
 /* -------------------------------------------------------------------------- */
 
 .surya-clay-surface {
-  background: linear-gradient(145deg, #ffffff 0%, #f3f7fd 100%);
-  border-radius: 2rem;
+  background: linear-gradient(145deg, #ffffff 0%, #f6f9fc 100%);
+  border-radius: 1.5rem;
   box-shadow:
-    0 24px 48px -16px rgba(15, 35, 68, 0.14),
-    0 8px 18px -8px rgba(15, 35, 68, 0.07),
-    inset 0 6px 12px rgba(255, 255, 255, 0.96),
-    inset 0 -8px 16px rgba(148, 169, 198, 0.24);
+    0 16px 36px -12px rgba(15, 35, 68, 0.08),
+    0 4px 12px -4px rgba(15, 35, 68, 0.04),
+    inset 0 2px 4px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 6px rgba(148, 169, 198, 0.12);
 }
 
 .surya-clay-recessed {
-  background: #e7eef7;
-  border-radius: 1.25rem;
+  background: #ebf1f8;
+  border-radius: 1rem;
   box-shadow:
-    inset 4px 4px 10px rgba(148, 169, 198, 0.32),
-    inset -4px -4px 10px rgba(255, 255, 255, 0.92);
+    inset 2px 2px 5px rgba(148, 169, 198, 0.15),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.85);
 }
 
 .surya-clay-pill-dark {
@@ -151,8 +152,8 @@ h3,
 .surya-page h1,
 .surya-page h2,
 .surya-page h3 {
-  font-family: 'Space Grotesk', 'Outfit Variable', system-ui, sans-serif;
-  letter-spacing: -0.025em;
+  font-family: 'Plus Jakarta Sans', 'Outfit Variable', system-ui, sans-serif;
+  letter-spacing: -0.015em;
 }
 
 .surya-pop {

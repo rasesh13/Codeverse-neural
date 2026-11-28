@@ -231,48 +231,48 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
           cards: [
             {
               icon: Sun,
-              iconColor: 'text-amber-400',
+              iconColor: 'text-[#d97706]',
               label: 'Solar P50 Forecast',
               value: `${p50Solar.toFixed(1)} kW`,
-              valueColor: 'text-amber-400',
+              valueColor: 'text-[#d97706]',
               delta: `P10: ${p10Solar.toFixed(1)} | P90: ${p90Solar.toFixed(1)} kW`,
-              deltaColor: 'text-amber-300 font-mono text-[9px]',
+              deltaColor: 'text-[#b45309] font-medium text-xs',
             },
             {
               icon: Wind,
-              iconColor: 'text-cyan-400',
+              iconColor: 'text-[#0284c7]',
               label: 'Wind P50 Forecast',
               value: `${p50Wind.toFixed(1)} kW`,
-              valueColor: 'text-cyan-400',
+              valueColor: 'text-[#0284c7]',
               delta: `P10: ${p10Wind.toFixed(1)} | P90: ${p90Wind.toFixed(1)} kW`,
-              deltaColor: 'text-cyan-300 font-mono text-[9px]',
+              deltaColor: 'text-[#0369a1] font-medium text-xs',
             },
             {
               icon: Zap,
-              iconColor: 'text-rose-400',
+              iconColor: 'text-[#e11d48]',
               label: 'Demand P50 Forecast',
               value: `${p50Demand.toFixed(1)} kW`,
-              valueColor: 'text-rose-400',
+              valueColor: 'text-[#e11d48]',
               delta: `P10: ${p10Demand.toFixed(1)} | P90: ${p90Demand.toFixed(1)} kW`,
-              deltaColor: 'text-rose-300 font-mono text-[9px]',
+              deltaColor: 'text-[#be123c] font-medium text-xs',
             },
             {
               icon: Activity,
-              iconColor: 'text-emerald-400',
+              iconColor: 'text-[#059669]',
               label: 'Model Accuracy (MAE)',
               value: '8.4 kW',
-              valueColor: 'text-emerald-400',
+              valueColor: 'text-[#059669]',
               delta: '▼ -65.7% vs Physics (24.5 kW)',
-              deltaColor: 'text-emerald-300 font-mono text-[9px]',
+              deltaColor: 'text-[#047857] font-medium text-xs',
             },
             {
               icon: LineChart,
-              iconColor: 'text-purple-400',
+              iconColor: 'text-[#9333ea]',
               label: 'Empirical Coverage',
               value: '92.4 %',
-              valueColor: 'text-purple-400',
+              valueColor: 'text-[#9333ea]',
               delta: 'Target: ≥ 90% (P10–P90 Band)',
-              deltaColor: 'text-purple-300 font-mono text-[9px]',
+              deltaColor: 'text-[#7e22ce] font-medium text-xs',
             },
           ],
         };
@@ -351,7 +351,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: bessActionText,
               valueColor: 'text-purple-400',
               delta: 'SoC: 75% • Reserve Floor 20%',
-              deltaColor: 'text-purple-300 font-mono text-[9px]',
+              deltaColor: 'text-purple-300 font-medium text-xs',
             },
             {
               icon: TrendingDown,
@@ -360,7 +360,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: `₹${avoidedCostHourly} / hr`,
               valueColor: 'text-emerald-400',
               delta: '▲ TOD Tariff Peak Arbitrage',
-              deltaColor: 'text-emerald-300 font-mono text-[9px]',
+              deltaColor: 'text-emerald-300 font-medium text-xs',
             },
             {
               icon: Leaf,
@@ -369,7 +369,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: `${avoidedCo2Hourly} kg/h`,
               valueColor: 'text-teal-400',
               delta: '▲ Displacing Grid Emissions',
-              deltaColor: 'text-teal-300 font-mono text-[9px]',
+              deltaColor: 'text-teal-300 font-medium text-xs',
             },
             {
               icon: Scale,
@@ -378,7 +378,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: `${netMargin >= 0 ? '+' : ''}${netMargin.toFixed(1)} kW`,
               valueColor: netMargin >= 0 ? 'text-emerald-400' : 'text-amber-400',
               delta: netMargin >= 0 ? 'Surplus Renewable Generation' : 'Deficit Covered by BESS',
-              deltaColor: netMargin >= 0 ? 'text-emerald-300 font-mono text-[9px]' : 'text-amber-300 font-mono text-[9px]',
+              deltaColor: netMargin >= 0 ? 'text-emerald-300 font-medium text-xs' : 'text-amber-300 font-medium text-xs',
             },
             {
               icon: Globe,
@@ -387,7 +387,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: `${Math.abs(gridVal).toFixed(1)} kW`,
               valueColor: 'text-blue-400',
               delta: Math.abs(gridVal) < 0.5 ? 'Zero Net Exchange (Islanded)' : gridVal < 0 ? 'Exporting Green Energy' : 'Minimal Import Shaved',
-              deltaColor: 'text-blue-300 font-mono text-[9px]',
+              deltaColor: 'text-blue-300 font-medium text-xs',
             },
           ],
         };
@@ -463,7 +463,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: `${solarVal.toFixed(1)} kW`,
               valueColor: 'text-amber-400',
               delta: `Rooftop: ${rooftopSplit.toFixed(1)} kW | Canopies: ${canopySplit.toFixed(1)} kW`,
-              deltaColor: 'text-amber-300 font-mono text-[9px]',
+              deltaColor: 'text-amber-300 font-medium text-xs',
             },
             {
               icon: Sparkles,
@@ -472,7 +472,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: `${ghiVal.toFixed(1)} W/m²`,
               valueColor: 'text-amber-300',
               delta: `Physics Baseline: ${solarPhys.toFixed(1)} kW`,
-              deltaColor: 'text-amber-200 font-mono text-[9px]',
+              deltaColor: 'text-amber-200 font-medium text-xs',
             },
             {
               icon: Wind,
@@ -481,7 +481,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: `${windVal.toFixed(1)} kW`,
               valueColor: 'text-cyan-400',
               delta: `${activeFluct.wind_delta_kw >= 0 ? '▲ +' : '▼ '}${activeFluct.wind_delta_kw.toFixed(1)} kW (Turbines Active)`,
-              deltaColor: 'text-cyan-300 font-mono text-[9px]',
+              deltaColor: 'text-cyan-300 font-medium text-xs',
             },
             {
               icon: Activity,
@@ -490,7 +490,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: `${windSpdVal.toFixed(1)} m/s`,
               valueColor: 'text-cyan-300',
               delta: `Physics Baseline: ${windPhys.toFixed(1)} kW`,
-              deltaColor: 'text-cyan-200 font-mono text-[9px]',
+              deltaColor: 'text-cyan-200 font-medium text-xs',
             },
             {
               icon: Gauge,
@@ -499,7 +499,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: `${capacityFactor.toFixed(1)} %`,
               valueColor: 'text-emerald-400',
               delta: `${genVal.toFixed(1)} kW Active / 420.0 kW Rating`,
-              deltaColor: 'text-emerald-300 font-mono text-[9px]',
+              deltaColor: 'text-emerald-300 font-medium text-xs',
             },
           ],
         };
@@ -577,7 +577,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: `${bessPowerAbs.toFixed(1)} kW`,
               valueColor: 'text-purple-400',
               delta: bessStateText,
-              deltaColor: battVal < 0 ? 'text-emerald-300 font-mono text-[9px]' : battVal > 0 ? 'text-amber-300 font-mono text-[9px]' : 'text-slate-400 font-mono text-[9px]',
+              deltaColor: battVal < 0 ? 'text-emerald-300 font-medium text-xs' : battVal > 0 ? 'text-amber-300 font-medium text-xs' : 'text-slate-400 font-medium text-xs',
             },
             {
               icon: Battery,
@@ -586,7 +586,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: '75.0 %',
               valueColor: 'text-emerald-400',
               delta: 'Reserve Floor: 20% Min (Safe)',
-              deltaColor: 'text-emerald-300 font-mono text-[9px]',
+              deltaColor: 'text-emerald-300 font-medium text-xs',
             },
             {
               icon: Layers,
@@ -595,7 +595,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: '375.0 kWh',
               valueColor: 'text-blue-400',
               delta: '125.0 kWh Headroom Available',
-              deltaColor: 'text-blue-300 font-mono text-[9px]',
+              deltaColor: 'text-blue-300 font-medium text-xs',
             },
             {
               icon: Zap,
@@ -604,7 +604,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: `${cRate.toFixed(2)} C`,
               valueColor: 'text-cyan-400',
               delta: 'Limit: ≤ 0.50 C (Safe Thermal Zone)',
-              deltaColor: 'text-cyan-300 font-mono text-[9px]',
+              deltaColor: 'text-cyan-300 font-medium text-xs',
             },
             {
               icon: ShieldCheck,
@@ -613,7 +613,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: '100% SOH',
               valueColor: 'text-emerald-400',
               delta: 'Max DoD 80% • Pack Temp 26.2°C',
-              deltaColor: 'text-emerald-300 font-mono text-[9px]',
+              deltaColor: 'text-emerald-300 font-medium text-xs',
             },
           ],
         };
@@ -691,7 +691,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: `${gridAbs.toFixed(1)} kW`,
               valueColor: 'text-blue-400',
               delta: gridStateText,
-              deltaColor: isExporting ? 'text-emerald-300 font-mono text-[9px]' : isImporting ? 'text-amber-300 font-mono text-[9px]' : 'text-slate-400 font-mono text-[9px]',
+              deltaColor: isExporting ? 'text-emerald-300 font-medium text-xs' : isImporting ? 'text-amber-300 font-medium text-xs' : 'text-slate-400 font-medium text-xs',
             },
             {
               icon: TrendingDown,
@@ -700,7 +700,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: '₹6.50 / kWh',
               valueColor: 'text-amber-400',
               delta: 'Band: Normal (Off-Peak: ₹4.80 | Peak: ₹8.90)',
-              deltaColor: 'text-amber-300 font-mono text-[9px]',
+              deltaColor: 'text-amber-300 font-medium text-xs',
             },
             {
               icon: Activity,
@@ -709,7 +709,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: `${voltVal} V`,
               valueColor: 'text-emerald-400',
               delta: `Nominal 415.0 V (${voltVal >= 415.0 ? '+' : ''}${(voltVal - 415.0).toFixed(1)} V)`,
-              deltaColor: 'text-emerald-300 font-mono text-[9px]',
+              deltaColor: 'text-emerald-300 font-medium text-xs',
             },
             {
               icon: Radio,
@@ -718,7 +718,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: `${freqVal} Hz`,
               valueColor: 'text-cyan-400',
               delta: `Nominal 50.00 Hz (${freqVal >= 50.0 ? '+' : ''}${(freqVal - 50.0).toFixed(2)} Hz)`,
-              deltaColor: 'text-cyan-300 font-mono text-[9px]',
+              deltaColor: 'text-cyan-300 font-medium text-xs',
             },
             {
               icon: Leaf,
@@ -727,7 +727,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: '0.74 kg/kWh',
               valueColor: 'text-teal-400',
               delta: `${Math.round(genVal * 0.74)} kg CO₂/hr Displaced`,
-              deltaColor: 'text-teal-300 font-mono text-[9px]',
+              deltaColor: 'text-teal-300 font-medium text-xs',
             },
           ],
         };
@@ -794,7 +794,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: '10 / 10 Online',
               valueColor: 'text-indigo-400',
               delta: 'Solar (2) • Wind (1) • BESS (2) • Bldgs (4) • Grid (1)',
-              deltaColor: 'text-indigo-300 font-mono text-[9px]',
+              deltaColor: 'text-indigo-300 font-medium text-xs',
             },
             {
               icon: Radio,
@@ -803,7 +803,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: '3.0s Cadence',
               valueColor: 'text-cyan-400',
               delta: 'WebSocket Stream Synchronized',
-              deltaColor: 'text-cyan-300 font-mono text-[9px]',
+              deltaColor: 'text-cyan-300 font-medium text-xs',
             },
             {
               icon: ShieldCheck,
@@ -812,7 +812,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: '100% Validated',
               valueColor: 'text-emerald-400',
               delta: 'Zero Bad or Stale Packets',
-              deltaColor: 'text-emerald-300 font-mono text-[9px]',
+              deltaColor: 'text-emerald-300 font-medium text-xs',
             },
             {
               icon: Activity,
@@ -821,7 +821,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: `${totalThroughput} kW`,
               valueColor: 'text-amber-400',
               delta: `Gen: ${genVal.toFixed(1)} kW | Load: ${demandVal.toFixed(1)} kW`,
-              deltaColor: 'text-amber-300 font-mono text-[9px]',
+              deltaColor: 'text-amber-300 font-medium text-xs',
             },
             {
               icon: Box,
@@ -830,7 +830,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
               value: 'Active',
               valueColor: 'text-purple-400',
               delta: 'Synchronized with Open-Meteo NWP',
-              deltaColor: 'text-purple-300 font-mono text-[9px]',
+              deltaColor: 'text-purple-300 font-medium text-xs',
             },
           ],
         };
@@ -947,24 +947,24 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border ${content.themeBorder} ${content.themeBg} p-5 backdrop-blur-xl shadow-xl transition-all ${className}`}
+      className={`relative overflow-hidden rounded-3xl border border-[#e2e8f0] surya-clay-surface p-6 sm:p-7 shadow-lg transition-all ${className}`}
     >
       {/* Simple header: live status, the latest event in one line, and the details toggle */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
           <span className="relative flex h-3 w-3 shrink-0">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-500" />
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10b981] opacity-75" />
+            <span className="relative inline-flex h-3 w-3 rounded-full bg-[#059669]" />
           </span>
-          <span className="shrink-0 text-base font-bold text-white">Live readings</span>
-          <span className="truncate text-sm text-slate-300 transition-all duration-700" title={content.eventText}>
+          <span className="shrink-0 text-base font-bold text-[#0b1220]">Live readings</span>
+          <span className="truncate text-sm text-[#475569] transition-all duration-700" title={content.eventText}>
             {content.eventText}
           </span>
         </div>
         <button
           onClick={toggleDetails}
           aria-expanded={showDetails}
-          className="surya-clay-pill-light flex shrink-0 items-center gap-1.5 self-start px-3.5 py-1.5 text-sm font-semibold text-[#0b1220] sm:self-auto"
+          className="surya-clay-pill-light flex shrink-0 items-center gap-1.5 self-start px-4 py-2 text-xs font-semibold text-[#0b1220] sm:self-auto"
         >
           {showDetails ? 'Hide technical details' : 'Technical details'}
           <ChevronDown className={`h-4 w-4 transition-transform ${showDetails ? 'rotate-180' : ''}`} />
@@ -972,19 +972,19 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
       </div>
 
       {/* The key live numbers, sized to be read from a distance */}
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+      <div className="mt-5 grid grid-cols-2 gap-3.5 sm:grid-cols-3 xl:grid-cols-5">
         {content.cards.map((card, idx) => {
           const CardIcon = card.icon;
           return (
-            <div key={idx} className="flex flex-col justify-between rounded-xl border border-white/[0.07] bg-slate-950/70 p-4">
-              <div className="flex items-center gap-2 text-sm font-semibold text-slate-300">
-                <CardIcon className={`h-5 w-5 shrink-0 ${card.iconColor}`} />
+            <div key={idx} className="flex flex-col justify-between rounded-2xl border border-[#e2e8f0] bg-[#ffffff] p-4.5 sm:p-5 transition-all hover:shadow-md">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#64748b]">
+                <CardIcon className={`h-4 w-4 shrink-0 ${card.iconColor}`} />
                 <span className="truncate">{card.label}</span>
               </div>
-              <div className={`font-display my-2 text-3xl font-bold tabular-nums leading-none transition-all duration-700 ${card.valueColor}`}>
+              <div className="my-2 text-2xl sm:text-[1.75rem] font-bold tabular-nums leading-tight tracking-tight text-[#0b1220] transition-all duration-700">
                 {card.value}
               </div>
-              <div className={`text-sm font-semibold transition-all duration-700 ${card.deltaColor}`}>{card.delta}</div>
+              <div className={`text-xs font-semibold transition-all duration-700 ${card.deltaColor}`}>{card.delta}</div>
             </div>
           );
         })}

@@ -171,12 +171,12 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({ onReturnToLanding }
       <div className="pointer-events-none fixed inset-x-0 top-0 z-0 h-72 bg-[radial-gradient(ellipse_at_top_right,rgba(14,165,233,0.1),transparent_60%)]" />
 
       {/* Floating Claymorphism Top Navigation Dock */}
-      <header className="sticky top-0 z-40 bg-[#edf2f8]/88 px-3 pt-3 pb-2 backdrop-blur-xl sm:px-6 lg:px-8">
-        <div className="surya-clay-surface mx-auto max-w-[1600px] px-4 py-3 sm:px-5 space-y-3">
+      <header className="sticky top-0 z-40 bg-[#edf2f8]/90 px-3 pt-3.5 pb-2.5 backdrop-blur-xl sm:px-6 lg:px-8">
+        <div className="surya-clay-surface mx-auto max-w-[1600px] px-5 py-3.5 sm:px-6 space-y-3.5">
           <div className="flex items-center justify-between gap-4">
             {/* Logo & Platform Identity */}
             <div className="flex items-center gap-3">
-              <SuryaMark size={36} className="rounded-xl shadow-sm" />
+              <SuryaMark size={38} className="rounded-xl shadow-sm" />
               <div className="leading-tight">
                 <div className="font-display text-lg font-bold tracking-tight text-[#0b1220]">
                   SURYA
@@ -188,7 +188,7 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({ onReturnToLanding }
             </div>
 
             {/* Active Microgrid Site Pill */}
-            <div className="surya-clay-recessed hidden items-center gap-2.5 rounded-full px-4 py-1.5 text-xs xl:flex">
+            <div className="surya-clay-recessed hidden items-center gap-2.5 rounded-full px-4.5 py-2 text-xs xl:flex">
               <span className="relative flex h-2 w-2">
                 {connectionStatus === 'connected' && (
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
@@ -203,7 +203,7 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({ onReturnToLanding }
             {/* Status, Clock, Notifications & User Pill */}
             <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
               <div
-                className={`hidden items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold shadow-sm sm:flex whitespace-nowrap ${status.pill}`}
+                className={`hidden items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold shadow-sm sm:flex whitespace-nowrap ${status.pill}`}
               >
                 <span className={`h-2 w-2 rounded-full flex-shrink-0 ${status.dot}`} />
                 <span>{statusLabel}</span>
@@ -228,7 +228,7 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({ onReturnToLanding }
               <div className="relative z-50" ref={menuRef}>
                 <button
                   onClick={() => setMenuOpen((value) => !value)}
-                  className="surya-clay-pill-light flex items-center gap-2 py-1 pl-1 pr-3"
+                  className="surya-clay-pill-light flex items-center gap-2 py-1.5 pl-1.5 pr-3.5"
                   aria-haspopup="menu"
                   aria-expanded={menuOpen}
                 >
@@ -323,7 +323,7 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({ onReturnToLanding }
               ref={navRef}
               onScroll={updateNavFade}
               aria-label="Main navigation"
-              className="surya-tabs surya-clay-recessed flex gap-1 overflow-x-auto rounded-full p-1.5 scrollbar-none"
+              className="surya-tabs surya-clay-recessed flex gap-1.5 overflow-x-auto rounded-full p-2 scrollbar-none"
             >
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -335,14 +335,14 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({ onReturnToLanding }
                     data-tab-id={item.id}
                     onClick={() => selectTab(item.id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`group relative flex flex-shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                    className={`group relative flex flex-shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold tracking-normal transition-all duration-200 ${
                       isActive
-                        ? 'surya-clay-pill-dark text-[#ffffff]'
-                        : 'text-[#475569] hover:bg-[#ffffff]/80 hover:text-[#0b1220]'
+                        ? 'surya-clay-pill-dark text-[#ffffff] shadow-md'
+                        : 'text-[#475569] hover:bg-[#ffffff]/85 hover:text-[#0b1220]'
                     }`}
                   >
                     <Icon
-                      className={`h-3.5 w-3.5 flex-shrink-0 transition-colors ${
+                      className={`h-4 w-4 flex-shrink-0 transition-colors ${
                         isActive ? 'text-[#ffffff]' : 'text-[#64748b] group-hover:text-[#0b1220]'
                       }`}
                       strokeWidth={1.5}
