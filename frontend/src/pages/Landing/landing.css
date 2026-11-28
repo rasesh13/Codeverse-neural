@@ -1,129 +1,256 @@
-/* Scoped Landing Page Styles for SURYA */
+/* Claymorphism Architectural Light Theme for SURYA 3D Experience */
 
 .landing-root {
-  font-family: Inter, system-ui, -apple-system, sans-serif;
-  color-scheme: dark;
-  background-color: #020617; /* slate-950 */
-  color: #f8fafc; /* slate-50 */
-  overflow-x: hidden;
+  --surya-bg: #edf2f8;
+  --surya-surface: #ffffff;
+  --surya-clay-tint: #f3f7fd;
+  --surya-clay-well: #e3ebf5;
+  --surya-ink: #0b1220;
+  --surya-ink-muted: #475569;
+  --surya-amber: #d97706;
+  --surya-cyan: #0891b2;
+  --surya-emerald: #059669;
+  --surya-blue: #2563eb;
+  font-family: 'Plus Jakarta Sans', 'Outfit Variable', system-ui, sans-serif;
+  color-scheme: light;
+  background-color: var(--surya-bg);
+  color: var(--surya-ink);
+  overflow-x: clip;
+  position: relative;
 }
 
 .landing-root h1,
 .landing-root h2,
 .landing-root h3,
-.landing-root .font-display {
-  font-family: 'Outfit Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+.landing-root .font-display,
+.landing-root .font-editorial {
+  font-family: 'Space Grotesk', 'Outfit Variable', system-ui, sans-serif;
+  letter-spacing: -0.03em;
+  color: var(--surya-ink);
 }
 
-/* Layer Parallax Positioning */
-.landing-root .hero-layer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  user-select: none;
-  will-change: transform;
+.landing-root .font-mono,
+.landing-root code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Headline with blurred duplicate behind */
-.landing-root .hero-headline {
-  position: relative;
-  display: inline-block;
-  font-size: clamp(3rem, 9vw, 8.5rem);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 0.95;
+/* Architectural survey grid fallback */
+.landing-root .surya-arch-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 
-.landing-root .hero-headline::after {
-  content: attr(data-text);
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-  filter: blur(5px);
-  color: #020617; /* very dark / slate-950 */
-  opacity: 0.95;
-  pointer-events: none;
-  user-select: none;
-  transform: translateY(2px);
+/* -------------------------------------------------------------------------- */
+/* Primary Claymorphic Surfaces (3-layer shadow physics: float + rim + depth) */
+/* -------------------------------------------------------------------------- */
+
+.landing-root .surya-clay-card {
+  background: linear-gradient(145deg, #ffffff 0%, #f3f7fd 100%);
+  border-radius: 2rem;
+  box-shadow:
+    0 24px 48px -16px rgba(15, 35, 68, 0.14),
+    0 8px 18px -8px rgba(15, 35, 68, 0.07),
+    inset 0 6px 12px rgba(255, 255, 255, 0.96),
+    inset 0 -8px 16px rgba(148, 169, 198, 0.24);
 }
 
-/* Section Seamless Transitions */
-.landing-root .section-fade-in {
-  position: relative;
+.landing-root .surya-clay-bar {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.97) 0%, rgba(242, 247, 253, 0.97) 100%);
+  border-radius: 1.85rem;
+  box-shadow:
+    0 18px 36px -14px rgba(15, 35, 68, 0.13),
+    inset 0 5px 10px rgba(255, 255, 255, 0.98),
+    inset 0 -6px 12px rgba(148, 169, 198, 0.2);
 }
 
-.landing-root .section-fade-in::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 120px;
-  background: linear-gradient(180deg, #020617 0%, transparent 100%);
-  pointer-events: none;
-  z-index: 10;
+.landing-root .surya-clay-tile {
+  background: linear-gradient(145deg, #f9fbff 0%, #eaf0f8 100%);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 8px 18px -6px rgba(15, 35, 68, 0.09),
+    inset 0 4px 8px rgba(255, 255, 255, 0.95),
+    inset 0 -4px 10px rgba(148, 169, 198, 0.24);
+  transition:
+    transform 0.25s cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 0.25s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.landing-root .section-fade-in::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 120px;
-  background: linear-gradient(0deg, #020617 0%, transparent 100%);
-  pointer-events: none;
-  z-index: 10;
+.landing-root button.surya-clay-tile:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 12px 24px -8px rgba(15, 35, 68, 0.13),
+    inset 0 4px 8px rgba(255, 255, 255, 0.98),
+    inset 0 -5px 11px rgba(148, 169, 198, 0.26);
 }
 
-/* Animated Scroll Wheel Indicator */
-.landing-root .scroll-indicator-wheel {
-  width: 24px;
-  height: 42px;
+/* Soft recessed clay well for displays, SVG chart canvas, and equations */
+.landing-root .surya-clay-well {
+  background: #e7eef7;
+  border-radius: 1.35rem;
+  box-shadow:
+    inset 5px 5px 12px rgba(148, 169, 198, 0.34),
+    inset -5px -5px 12px rgba(255, 255, 255, 0.92);
+}
+
+/* Sculpted photo well */
+.landing-root .surya-clay-photo {
+  border-radius: 1.25rem;
+  box-shadow:
+    0 12px 24px -10px rgba(15, 35, 68, 0.18),
+    0 0 0 3px #ffffff;
+}
+
+/* Fixed Clay Glass Navigation Pill */
+.landing-root .surya-clay-nav {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.93), rgba(241, 246, 253, 0.9));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow:
+    0 18px 40px -14px rgba(15, 35, 68, 0.16),
+    inset 0 4px 8px rgba(255, 255, 255, 0.98),
+    inset 0 -5px 10px rgba(148, 169, 198, 0.24);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tactile Clay Pill Buttons                                                  */
+/* -------------------------------------------------------------------------- */
+
+.landing-root .surya-clay-btn-dark {
+  background: linear-gradient(145deg, #1b2842 0%, #0b1220 100%);
+  color: #ffffff;
+  box-shadow:
+    0 14px 26px -10px rgba(11, 18, 32, 0.42),
+    inset 0 3px 6px rgba(255, 255, 255, 0.24),
+    inset 0 -5px 10px rgba(0, 0, 0, 0.48);
+  transition:
+    transform 0.25s cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.landing-root .surya-clay-btn-dark:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 18px 30px -10px rgba(11, 18, 32, 0.48),
+    inset 0 4px 8px rgba(255, 255, 255, 0.28),
+    inset 0 -5px 10px rgba(0, 0, 0, 0.5);
+}
+
+.landing-root .surya-clay-btn-dark:active {
+  transform: scale(0.97);
+}
+
+.landing-root .surya-clay-btn-light {
+  background: linear-gradient(145deg, #ffffff 0%, #ebf1f9 100%);
+  color: #0b1220;
+  box-shadow:
+    0 10px 22px -8px rgba(15, 35, 68, 0.14),
+    inset 0 4px 8px rgba(255, 255, 255, 0.98),
+    inset 0 -4px 9px rgba(148, 169, 198, 0.28);
+  transition:
+    transform 0.25s cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.landing-root .surya-clay-btn-light:hover {
+  transform: translateY(-2px);
+}
+
+.landing-root .surya-clay-btn-light:active {
+  transform: scale(0.97);
+}
+
+.landing-root .surya-clay-btn-cyan {
+  background: linear-gradient(145deg, #22b8cf 0%, #0891b2 100%);
+  color: #ffffff;
+  box-shadow:
+    0 12px 24px -8px rgba(8, 145, 178, 0.36),
+    inset 0 3px 6px rgba(255, 255, 255, 0.42),
+    inset 0 -5px 10px rgba(14, 116, 144, 0.45);
+}
+
+.landing-root .surya-clay-btn-rose {
+  background: linear-gradient(145deg, #f43f5e 0%, #e11d48 100%);
+  color: #ffffff;
+  box-shadow:
+    0 12px 24px -8px rgba(225, 29, 72, 0.38),
+    inset 0 3px 6px rgba(255, 255, 255, 0.38),
+    inset 0 -5px 10px rgba(159, 18, 57, 0.48);
+}
+
+.landing-root .surya-clay-btn-amber {
+  background: linear-gradient(145deg, #fef3c7 0%, #fde68a 100%);
+  color: #78350f;
+  box-shadow:
+    0 8px 16px -6px rgba(217, 119, 6, 0.22),
+    inset 0 3px 6px rgba(255, 255, 255, 0.9),
+    inset 0 -4px 8px rgba(217, 119, 6, 0.25);
+}
+
+.landing-root .surya-clay-card-emerald {
+  background: linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%);
+  border-radius: 1.15rem;
+  box-shadow:
+    0 10px 20px -8px rgba(5, 150, 105, 0.22),
+    inset 0 4px 8px rgba(255, 255, 255, 0.92),
+    inset 0 -4px 9px rgba(16, 185, 129, 0.24);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Directional Light Scrims matched cleanly to Claymorphic Ground (#edf2f8)   */
+/* -------------------------------------------------------------------------- */
+
+.landing-root .scrim-left-light {
+  background: linear-gradient(
+    90deg,
+    rgba(237, 242, 248, 0.96) 0%,
+    rgba(237, 242, 248, 0.88) 36%,
+    rgba(237, 242, 248, 0.42) 54%,
+    rgba(237, 242, 248, 0) 72%
+  );
+}
+
+.landing-root .scrim-right-light {
+  background: linear-gradient(
+    270deg,
+    rgba(237, 242, 248, 0.96) 0%,
+    rgba(237, 242, 248, 0.88) 38%,
+    rgba(237, 242, 248, 0.42) 56%,
+    rgba(237, 242, 248, 0) 74%
+  );
+}
+
+.landing-root .scrim-band-light {
+  background: linear-gradient(
+    180deg,
+    rgba(237, 242, 248, 0.9) 0%,
+    rgba(237, 242, 248, 0.82) 55%,
+    rgba(237, 242, 248, 0.94) 100%
+  );
+}
+
+@media (max-width: 1023px) {
+  .landing-root .scrim-left-light,
+  .landing-root .scrim-right-light {
+    background: linear-gradient(
+      180deg,
+      rgba(237, 242, 248, 0.92) 0%,
+      rgba(237, 242, 248, 0.78) 60%,
+      rgba(237, 242, 248, 0.92) 100%
+    );
+  }
+}
+
+/* Clean custom scrollbar */
+.landing-root::-webkit-scrollbar {
+  width: 6px;
+}
+.landing-root::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.22);
   border-radius: 9999px;
-  border: 2px solid rgba(217, 119, 6, 0.4); /* amber-600/40 */
-  background: rgba(20, 15, 11, 0.5); /* #140f0b */
-  position: relative;
-  display: flex;
-  justify-content: center;
-  box-shadow: 0 0 16px rgba(217, 119, 6, 0.15);
 }
-
-.landing-root .scroll-indicator-wheel .wheel-dot {
-  width: 4px;
-  height: 8px;
-  border-radius: 9999px;
-  background-color: #fbbf24; /* amber-400 */
-  animation: scrollWheelLoop 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-  box-shadow: 0 0 8px #fbbf24;
-}
-
-@keyframes scrollWheelLoop {
-  0% {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  30% {
-    opacity: 1;
-  }
-  75% {
-    opacity: 0.8;
-    transform: translateY(18px);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-}
-
-/* Rotor Animation when idle or fallback */
-.landing-root .rotor-graphic {
-  transform-origin: center center;
-  will-change: transform;
+.landing-root::-webkit-scrollbar-track {
+  background: #edf2f8;
 }

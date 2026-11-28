@@ -86,7 +86,9 @@ async function authorizedFetch(endpoint: string, options: RequestInit = {}): Pro
         errorDetail = { ...errorDetail, ...errData.error };
       }
     } catch {
-      // Non-JSON error body fallback
+      if (response.status >= 500) {
+        errorDetail.message = 'Unable to reach backend API server or server returned an internal error (HTTP ' + response.status + ').';
+      }
     }
 
     throw new ApiError(errorDetail.message, errorDetail.code, response.status, errorDetail.details);
@@ -637,7 +639,7 @@ export const apiML = {
     };
   }): Promise<any> => {
     const siteId = options?.siteId ?? 1;
-    const regionId = options?.regionId ?? 'central_india_mp_indore';
+    const regionId = options?.regionId ?? 'central_india_mp_bhopal';
     const simulateDaylightPeak = options?.simulateDaylightPeak ?? false;
 
     return request(
@@ -651,18 +653,18 @@ export const apiML = {
     );
   },
 
-  getComparison: async (siteId: number = 1, regionId: string = 'central_india_mp_indore'): Promise<MLComparisonData> => {
+  getComparison: async (siteId: number = 1, regionId: string = 'central_india_mp_bhopal'): Promise<MLComparisonData> => {
     return request(`/api/v1/twin/ml-comparison?site_id=${siteId}&region_id=${encodeURIComponent(regionId)}`);
   },
 
-  stepFluctuation: async (siteId: number = 1, regionId: string = 'central_india_mp_indore'): Promise<MLFluctuationData> => {
+  stepFluctuation: async (siteId: number = 1, regionId: string = 'central_india_mp_bhopal'): Promise<MLFluctuationData> => {
     return request<MLFluctuationData>(
       `/api/v1/twin/fluctuate-step?site_id=${siteId}&region_id=${encodeURIComponent(regionId)}`,
       { method: 'POST' }
     );
   },
 
-  startFluctuationStream: async (siteId: number = 1, intervalSeconds: number = 2.5, regionId: string = 'central_india_mp_indore'): Promise<any> => {
+  startFluctuationStream: async (siteId: number = 1, intervalSeconds: number = 2.5, regionId: string = 'central_india_mp_bhopal'): Promise<any> => {
     return request(
       `/api/v1/twin/fluctuate-stream/start?site_id=${siteId}&interval_seconds=${intervalSeconds}&region_id=${encodeURIComponent(regionId)}`,
       { method: 'POST' }
@@ -682,7 +684,7 @@ export const apiML = {
     return request('/api/v1/twin/fluctuate-stream/status');
   },
 
-  getLiveWeather: async (regionId: string = 'central_india_mp_indore'): Promise<{
+  getLiveWeather: async (regionId: string = 'central_india_mp_bhopal'): Promise<{
     region_id: string;
     weather: {
       temp_c: number;
