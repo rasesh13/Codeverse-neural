@@ -41,7 +41,7 @@ export const Renewables: React.FC = () => {
   useEffect(() => {
     // Fetch live weather parameters
     apiML
-      .getLiveWeather('central_india_mp_indore')
+      .getLiveWeather('central_india_mp_bhopal')
       .then((data) => {
         if (data?.weather) {
           setWeather({
@@ -70,7 +70,7 @@ export const Renewables: React.FC = () => {
       });
 
     // Fetch generation forecast alerts
-    fetch('/api/v1/forecast/48h?region_id=central_india_mp_indore')
+    fetch('/api/v1/forecast/48h?region_id=central_india_mp_bhopal')
       .then((r) => r.json())
       .then((data) => {
         if (data?.alerts) {
