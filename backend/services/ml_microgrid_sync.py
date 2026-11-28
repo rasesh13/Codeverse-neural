@@ -107,7 +107,7 @@ class MLMicrogridSyncService:
             site_payload = {
                 "id": site_id,
                 "site_id": site_id,
-                "name": "VIT Bhopal University Microgrid",
+                "name": "VIT Bhopal University (Kothri Kalan Microgrid)",
                 "aggregates": {
                     "total_solar_generation_kw": 0.0,
                     "total_wind_generation_kw": 0.0,
@@ -161,7 +161,7 @@ class MLMicrogridSyncService:
         self,
         session: AsyncSession,
         site_id: int = 1,
-        region_id: str = "central_india_mp_indore",
+        region_id: str = "central_india_mp_bhopal",
         custom_weather: Optional[Dict[str, float]] = None,
         simulate_daylight_peak: bool = True,
     ) -> Dict[str, Any]:
@@ -242,7 +242,7 @@ class MLMicrogridSyncService:
             site_payload = {
                 "id": site_id,
                 "site_id": site_id,
-                "name": "VIT Bhopal University Microgrid",
+                "name": "VIT Bhopal University (Kothri Kalan Microgrid)",
                 "aggregates": {
                     "total_solar_generation_kw": solar_total,
                     "total_wind_generation_kw": wind_total,
@@ -328,7 +328,7 @@ class MLMicrogridSyncService:
             "cycle_id": cycle_result.cycle_id if cycle_result else None,
         }
 
-    async def get_comparison_summary(self, session: AsyncSession, site_id: int = 1, region_id: str = "central_india_mp_indore") -> Dict[str, Any]:
+    async def get_comparison_summary(self, session: AsyncSession, site_id: int = 1, region_id: str = "central_india_mp_bhopal") -> Dict[str, Any]:
         """Provides side-by-side comparison showing how the ML model changes values
         from 0 to authentic real-life predictions.
         """
@@ -371,7 +371,7 @@ class MLMicrogridSyncService:
 
         return {
             "region_id": region_id,
-            "site_name": "VIT Bhopal University Microgrid",
+            "site_name": "VIT Bhopal University (Kothri Kalan Microgrid)",
             "timestamp": now.isoformat(),
             "current_state": {
                 "total_generation_kw": round(current_gen, 2),
@@ -428,7 +428,7 @@ class MLMicrogridSyncService:
         self,
         session: AsyncSession,
         site_id: int = 1,
-        region_id: str = "central_india_mp_indore",
+        region_id: str = "central_india_mp_bhopal",
     ) -> Dict[str, Any]:
         """Executes a real-time stochastic physics fluctuation step sampled from the ML model distribution.
         Simulates micro-level irradiance transients (clouds), wind turbulence, and building load steps.
@@ -557,7 +557,7 @@ class MLMicrogridSyncService:
             "bldg-eng": eng_load,
             "bldg-admin": admin_load,
             "bldg-hostel": hostel_load,
-            "grid-mppkvvcl-01": grid_active,
+            "grid-mpmkvvcl-01": grid_active,
         }
 
         # Dynamic physical event description
@@ -567,7 +567,7 @@ class MLMicrogridSyncService:
             else:
                 event_desc = f"Solar irradiance surge over Campus Rooftops: Solar {delta_solar:+.1f} kW (now {new_solar:.1f} kW)."
         elif abs(delta_wind) >= abs(delta_demand):
-            event_desc = f"Malwa plateau thermal updraft gust: Wind {delta_wind:+.1f} kW (now {new_wind:.1f} kW)."
+            event_desc = f"Kothri Kalan thermal updraft gust: Wind {delta_wind:+.1f} kW (now {new_wind:.1f} kW)."
         else:
             event_desc = f"Engineering campus lab equipment cycle: Demand {delta_demand:+.1f} kW (now {new_demand:.1f} kW)."
 
@@ -655,7 +655,7 @@ class MLMicrogridSyncService:
         site_payload = {
             "id": site_id,
             "site_id": site_id,
-            "name": "VIT Bhopal University Microgrid",
+            "name": "VIT Bhopal University (Kothri Kalan Microgrid)",
             "aggregates": {
                 "total_solar_generation_kw": new_solar,
                 "total_wind_generation_kw": new_wind,
@@ -725,7 +725,7 @@ class MLMicrogridSyncService:
                     "wind_speed_mps": micro_wind,
                     "cloud_pct": base_cloud,
                     "source": w_base.get("source", "Open-Meteo Real-Time NWP API"),
-                    "location": w_base.get("location_name", "VIT Bhopal University, Kothri Kalan, MP"),
+                    "location": w_base.get("location_name", "VIT Bhopal University"),
                     "is_live": True,
                 },
                 "physics_baseline": {
@@ -767,7 +767,7 @@ class MLMicrogridSyncService:
         session_factory: async_sessionmaker[AsyncSession],
         interval_seconds: float = 3.0,
         site_id: int = 1,
-        region_id: str = "central_india_mp_indore",
+        region_id: str = "central_india_mp_bhopal",
     ) -> Dict[str, Any]:
         """Starts a background asyncio loop streaming live fluctuations every interval_seconds."""
         if self._is_streaming and self._streaming_task and not self._streaming_task.done():

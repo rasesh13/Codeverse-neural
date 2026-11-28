@@ -1,10 +1,10 @@
 """VIT Bhopal University Microgrid Database Seeder.
 Initializes and seeds:
   - Admin & Operator User accounts
-  - Campus Site (VIT Bhopal University Microgrid)
-  - 8 Connected Assets (300 kW Solar PV, 120 kW Wind Turbines, 500 kWh BESS, Academic Blocks, MPPKVVCL 11kV Grid)
+  - Campus Site (VIT Bhopal University - Kothri Kalan Microgrid)
+  - 8 Connected Assets (300 kW Solar PV, 120 kW Wind Turbines, 500 kWh BESS, Academic Blocks, MPMKVVCL 11kV Grid)
   - Building Criticality Configurations & Battery Boundaries
-  - Live Initial Telemetry & States calibrated to Agnitia ML Model (Central India - VIT Bhopal / MP)
+  - Live Initial Telemetry & States calibrated to Agnitia ML Model (Central India - Bhopal)
   - Initial Optimization Decision Cycles & Alternatives
 """
 import asyncio
@@ -40,6 +40,19 @@ async def seed_vit_bhopal_microgrid(session: AsyncSession) -> None:
     now = utc_now()
 
     # 1. Seed or Verify Users
+    stmt = select(User).where(User.email == "operator@surya.local")
+    existing_user = (await session.execute(stmt)).scalar_one_or_none()
+    if not existing_user:
+        admin_user = User(
+            email="operator@surya.local",
+            password_hash=hash_password("SuryaAdmin2026!"),
+            role=UserRole.ADMIN,
+            is_active=True,
+            token_version=1,
+        )
+        session.add(admin_user)
+        logger.info("Created admin user: operator@surya.local")
+
     stmt_edu = select(User).where(User.email == "admin@vitbhopal.ac.in")
     existing_edu = (await session.execute(stmt_edu)).scalar_one_or_none()
     if not existing_edu:
@@ -52,25 +65,13 @@ async def seed_vit_bhopal_microgrid(session: AsyncSession) -> None:
         )
         session.add(edu_user)
 
-    stmt_campus = select(User).where(User.email == "operator@surya-campus.in")
-    existing_campus = (await session.execute(stmt_campus)).scalar_one_or_none()
-    if not existing_campus:
-        campus_user = User(
-            email="operator@surya-campus.in",
-            password_hash=hash_password("SuryaAdmin2026!"),
-            role=UserRole.ADMIN,
-            is_active=True,
-            token_version=1,
-        )
-        session.add(campus_user)
-
     # 2. Seed or Update Site 1
     stmt_site = select(Site).where(Site.id == 1)
     site = (await session.execute(stmt_site)).scalar_one_or_none()
     if not site:
         site = Site(
             id=1,
-            name="VIT Bhopal University Microgrid",
+            name="VIT Bhopal University (Kothri Kalan Microgrid)",
             timezone="Asia/Kolkata",
             jurisdiction="Madhya Pradesh, India",
             currency="INR",
@@ -79,24 +80,24 @@ async def seed_vit_bhopal_microgrid(session: AsyncSession) -> None:
         session.add(site)
         await session.flush()
     else:
-        site.name = "VIT Bhopal University Microgrid"
+        site.name = "VIT Bhopal University (Kothri Kalan Microgrid)"
         site.timezone = "Asia/Kolkata"
         site.jurisdiction = "Madhya Pradesh, India"
         site.currency = "INR"
 
     # 3. Seed Assets
-    # Total Solar: 300 kW, Total Wind: 120 kW (matches VIT Bhopal MP model)
+    # Total Solar: 300 kW, Total Wind: 120 kW (matches Bhopal ML model)
     assets_def = [
         # Solar PV Arrays
         {
             "id": "solar-pv-01",
-            "name": "Academic Block Rooftop Solar PV",
+            "name": "Academic Block A Rooftop Solar PV",
             "asset_type": AssetType.SOLAR,
             "rated_capacity_kw": 180.0,
         },
         {
             "id": "solar-pv-02",
-            "name": "Lab Complex Rooftop Solar PV",
+            "name": "Engineering Block B Rooftop Solar PV",
             "asset_type": AssetType.SOLAR,
             "rated_capacity_kw": 120.0,
         },
@@ -141,8 +142,8 @@ async def seed_vit_bhopal_microgrid(session: AsyncSession) -> None:
         },
         # Grid Interconnection
         {
-            "id": "grid-mppkvvcl-01",
-            "name": "MPPKVVCL 11kV Grid Interconnection Feeder",
+            "id": "grid-mpmkvvcl-01",
+            "name": "MPMKVVCL 11kV Grid Interconnection Feeder",
             "asset_type": AssetType.GRID,
             "rated_capacity_kw": 350.0,
         },
@@ -237,7 +238,7 @@ async def seed_vit_bhopal_microgrid(session: AsyncSession) -> None:
                 building_asset_id=b_id,
                 sharing_ratio=ratio,
                 rule_version=1,
-                jurisdiction="Madhya Pradesh (MPPKVVCL)",
+                jurisdiction="Madhya Pradesh (MPMKVVCL)",
                 effective_from=now,
             )
             session.add(v_obj)
@@ -245,7 +246,7 @@ async def seed_vit_bhopal_microgrid(session: AsyncSession) -> None:
     await session.flush()
 
     # 7. Seed Initial Live States: Real-Life Weather API + Physics + LightGBM Model Predictions
-    initial_pred = ml_forecaster.predict_realtime_point(region_id="central_india_mp_indore")
+    initial_pred = ml_forecaster.predict_realtime_point(region_id="central_india_mp_bhopal")
     setpoints = initial_pred.get("asset_setpoints", {})
     solar_01_power = setpoints.get("solar-pv-01", 105.7)
     solar_02_power = setpoints.get("solar-pv-02", 70.4)
@@ -254,7 +255,7 @@ async def seed_vit_bhopal_microgrid(session: AsyncSession) -> None:
     eng_load = setpoints.get("bldg-eng", 70.2)
     admin_load = setpoints.get("bldg-admin", 43.9)
     hostel_load = setpoints.get("bldg-hostel", 32.2)
-    grid_exchange_signed = setpoints.get("grid-mppkvvcl-01", 0.0)
+    grid_exchange_signed = setpoints.get("grid-mpmkvvcl-01", 0.0)
 
     states_def = [
         {
@@ -340,7 +341,7 @@ async def seed_vit_bhopal_microgrid(session: AsyncSession) -> None:
             "telemetry_quality": TelemetryQuality.GOOD,
         },
         {
-            "asset_id": "grid-mppkvvcl-01",
+            "asset_id": "grid-mpmkvvcl-01",
             "operational_status": "online",
             "active_power_kw": abs(grid_exchange_signed),
             "energy_kwh": 0.0,

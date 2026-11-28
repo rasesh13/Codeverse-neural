@@ -17,7 +17,6 @@ from __future__ import annotations
 import json
 import logging
 import math
-import os
 import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -31,15 +30,14 @@ from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-MODEL_DIR = Path(os.getenv("SURYA_MODEL_DIR", str(PROJECT_ROOT / "models")))
+MODEL_DIR = Path(r"D:\codes\model files for agnitia hack it")
 REGIONAL_DIR = MODEL_DIR / "regional"
 METRICS_FILE = MODEL_DIR / "evaluation_metrics.json"
 REGIONAL_METRICS_FILE = REGIONAL_DIR / "regional_evaluation_metrics.json"
 FEATURE_META_FILE = MODEL_DIR / "feature_metadata.json"
 
 REGIONAL_COORDINATES: Dict[str, Dict[str, Any]] = {
-    "central_india_mp_indore": {
+    "central_india_mp_bhopal": {
         "lat": 23.0755,
         "lon": 76.8498,
         "name": "VIT Bhopal University (Kothri Kalan Microgrid)",
@@ -72,8 +70,8 @@ REGIONAL_COORDINATES: Dict[str, Dict[str, Any]] = {
         "grid_emission_factor": 0.78,
     },
     "all_india_grid": {
-        "lat": 22.7196,
-        "lon": 75.8577,
+        "lat": 23.0755,
+        "lon": 76.8498,
         "name": "National SCADA Central Reference",
         "solar_capacity_kw": 300.0,
         "wind_capacity_kw": 120.0,
@@ -137,7 +135,7 @@ class DummyQuantileModel:
 
 def _generate_default_regional_metrics() -> Dict[str, Any]:
     configs = [
-        ("central_india_mp_indore", "Central India (VIT Bhopal University & MP Microgrid)", 300.0, 120.0, 0.74),
+        ("central_india_mp_bhopal", "Central India (VIT Bhopal - Bhopal & Malwa)", 300.0, 120.0, 0.74),
         ("western_desert_rajasthan", "Western Desert (Bhadla & Thar Solar-Wind Hub)", 500.0, 250.0, 0.78),
         ("southern_coastal_tamilnadu", "Southern Coastal (Muppandal Wind Corridor & Kamuthi)", 400.0, 350.0, 0.68),
         ("northern_plains_delhincr", "Northern Plains (Delhi NCR & Haryana C&I Microgrid)", 250.0, 50.0, 0.82),
@@ -285,9 +283,9 @@ class AgnitiaMLForecaster:
                         if m_path.exists():
                             self.models[f"{target}_{model_type}_{q}"] = joblib.load(m_path)
 
-            # Load regional microgrid models (Central India - Indore)
+            # Load regional microgrid models (Central India - Bhopal)
             for q in ["p10", "p50", "p90"]:
-                for prefix in ["central_india_mp_indore"]:
+                for prefix in ["central_india_mp_bhopal"]:
                     for mod in ["solar_lgb", "solar", "wind_lgb", "wind"]:
                         m_path = REGIONAL_DIR / f"{prefix}_{mod}_{q}.joblib"
                         if m_path.exists():
@@ -336,7 +334,7 @@ class AgnitiaMLForecaster:
             )
         return res
 
-    def forecast_48h(self, region_id: str = "central_india_mp_indore", start_dt: Optional[datetime] = None) -> ForecastResponse:
+    def forecast_48h(self, region_id: str = "central_india_mp_bhopal", start_dt: Optional[datetime] = None) -> ForecastResponse:
         """Generate 48-hour forward projection with uncertainty bounds and alerts for specified region."""
         if start_dt is None:
             start_dt = datetime.now(timezone.utc)
@@ -525,7 +523,7 @@ class AgnitiaMLForecaster:
 
     def get_realtime_weather(
         self,
-        region_id: str = "central_india_mp_indore",
+        region_id: str = "central_india_mp_bhopal",
         force_refresh: bool = False,
     ) -> Dict[str, Any]:
         """Fetches real-life weather from Open-Meteo API for the site coordinates with 60-second caching.
@@ -537,7 +535,7 @@ class AgnitiaMLForecaster:
             if now_ts - cache_time < self._weather_cache_ttl:
                 return cached_data
 
-        cfg = REGIONAL_COORDINATES.get(region_id, REGIONAL_COORDINATES["central_india_mp_indore"])
+        cfg = REGIONAL_COORDINATES.get(region_id, REGIONAL_COORDINATES["central_india_mp_bhopal"])
         lat = cfg["lat"]
         lon = cfg["lon"]
 
@@ -614,7 +612,7 @@ class AgnitiaMLForecaster:
 
     def predict_realtime_point(
         self,
-        region_id: str = "central_india_mp_indore",
+        region_id: str = "central_india_mp_bhopal",
         target_dt: Optional[datetime] = None,
         custom_weather: Optional[Dict[str, float]] = None,
         simulate_daylight_peak: bool = False,
@@ -662,7 +660,7 @@ class AgnitiaMLForecaster:
         temp_c = float(live_weather.get("temp_c", round(28.0 + 5.0 * math.sin((effective_hour - 9) / 12 * math.pi), 1)))
         cloud_pct = float(live_weather.get("cloud_pct", 10.0))
 
-        # First-Principles Physics Baselines (Indore Microgrid: 300 kW Solar PV, 120 kW Micro-Wind)
+        # First-Principles Physics Baselines (VIT Bhopal Microgrid: 300 kW Solar PV, 120 kW Micro-Wind)
         t_cell = temp_c + 0.03 * ghi
         temp_derate = 1.0 - 0.004 * max(0.0, t_cell - 25.0)
         solar_physics_kw = max(0.0, round(300.0 * (ghi / 1000.0) * 0.85 * temp_derate, 2))
@@ -746,7 +744,7 @@ class AgnitiaMLForecaster:
         wind_total = round(pred_wind_p50, 1)
         demand_total = round(pred_demand_p50, 1)
 
-        # Asset Distribution (VIT Bhopal University Microgrid)
+        # Asset Distribution (VIT Bhopal University)
         # 300 kW Solar PV: Academic Block A (180 kW = 60%), Engineering Block B (120 kW = 40%)
         solar_01 = round(solar_total * (180.0 / 300.0), 1)
         solar_02 = round(solar_total * (120.0 / 300.0), 1)
@@ -819,7 +817,7 @@ class AgnitiaMLForecaster:
                 "bldg-eng": bldg_eng,
                 "bldg-admin": bldg_admin,
                 "bldg-hostel": bldg_hostel,
-                "grid-mppkvvcl-01": grid_power,
+                "grid-mpmkvvcl-01": grid_power,
             },
             "flow_summary": {
                 "total_solar_kw": solar_total,
