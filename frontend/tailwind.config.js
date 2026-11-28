@@ -2,27 +2,26 @@ import colors from 'tailwindcss/colors';
 import plugin from 'tailwindcss/plugin';
 
 /*
- * Console theme: the operations console (`.surya-console`) uses a warm cream-and-navy palette,
- * while the landing and auth pages keep Tailwind's stock colours. Every themed colour is a CSS
- * variable, so the console's existing utility classes (bg-slate-900, text-emerald-400, ...) are
- * re-pointed in one place instead of being rewritten across every page.
+ * Console theme: the operations console (`.surya-console`) uses an alabaster Claymorphic light
+ * palette unified with the landing and auth experience. Tailwind color scales inside
+ * `.surya-console` remap automatically via CSS variables so every console page stays cohesive.
  */
 const SHADES = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'];
 const ACCENTS = ['emerald', 'green', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'pink', 'rose', 'red', 'orange', 'amber', 'yellow'];
 
-// Neutrals, from page background (950) to strongest text (50).
+// Sculptural Claymorphism Neutrals: canvas (950) -> card ivory (900) -> recessed well (800) -> ink (50).
 const CONSOLE_SLATE = {
-  950: '#F3EADB', // page
-  900: '#FDFBF7', // cards
-  800: '#E9DFCC', // tan borders, pills
-  700: '#DACBAF',
-  600: '#9A8C77',
-  500: '#6B665E',
-  400: '#57534D',
-  300: '#3E3B37',
-  200: '#292725',
-  100: '#191919',
-  50: '#0B1220', // navy
+  950: '#EDF2F8', // sculpted clay canvas
+  900: '#FFFFFF', // raised ivory clay surface
+  800: '#E3EBF5', // debossed clay well & nav rail
+  700: '#CFDCEB', // soft clay rim
+  600: '#64748B',
+  500: '#475569',
+  400: '#475569',
+  300: '#334155',
+  200: '#1E293B',
+  100: '#0F172A',
+  50: '#0B1220', // deep architectural ink
 };
 
 // Accents swap light and dark ends so tinted panels stay light and text stays legible on cream.
@@ -81,8 +80,9 @@ export default {
         },
       },
       fontFamily: {
-        display: ['"Outfit Variable"', 'sans-serif'],
-        poppins: ['Poppins', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', '"Outfit Variable"', 'system-ui', 'sans-serif'],
+        display: ['"Space Grotesk"', '"Outfit Variable"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
     },
   },
