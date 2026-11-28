@@ -1,0 +1,26 @@
+{
+  "feature_columns": [
+    "hour_sin",
+    "hour_cos",
+    "month_sin",
+    "month_cos",
+    "ghi_wm2",
+    "dni_wm2",
+    "dhi_wm2",
+    "wind_speed_mps",
+    "temp_c",
+    "cloud_pct",
+    "solar_physics_kw",
+    "wind_physics_kw",
+    "ghi_wm2_lag1",
+    "ghi_wm2_lag24",
+    "ghi_wm2_roll6_mean",
+    "wind_speed_mps_lag1",
+    "wind_speed_mps_lag24",
+    "wind_speed_mps_roll6_mean",
+    "temp_c_lag1",
+    "temp_c_lag24",
+    "temp_c_roll6_mean"
+  ],
+  "trained_for": "VIT Bhopal University Microgrid"
+}
