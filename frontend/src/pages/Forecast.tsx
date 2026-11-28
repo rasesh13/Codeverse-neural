@@ -48,9 +48,9 @@ const buildSmoothPath = (points: { x: number; y: number }[], maxBottom: number):
     const p2 = points[i + 1];
     const p3 = i < points.length - 2 ? points[i + 2] : p2;
 
-    let cp1x = p1.x + (p2.x - p0.x) * tension;
+    const cp1x = p1.x + (p2.x - p0.x) * tension;
     let cp1y = clampY(p1.y + (p2.y - p0.y) * tension, maxBottom);
-    let cp2x = p2.x - (p3.x - p1.x) * tension;
+    const cp2x = p2.x - (p3.x - p1.x) * tension;
     let cp2y = clampY(p2.y - (p3.y - p1.y) * tension, maxBottom);
 
     if (Math.abs(p1.y - maxBottom) < 0.1 && Math.abs(p2.y - maxBottom) < 0.1) {
@@ -80,9 +80,9 @@ const buildSmoothBandPath = (
     const p2 = revLower[i + 1];
     const p3 = i < revLower.length - 2 ? revLower[i + 2] : p2;
 
-    let cp1x = p1.x + (p2.x - p0.x) * tension;
+    const cp1x = p1.x + (p2.x - p0.x) * tension;
     let cp1y = clampY(p1.y + (p2.y - p0.y) * tension, maxBottom);
-    let cp2x = p2.x - (p3.x - p1.x) * tension;
+    const cp2x = p2.x - (p3.x - p1.x) * tension;
     let cp2y = clampY(p2.y - (p3.y - p1.y) * tension, maxBottom);
 
     if (Math.abs(p1.y - maxBottom) < 0.1 && Math.abs(p2.y - maxBottom) < 0.1) {
@@ -181,7 +181,7 @@ const istTime = (timestamp: string) =>
 export const Forecast: React.FC = () => {
   const [data, setData] = useState<ForecastPayload | null>(null);
   const [weatherData, setWeatherData] = useState<LiveWeatherState | null>(null);
-  const [selectedRegion] = useState<string>('central_india_mp_indore');
+  const [selectedRegion] = useState<string>('central_india_mp_bhopal');
   const [selectedTarget, setSelectedTarget] = useState<'solar' | 'wind' | 'demand'>('solar');
   const [horizonHours, setHorizonHours] = useState<24 | 48>(48);
   const [loading, setLoading] = useState<boolean>(true);
@@ -251,7 +251,7 @@ export const Forecast: React.FC = () => {
     }
 
     return {
-      site_name: 'VIT Bhopal University Microgrid',
+      site_name: 'VIT Bhopal University (Kothri Kalan Microgrid)',
       region_id: regionId,
       generated_at: now.toISOString(),
       horizon_hours: 48,
@@ -305,7 +305,7 @@ export const Forecast: React.FC = () => {
         },
       ],
       available_regions: [
-        { id: 'central_india_mp_indore', name: 'Central India (VIT Bhopal University & MP Microgrid)', grid_emission_factor: 0.74 },
+        { id: 'central_india_mp_bhopal', name: 'VIT Bhopal University (Kothri Kalan Microgrid)', grid_emission_factor: 0.74 },
       ],
       grid_implication: {
         avg_generation: 192.5,
@@ -476,7 +476,7 @@ export const Forecast: React.FC = () => {
             </span>
           </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">
-            {data?.site_name || 'VIT Bhopal University Microgrid'}
+            {data?.site_name || 'VIT Bhopal University (Kothri Kalan Microgrid)'}
           </h1>
           <p className="mt-1 text-xs text-slate-400">
             Physical clear-sky & aerodynamic baselines benchmarked against LightGBM and XGBoost multi-horizon quantile models [P10/P50/P90].
@@ -540,7 +540,7 @@ export const Forecast: React.FC = () => {
                 </span>
               </div>
               <div className="text-sm font-semibold text-white">
-                VIT Bhopal University Microgrid • Lat 23.0755° N, Lon 76.8498° E • Elev 460m
+                VIT Bhopal University Microgrid • Lat 23.0755° N, Lon 76.8498° E • Elev 500m
               </div>
             </div>
           </div>
@@ -967,11 +967,11 @@ export const Forecast: React.FC = () => {
           )}
 
           {/* Visual Chart SVG */}
-          <div className="relative w-full overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-950/70 p-3 pt-4">
+          <div className="surya-clay-recessed relative w-full overflow-hidden p-3 pt-4">
             {!hasSeries && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 text-center bg-slate-950/90">
-                <LineChartIcon className="h-8 w-8 text-slate-600" />
-                <span className="text-sm font-semibold text-slate-300">No forecast data to plot yet</span>
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 text-center bg-[#e7eef7]/92">
+                <LineChartIcon className="h-8 w-8 text-slate-400" strokeWidth={1.5} />
+                <span className="text-sm font-semibold text-[#0b1220]">No forecast data to plot yet</span>
                 <span className="max-w-sm text-xs text-slate-500">The {horizonHours}-hour curves will appear here once the forecast models are loaded.</span>
               </div>
             )}
@@ -983,12 +983,12 @@ export const Forecast: React.FC = () => {
             >
               <defs>
                 <linearGradient id="uncertaintyGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.22" />
-                  <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.03" />
+                  <stop offset="0%" stopColor="#d97706" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#0891b2" stopOpacity="0.05" />
                 </linearGradient>
                 <linearGradient id="mlForecastGradient" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#f59e0b" />
-                  <stop offset="100%" stopColor="#fbbf24" />
+                  <stop offset="0%" stopColor="#d97706" />
+                  <stop offset="100%" stopColor="#ea580c" />
                 </linearGradient>
               </defs>
 
@@ -1003,14 +1003,14 @@ export const Forecast: React.FC = () => {
                       y1={yPos}
                       x2={SVG_W - PAD.right}
                       y2={yPos}
-                      stroke="rgba(255,255,255,0.06)"
+                      stroke="rgba(15,35,68,0.09)"
                       strokeDasharray="3 3"
                     />
                     <text
                       x={PAD.left - 8}
                       y={yPos + 3.5}
                       textAnchor="end"
-                      fill="#64748b"
+                      fill="#475569"
                       fontSize="10"
                       fontFamily="monospace"
                     >
@@ -1020,13 +1020,13 @@ export const Forecast: React.FC = () => {
                 );
               })}
 
-              {/* Zero Baseline (Red dashed line at bottom) */}
+              {/* Zero Baseline */}
               <line
                 x1={PAD.left}
                 y1={PAD.top + plotH}
                 x2={SVG_W - PAD.right}
                 y2={PAD.top + plotH}
-                stroke="#ef4444"
+                stroke="#dc2626"
                 strokeWidth="1.2"
                 strokeDasharray="4 4"
               />
@@ -1034,7 +1034,7 @@ export const Forecast: React.FC = () => {
                 x={SVG_W - PAD.right}
                 y={PAD.top + plotH - 5}
                 textAnchor="end"
-                fill="#ef4444"
+                fill="#dc2626"
                 fontSize="9"
                 fontFamily="monospace"
                 opacity="0.85"
@@ -1061,13 +1061,13 @@ export const Forecast: React.FC = () => {
                       y1={PAD.top + plotH}
                       x2={xPos}
                       y2={PAD.top + plotH + 4}
-                      stroke="rgba(255,255,255,0.2)"
+                      stroke="rgba(15,35,68,0.22)"
                     />
                     <text
                       x={xPos}
                       y={SVG_H - 8}
                       textAnchor={idx === 0 ? 'start' : idx === series.length - 1 ? 'end' : 'middle'}
-                      fill="#64748b"
+                      fill="#475569"
                       fontSize="10"
                       fontFamily="monospace"
                     >
@@ -1082,43 +1082,43 @@ export const Forecast: React.FC = () => {
                 <path
                   d={buildSmoothBandPath(p90Points, p10Points, PAD.top + plotH)}
                   fill="url(#uncertaintyGradient)"
-                  stroke="rgba(245, 158, 11, 0.3)"
-                  strokeWidth="0.75"
+                  stroke="rgba(217, 119, 6, 0.35)"
+                  strokeWidth="0.9"
                 />
               )}
 
-              {/* Physics Baseline Path - Sleek dashed line */}
+              {/* Physics Baseline Path */}
               {showBaseline && hasSeries && series.length > 1 && (
                 <path
                   d={buildSmoothPath(baselinePoints, PAD.top + plotH)}
                   fill="none"
-                  stroke="#94a3b8"
-                  strokeWidth="1.25"
+                  stroke="#64748b"
+                  strokeWidth="1.35"
                   strokeDasharray="4 4"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               )}
 
-              {/* ML P50 Path - Smooth vibrant Amber Curve */}
+              {/* ML P50 Path */}
               {hasSeries && series.length > 1 && (
                 <path
                   d={buildSmoothPath(p50Points, PAD.top + plotH)}
                   fill="none"
                   stroke="url(#mlForecastGradient)"
-                  strokeWidth="2.25"
+                  strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               )}
 
-              {/* Actual / Ground Truth Path - Sharp Emerald Curve */}
+              {/* Actual / Ground Truth Path */}
               {showActual && hasSeries && series.length > 1 && (
                 <path
                   d={buildSmoothPath(actualPoints, PAD.top + plotH)}
                   fill="none"
-                  stroke="#10b981"
-                  strokeWidth="1.75"
+                  stroke="#059669"
+                  strokeWidth="1.9"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
@@ -1132,18 +1132,18 @@ export const Forecast: React.FC = () => {
                     y1={PAD.top}
                     x2={getX(hoveredIndex)}
                     y2={PAD.top + plotH}
-                    stroke="#38bdf8"
-                    strokeWidth="1"
+                    stroke="#0891b2"
+                    strokeWidth="1.2"
                     strokeDasharray="2 2"
-                    opacity="0.85"
+                    opacity="0.9"
                   />
                   {/* ML P50 Point */}
                   <circle
                     cx={getX(hoveredIndex)}
                     cy={getY(series[hoveredIndex].p50_prediction)}
-                    r="4"
-                    fill="#f59e0b"
-                    stroke="#0f172a"
+                    r="4.5"
+                    fill="#d97706"
+                    stroke="#ffffff"
                     strokeWidth="2"
                   />
                   {/* Actual Point */}
@@ -1151,9 +1151,9 @@ export const Forecast: React.FC = () => {
                     <circle
                       cx={getX(hoveredIndex)}
                       cy={getY(series[hoveredIndex].actual ?? series[hoveredIndex].p50_prediction)}
-                      r="4"
-                      fill="#10b981"
-                      stroke="#0f172a"
+                      r="4.5"
+                      fill="#059669"
+                      stroke="#ffffff"
                       strokeWidth="2"
                     />
                   )}
@@ -1162,9 +1162,9 @@ export const Forecast: React.FC = () => {
                     <circle
                       cx={getX(hoveredIndex)}
                       cy={getY(series[hoveredIndex].baseline)}
-                      r="3"
-                      fill="#94a3b8"
-                      stroke="#0f172a"
+                      r="3.5"
+                      fill="#64748b"
+                      stroke="#ffffff"
                       strokeWidth="1.5"
                     />
                   )}

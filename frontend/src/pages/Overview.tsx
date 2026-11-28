@@ -68,7 +68,7 @@ export const Overview: React.FC = () => {
 
   const fetchMlForecast = useCallback(async () => {
     try {
-      const res = await fetch('/api/v1/forecast/48h?region_id=central_india_mp_indore');
+      const res = await fetch('/api/v1/forecast/48h?region_id=central_india_mp_bhopal');
       if (res.ok) {
         const data = await res.json();
         const solarP50s = data.series?.solar?.map((s: any) => s.p50_prediction) || [0];
@@ -81,7 +81,7 @@ export const Overview: React.FC = () => {
 
         let wSummary = undefined;
         try {
-          const wResp = await apiML.getLiveWeather('central_india_mp_indore');
+          const wResp = await apiML.getLiveWeather('central_india_mp_bhopal');
           if (wResp?.weather) {
             wSummary = {
               ghi: wResp.weather.ghi_wm2,
@@ -478,9 +478,9 @@ const ShareRing: React.FC<{ percent: number }> = ({ percent }) => {
   const circumference = 2 * Math.PI * radius;
   const color = percent >= 75 ? '#059669' : percent >= 30 ? '#d97706' : '#dc2626';
   return (
-    <div className="relative h-44 w-44 shrink-0">
+    <div className="relative h-44 w-44 shrink-0 rounded-full bg-[#eaf0f8] p-2 shadow-[inset_6px_6px_14px_rgba(148,169,198,0.28),inset_-6px_-6px_14px_rgba(255,255,255,0.95)]">
       <svg viewBox="0 0 160 160" className="h-full w-full -rotate-90">
-        <circle cx="80" cy="80" r={radius} fill="none" stroke="rgba(122,90,58,0.14)" strokeWidth="14" />
+        <circle cx="80" cy="80" r={radius} fill="none" stroke="#dce6f2" strokeWidth="14" />
         <circle
           cx="80"
           cy="80"
@@ -491,7 +491,7 @@ const ShareRing: React.FC<{ percent: number }> = ({ percent }) => {
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - percent / 100)}
-          style={{ transition: 'stroke-dashoffset 0.8s ease, stroke 0.8s ease', filter: `drop-shadow(0 0 8px ${color}80)` }}
+          style={{ transition: 'stroke-dashoffset 0.8s ease, stroke 0.8s ease' }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
