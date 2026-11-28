@@ -51,7 +51,7 @@ REGIONS = {
         "wind_capacity_kw": 150.0,
         "grid_emission_factor": 0.64,
     },
-    "central_india_mp_indore": {
+    "central_india_mp_bhopal": {
         "name": "VIT Bhopal University (Kothri Kalan Microgrid)",
         "lat": 23.0755,
         "lon": 76.8498,

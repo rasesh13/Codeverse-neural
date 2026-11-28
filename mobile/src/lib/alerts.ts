@@ -40,7 +40,7 @@ export function evaluate(snapshot: Snapshot, settings: AppSettings): Condition[]
       severity: 'warning',
       category: 'grid',
       title: 'High grid import',
-      body: `Importing ${fmt(aggregate.grid_import_kw)} kW from the MPPKVVCL feeder, above the ${fmt(settings.gridImportKw)} kW limit.`,
+      body: `Importing ${fmt(aggregate.grid_import_kw)} kW from the MPMKVVCL feeder, above the ${fmt(settings.gridImportKw)} kW limit.`,
     });
   }
 

@@ -109,7 +109,7 @@ export default function CampusDashboard({ onSelect }) {
             <button
               className="hero-primary"
               onClick={() => openCampus("vit-bhopal")}
-              style={{ background: "linear-gradient(135deg, #10b981 0%, #059669 100%)", color: "#fff", border: "none" }}
+              style={{ background: "linear-gradient(135deg, #55e6ba 0%, #2f9e7f 100%)", color: "#06251c", border: "none" }}
             >
               Open VIT Bhopal University Twin <ArrowRight size={17} />
             </button>
@@ -117,13 +117,7 @@ export default function CampusDashboard({ onSelect }) {
               className="hero-secondary"
               onClick={() => document.getElementById("campus-catalogue")?.scrollIntoView({ behavior: "smooth" })}
             >
-              View all campus twins <ArrowDown size={17} />
-            </button>
-            <button
-              className="hero-secondary"
-              onClick={() => openCampus("mnit-jaipur")}
-            >
-              MNIT Jaipur twin <ArrowRight size={17} />
+              View all simulators <ArrowDown size={17} />
             </button>
           </div>
           <div className="hero-capabilities" aria-label="Platform capabilities">

@@ -144,7 +144,7 @@ export function Home({ onOpenSettings }: { onOpenSettings: () => void }) {
               <small>kW</small>
             </div>
           </div>
-          <div className="hint">MPPKVVCL 11kV feeder</div>
+          <div className="hint">MPMKVVCL 11kV feeder</div>
         </div>
         <div className="card tile">
           <div className="tile-head">

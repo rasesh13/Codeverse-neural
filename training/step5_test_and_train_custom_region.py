@@ -24,13 +24,19 @@ import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 import xgboost as xgb
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-MODEL_DIR = Path(os.getenv("SURYA_MODEL_DIR", str(PROJECT_ROOT / "models")))
-MODEL_OUT_DIR = MODEL_DIR / "regional"
-WEATHER_DIR = PROJECT_ROOT / "datasets" / "regional_weather"
-
-WEATHER_DIR.mkdir(parents=True, exist_ok=True)
-MODEL_OUT_DIR.mkdir(parents=True, exist_ok=True)
+try:
+    WEATHER_DIR = Path(r"D:\codes\datasets for agnitia hack it\regional_weather")
+    MODEL_OUT_DIR = Path(r"D:\codes\model files for agnitia hack it\regional")
+    WEATHER_DIR.mkdir(parents=True, exist_ok=True)
+    MODEL_OUT_DIR.mkdir(parents=True, exist_ok=True)
+except Exception:
+    WEATHER_DIR = Path("datasets/regional_weather")
+    MODEL_OUT_DIR = Path("model_files/regional")
+    try:
+        WEATHER_DIR.mkdir(parents=True, exist_ok=True)
+        MODEL_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    except Exception:
+        pass
 
 PROFILES_FILE = WEATHER_DIR / "regional_profiles.json"
 REGIONAL_METRICS_FILE = MODEL_OUT_DIR / "regional_evaluation_metrics.json"

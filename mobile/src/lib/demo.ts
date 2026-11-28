@@ -59,10 +59,10 @@ function twin(): LiveTwin {
     asset({ asset_id: 'bldg-eng', name: 'Faculty of Engineering & Technology', asset_type: 'building', rated_capacity_kw: 140, active_power_kw: round(g.academic) }),
     asset({ asset_id: 'bldg-admin', name: 'Central Administration & Computing Centre', asset_type: 'building', rated_capacity_kw: 75, active_power_kw: round(g.admin) }),
     asset({ asset_id: 'bldg-hostel', name: 'Student Hostels & Residential Complex', asset_type: 'building', rated_capacity_kw: 110, active_power_kw: round(g.hostels) }),
-    asset({ asset_id: 'grid-mppkvvcl-01', name: 'MPPKVVCL 11kV Grid Interconnection Feeder', asset_type: 'grid_interconnection', rated_capacity_kw: 350, active_power_kw: round(g.grid) }),
+    asset({ asset_id: 'grid-mpmkvvcl-01', name: 'MPMKVVCL 11kV Grid Interconnection Feeder', asset_type: 'grid_interconnection', rated_capacity_kw: 350, active_power_kw: round(g.grid) }),
   ];
   return {
-    site: { id: 1, name: 'VIT Bhopal University Microgrid', jurisdiction: 'Madhya Pradesh, India', total_assets: assets.length },
+    site: { id: 1, name: 'VIT Bhopal University (Kothri Kalan Microgrid)', jurisdiction: 'Madhya Pradesh, India', total_assets: assets.length },
     aggregate: {
       captured_at: new Date().toISOString(),
       total_solar_kw: round(g.solar),
