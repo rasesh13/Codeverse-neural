@@ -56,7 +56,7 @@ async def lifespan(app: FastAPI):
         session_factory=session_factory,
         interval_seconds=3.0,
         site_id=1,
-        region_id="central_india_mp_indore",
+        region_id="central_india_mp_bhopal",
     )
 
     yield
@@ -344,7 +344,7 @@ def create_app() -> FastAPI:
       <div class="card">
         <div class="card-title">Campus Digital Twin</div>
         <div class="card-val">VIT Bhopal University</div>
-        <div class="card-sub">MP Microgrid (300kW Solar + 120kW Wind)</div>
+        <div class="card-sub">Kothri Kalan Microgrid (300kW Solar + 120kW Wind)</div>
       </div>
       <div class="card">
         <div class="card-title">Autonomous Optimization</div>
@@ -370,7 +370,7 @@ def create_app() -> FastAPI:
       </div>
       <div class="endpoint-row">
         <div><span class="method method-get">GET</span><span class="path">/api/v1/forecast/48h</span></div>
-        <div class="desc"><a href="/api/v1/forecast/48h?region_id=central_india_mp_indore">48-Hour Renewable Forecast (Indore)</a></div>
+        <div class="desc"><a href="/api/v1/forecast/48h?region_id=central_india_mp_bhopal">48-Hour Renewable Forecast (Bhopal)</a></div>
       </div>
       <div class="endpoint-row">
         <div><span class="method method-get">GET</span><span class="path">/api/v1/forecast/regions</span></div>
