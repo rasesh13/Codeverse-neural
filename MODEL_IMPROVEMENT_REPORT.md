@@ -1,7 +1,7 @@
 # Model Improvement & Fine-Tuning Report
 
 ## 1. Executive Summary
-This report documents the end-to-end audit, controlled experimentation, hyperparameter optimization, conformal quantile calibration, and production integration of the **SURYA / Agnitia VPP** machine learning forecasting suite across three operational tiers:
+This report documents the end-to-end audit, controlled experimentation, hyperparameter optimization, conformal quantile calibration, and production integration of the **SURYA / SURYA VPP** machine learning forecasting suite across three operational tiers:
 1. **National Grid Multi-Horizon Forecasting (`solar_mw`, `wind_mw`, `demand_mw`)**
 2. **Site & Turbine SCADA Forecasting (`Plant_1`, `Plant_2`, `Turbine_Data.csv`)**
 3. **Regional NWP Microgrid Forecasting (5 Indian Regions)**

@@ -357,7 +357,7 @@ class SuryaMLForecaster:
             f"&forecast_days={days}&timezone=Asia%2FKolkata"
         )
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "AgnitiaVPP/2.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "SuryaVPP/2.0"})
             with urllib.request.urlopen(req, timeout=8) as resp:
                 raw_json = json.loads(resp.read().decode("utf-8"))
             hourly = raw_json["hourly"]

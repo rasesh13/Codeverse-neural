@@ -9,9 +9,9 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt pyarrow ope
 ```
 
 ## 2. Dataset Paths
-Ensure the Agnitia dataset directory is accessible at:
-- `D:\codes\datasets for agnitia hack it\`
-- `D:\codes\model files for agnitia hack it\processed\hourly_energy_2021_2025.parquet`
+Ensure the SURYA dataset directory is accessible at:
+- `D:\codes\datasets for surya\`
+- `D:\codes\model files for surya\processed\hourly_energy_2021_2025.parquet`
 
 To re-extract the National SCADA parquet from the raw 718 MB zip archive:
 ```powershell
@@ -24,7 +24,7 @@ All controlled experiments are logged to [`EXPERIMENT_LOG.csv`](file:///e:/Githu
 - **National Grid (`solar_mw`, `wind_mw`, `demand_mw`)**:
   - Trains Optuna-tuned LightGBM and XGBoost quantile regressors (`P10`, `P50`, `P90`) predicting the residual over 24h persistence (`y - y_lag24`) with multi-scale `>=24h` lags and Conformalized Quantile Regression (CQR) calibration.
 - **Regional NWP (5 Indian Regions)**:
-  - Preserves the exact 21-column feature schema expected by [`AgnitiaMLForecaster.predict_realtime_point()`](file:///e:/Github/Codeverse-neural/backend/services/agnitia_ml_forecaster.py) and calibrates `[P10, P90]` intervals with CQR.
+  - Preserves the exact 21-column feature schema expected by [`SuryaMLForecaster.predict_realtime_point()`](file:///e:/Github/Codeverse-neural/backend/services/surya_ml_forecaster.py) and calibrates `[P10, P90]` intervals with CQR.
 - **Site & Turbine SCADA (`Plant_1`, `Plant_2`, `Turbine_Data.csv`)**:
   - Engineers irradiance-temperature derating, ramp/lag, air-density, yaw-misalignment, and turbulence-intensity features, tuned with Optuna and calibrated with CQR.
 
