@@ -3,20 +3,28 @@
 @tailwind utilities;
 
 :root {
+  --neu-bg: #e4ebf5;
+  --neu-surface: #e4ebf5;
+  --neu-surface-hi: #edf2fa;
+  --neu-surface-lo: #dce4f1;
+  --neu-well: #dfe7f2;
+  --neu-light: rgba(255, 255, 255, 0.92);
+  --neu-shadow: rgba(162, 177, 198, 0.56);
+  --neu-ink: #0f172a;
   font-family: 'Plus Jakarta Sans', 'Outfit Variable', system-ui, sans-serif;
   line-height: 1.5;
   font-weight: 400;
   color-scheme: light;
-  background-color: #edf2f8;
-  color: #0b1220;
+  background-color: #e4ebf5;
+  color: #0f172a;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background-color: #edf2f8;
-  color: #0b1220;
+  background-color: #e4ebf5;
+  color: #0f172a;
 }
 
 h1,
@@ -28,91 +36,137 @@ h3,
 }
 
 /* -------------------------------------------------------------------------- */
-/* Shared Light Claymorphism Primitives (Auth, Shell, Console)                */
+/* Shared Architectural Soft-UI (Neumorphism) Primitives                      */
 /* -------------------------------------------------------------------------- */
 
-.surya-clay-surface {
-  background: linear-gradient(145deg, #ffffff 0%, #f3f7fd 100%);
-  border-radius: 2rem;
+.surya-neu-surface {
+  background: linear-gradient(145deg, #eaeff8 0%, #dde5f1 100%);
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  border-radius: 1.75rem;
   box-shadow:
-    0 24px 48px -16px rgba(15, 35, 68, 0.14),
-    0 8px 18px -8px rgba(15, 35, 68, 0.07),
-    inset 0 6px 12px rgba(255, 255, 255, 0.96),
-    inset 0 -8px 16px rgba(148, 169, 198, 0.24);
+    -9px -9px 18px rgba(255, 255, 255, 0.92),
+    9px 9px 20px rgba(162, 177, 198, 0.56);
 }
 
-.surya-clay-recessed {
-  background: #e7eef7;
+.surya-neu-flat {
+  background: #e4ebf5;
+  border: 1px solid rgba(255, 255, 255, 0.54);
+  border-radius: 1.5rem;
+  box-shadow:
+    -6px -6px 14px rgba(255, 255, 255, 0.90),
+    6px 6px 14px rgba(162, 177, 198, 0.50);
+}
+
+.surya-neu-recessed {
+  background: #dfe7f2;
+  border: 1px solid rgba(255, 255, 255, 0.42);
   border-radius: 1.25rem;
   box-shadow:
-    inset 4px 4px 10px rgba(148, 169, 198, 0.32),
-    inset -4px -4px 10px rgba(255, 255, 255, 0.92);
+    inset 5px 5px 10px rgba(162, 177, 198, 0.52),
+    inset -5px -5px 10px rgba(255, 255, 255, 0.92);
 }
 
-.surya-clay-pill-dark {
-  background: linear-gradient(145deg, #1b2842 0%, #0b1220 100%);
+.surya-neu-socket {
+  background: #dfe7f2;
+  border: 1px solid rgba(255, 255, 255, 0.46);
+  box-shadow:
+    inset 3px 3px 7px rgba(162, 177, 198, 0.48),
+    inset -3px -3px 7px rgba(255, 255, 255, 0.94);
+}
+
+.surya-neu-pill-dark {
+  background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
   color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 9999px;
   box-shadow:
-    0 14px 26px -10px rgba(11, 18, 32, 0.4),
-    inset 0 3px 6px rgba(255, 255, 255, 0.24),
-    inset 0 -5px 10px rgba(0, 0, 0, 0.48);
+    -5px -5px 13px rgba(255, 255, 255, 0.86),
+    6px 6px 16px rgba(15, 23, 42, 0.34),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.18);
   transition:
-    transform 0.25s cubic-bezier(0.32, 0.72, 0, 1),
-    box-shadow 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+    transform 0.22s cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 0.22s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.surya-clay-pill-dark:hover:not(:disabled) {
+.surya-neu-pill-dark:hover:not(:disabled) {
   transform: translateY(-1.5px);
   box-shadow:
-    0 18px 30px -10px rgba(11, 18, 32, 0.46),
-    inset 0 4px 8px rgba(255, 255, 255, 0.28),
-    inset 0 -5px 10px rgba(0, 0, 0, 0.5);
+    -6px -6px 15px rgba(255, 255, 255, 0.92),
+    8px 8px 20px rgba(15, 23, 42, 0.40),
+    inset 1px 1px 3px rgba(255, 255, 255, 0.24);
 }
 
-.surya-clay-pill-dark:active:not(:disabled) {
-  transform: scale(0.98);
+.surya-neu-pill-dark:active:not(:disabled) {
+  transform: scale(0.985);
+  box-shadow:
+    inset 3px 3px 7px rgba(0, 0, 0, 0.45),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.12);
 }
 
-.surya-clay-pill-light {
-  background: linear-gradient(145deg, #ffffff 0%, #ebf1f9 100%);
-  color: #0b1220;
+.surya-neu-pill-accent {
+  background: linear-gradient(145deg, #0ea5e9 0%, #0891b2 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.30);
   border-radius: 9999px;
   box-shadow:
-    0 10px 22px -8px rgba(15, 35, 68, 0.14),
-    inset 0 4px 8px rgba(255, 255, 255, 0.98),
-    inset 0 -4px 9px rgba(148, 169, 198, 0.28);
+    -5px -5px 13px rgba(255, 255, 255, 0.86),
+    6px 6px 16px rgba(8, 145, 178, 0.34),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.28);
   transition:
-    transform 0.25s cubic-bezier(0.32, 0.72, 0, 1),
-    box-shadow 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+    transform 0.22s cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 0.22s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.surya-clay-pill-light:hover:not(:disabled) {
+.surya-neu-pill-accent:hover:not(:disabled) {
   transform: translateY(-1.5px);
 }
 
-.surya-clay-pill-light:active:not(:disabled) {
-  transform: scale(0.98);
+.surya-neu-pill-light {
+  background: linear-gradient(145deg, #ecf1f9 0%, #dce4f1 100%);
+  color: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.64);
+  border-radius: 9999px;
+  box-shadow:
+    -5px -5px 11px rgba(255, 255, 255, 0.92),
+    5px 5px 11px rgba(162, 177, 198, 0.52);
+  transition:
+    transform 0.22s cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 0.22s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.surya-clay-input {
-  background: #e7eef7;
-  color: #0b1220;
-  border: 0;
-  border-radius: 1.15rem;
+.surya-neu-pill-light:hover:not(:disabled) {
+  transform: translateY(-1.5px);
   box-shadow:
-    inset 4px 4px 9px rgba(148, 169, 198, 0.3),
+    -6px -6px 14px rgba(255, 255, 255, 0.96),
+    6px 6px 14px rgba(162, 177, 198, 0.58);
+}
+
+.surya-neu-pill-light:active:not(:disabled) {
+  transform: scale(0.985);
+  background: #dfe7f2;
+  box-shadow:
+    inset 4px 4px 8px rgba(162, 177, 198, 0.54),
+    inset -4px -4px 8px rgba(255, 255, 255, 0.90);
+}
+
+.surya-neu-input {
+  background: #dfe7f2;
+  color: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 1.1rem;
+  box-shadow:
+    inset 4px 4px 9px rgba(162, 177, 198, 0.52),
     inset -4px -4px 9px rgba(255, 255, 255, 0.92);
   transition: box-shadow 0.22s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.22s ease;
 }
 
-.surya-clay-input:focus {
+.surya-neu-input:focus {
   outline: none;
-  background: #eef4fb;
+  background: #e4ebf5;
   box-shadow:
-    inset 3px 3px 7px rgba(148, 169, 198, 0.22),
-    inset -3px -3px 7px rgba(255, 255, 255, 0.95),
-    0 0 0 2.5px rgba(8, 145, 178, 0.45);
+    inset 3px 3px 7px rgba(162, 177, 198, 0.40),
+    inset -3px -3px 7px rgba(255, 255, 255, 0.94),
+    0 0 0 2.5px rgba(8, 145, 178, 0.36);
 }
 
 /* SURYA Floating Animations */
@@ -138,10 +192,10 @@ h3,
   }
 }
 
-/* ---------- Operations Console Claymorphism Skin ---------- */
+/* ---------- Operations Console Neumorphism Skin ---------- */
 .surya-console {
-  background-color: #edf2f8;
-  color: #0b1220;
+  background-color: #e4ebf5;
+  color: #0f172a;
 }
 
 .surya-page {
@@ -159,11 +213,11 @@ h3,
   animation: navPanelIn 0.2s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
-/* Cool sky-alabaster scrollbars inside the console */
+/* Cool platinum scrollbars inside the console */
 .surya-console,
 .surya-console * {
   scrollbar-width: thin;
-  scrollbar-color: #c2d1e4 transparent;
+  scrollbar-color: #bcc9dc transparent;
 }
 
 .surya-console ::-webkit-scrollbar {
@@ -172,14 +226,14 @@ h3,
 }
 
 .surya-console ::-webkit-scrollbar-thumb {
-  background: #c2d1e4;
+  background: #bcc9dc;
   border-radius: 9999px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 
 .surya-console ::-webkit-scrollbar-thumb:hover {
-  background-color: #9cb2cf;
+  background-color: #97aac5;
 }
 
 .surya-console ::-webkit-scrollbar-track {
@@ -203,10 +257,12 @@ h3,
   }
 }
 
+.surya-tabs,
 .surya-console .surya-tabs {
   scrollbar-width: none;
 }
 
+.surya-tabs::-webkit-scrollbar,
 .surya-console .surya-tabs::-webkit-scrollbar {
   display: none;
 }
@@ -221,38 +277,36 @@ h3,
 .surya-page > div > *:nth-child(n + 6) { animation-delay: 0.2s; }
 
 .surya-page h1 {
-  color: #0b1220;
+  color: #0f172a;
   font-size: 1.95rem;
   line-height: 2.35rem;
 }
 
-/* Primary Claymorphic Card Upgrade across all Console Pages */
+/* Primary Neumorphic Card Extrusion across all Console Pages */
 .surya-console [class*="bg-slate-900/"],
 .surya-page [class*="rounded-3xl"][class*="bg-slate-900"],
 .surya-page [class*="rounded-2xl"][class*="bg-slate-900"],
 .surya-page [class*="rounded-3xl"][class*="via-slate-900"],
 .surya-page [class*="rounded-2xl"][class*="via-slate-900"] {
-  background: linear-gradient(145deg, #ffffff 0%, #f3f7fd 100%);
-  border-color: transparent !important;
+  background: linear-gradient(145deg, #eaeff8 0%, #dde5f1 100%);
+  border-color: rgba(255, 255, 255, 0.56) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   box-shadow:
-    0 20px 42px -16px rgba(15, 35, 68, 0.13),
-    0 6px 16px -8px rgba(15, 35, 68, 0.06),
-    inset 0 5px 10px rgba(255, 255, 255, 0.96),
-    inset 0 -6px 14px rgba(148, 169, 198, 0.22);
+    -8px -8px 18px rgba(255, 255, 255, 0.92),
+    8px 8px 18px rgba(162, 177, 198, 0.54);
   transition:
-    transform 0.28s cubic-bezier(0.32, 0.72, 0, 1),
-    box-shadow 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+    transform 0.26s cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 0.26s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .surya-page [class*="rounded-3xl"][class*="border-slate-800"],
 .surya-page [class*="rounded-2xl"][class*="border-slate-800"],
 .surya-page [class*="rounded-2xl"][class*="border-white/"] {
-  border-color: transparent !important;
+  border-color: rgba(255, 255, 255, 0.52) !important;
 }
 
-/* Pastel semantic Clay tiles (Solar amber, Wind cyan, BESS violet, Demand rose, Grid blue) */
+/* Semantic Soft-UI Pastel Tiles (Solar amber, Wind cyan, BESS indigo, Demand rose, Grid blue) */
 .surya-page [class*="bg-amber-950/"],
 .surya-page [class*="bg-cyan-950/"],
 .surya-page [class*="bg-emerald-950/"],
@@ -260,57 +314,69 @@ h3,
 .surya-page [class*="bg-rose-950/"],
 .surya-page [class*="bg-blue-950/"],
 .surya-page [class*="bg-indigo-950/"] {
-  border-color: transparent !important;
+  border-color: rgba(255, 255, 255, 0.62) !important;
   box-shadow:
-    0 10px 22px -10px rgba(15, 35, 68, 0.11),
-    inset 0 4px 8px rgba(255, 255, 255, 0.88),
-    inset 0 -4px 8px rgba(148, 169, 198, 0.18);
+    -5px -5px 12px rgba(255, 255, 255, 0.88),
+    5px 5px 12px rgba(162, 177, 198, 0.45);
 }
 
-/* Soft Clay secondary buttons & filter chips across console views */
+/* Extruded Neumorphic Secondary Buttons & Filter Chips across console views */
 .surya-page button[class*="bg-slate-800"],
 .surya-page button[class*="bg-slate-900"] {
-  border-color: transparent !important;
+  background: linear-gradient(145deg, #ecf1f9 0%, #dce4f1 100%) !important;
+  color: #0f172a !important;
+  border-color: rgba(255, 255, 255, 0.62) !important;
   box-shadow:
-    0 8px 18px -8px rgba(15, 35, 68, 0.13),
-    inset 0 3px 6px rgba(255, 255, 255, 0.94),
-    inset 0 -3px 6px rgba(148, 169, 198, 0.22);
-  transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.22s ease;
+    -5px -5px 10px rgba(255, 255, 255, 0.90),
+    5px 5px 10px rgba(162, 177, 198, 0.50);
+  transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.2s ease;
 }
 
 .surya-page button[class*="bg-slate-800"]:hover:not(:disabled),
 .surya-page button[class*="bg-slate-900"]:hover:not(:disabled) {
   transform: translateY(-1px);
+  box-shadow:
+    -6px -6px 12px rgba(255, 255, 255, 0.95),
+    6px 6px 12px rgba(162, 177, 198, 0.56);
 }
 
-/* Recessed inner tiles & chart trays inside clay cards */
+.surya-page button[class*="bg-slate-800"]:active:not(:disabled),
+.surya-page button[class*="bg-slate-900"]:active:not(:disabled) {
+  transform: scale(0.985);
+  background: #dfe7f2 !important;
+  box-shadow:
+    inset 3px 3px 7px rgba(162, 177, 198, 0.52),
+    inset -3px -3px 7px rgba(255, 255, 255, 0.90);
+}
+
+/* Debossed Inner Wells & Chart Trays inside Neumorphic Cards */
 .surya-console [class*="bg-slate-950/"],
 .surya-page [class*="rounded-xl"][class*="bg-slate-950"],
 .surya-page [class*="rounded-2xl"][class*="bg-slate-950"] {
-  background-color: #e7eef7 !important;
+  background-color: #dfe7f2 !important;
   background-image: none !important;
-  border-color: transparent !important;
+  border-color: rgba(255, 255, 255, 0.42) !important;
   box-shadow:
-    inset 4px 4px 10px rgba(148, 169, 198, 0.28),
-    inset -4px -4px 10px rgba(255, 255, 255, 0.92);
+    inset 5px 5px 10px rgba(162, 177, 198, 0.50),
+    inset -5px -5px 10px rgba(255, 255, 255, 0.92);
 }
 
-/* Sculpted inputs & selects inside console pages */
+/* Pressed Inputs & Selects inside Console Pages */
 .surya-console input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 .surya-console select,
 .surya-console textarea {
-  background-color: #e7eef7;
-  border-color: transparent;
+  background-color: #dfe7f2;
+  border: 1px solid rgba(255, 255, 255, 0.42);
   border-radius: 1rem;
-  color: #0b1220;
+  color: #0f172a;
   box-shadow:
-    inset 3px 3px 8px rgba(148, 169, 198, 0.26),
-    inset -3px -3px 8px rgba(255, 255, 255, 0.92);
+    inset 4px 4px 8px rgba(162, 177, 198, 0.50),
+    inset -4px -4px 8px rgba(255, 255, 255, 0.92);
 }
 
-/* Tables: recessed clay headers and airy hover states */
+/* Tables: debossed headers and tactile hover states */
 .surya-page table thead {
-  background: #e7eef7;
+  background: #dfe7f2;
 }
 
 .surya-page table tbody tr {
@@ -318,7 +384,7 @@ h3,
 }
 
 .surya-page table tbody tr:hover {
-  background-color: rgba(231, 238, 247, 0.55);
+  background-color: rgba(255, 255, 255, 0.42);
 }
 
 /* Tabular figures cleanly preserved */
@@ -328,7 +394,7 @@ h3,
   font-variant-numeric: tabular-nums;
 }
 
-/* Readability scale lift (matches wall/projector legibility requirement cleanly) */
+/* Readability scale lift */
 .surya-console .text-\[9px\],
 .surya-console .text-\[10px\] {
   font-size: 0.725rem;
@@ -348,17 +414,17 @@ h3,
   line-height: 1.38rem;
 }
 
-/* Puffy Clay Action Pills (fixes BOTH from-emerald-6* AND from-emerald-5* buttons!) */
+/* Extruded Neumorphic Primary Action Pills */
 .surya-console button[class*="from-emerald-6"],
 .surya-console button[class*="from-emerald-5"] {
-  background: linear-gradient(145deg, #1b2842 0%, #0b1220 100%) !important;
+  background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%) !important;
   color: #ffffff !important;
   border-radius: 9999px !important;
-  border-color: transparent !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
   box-shadow:
-    0 12px 24px -8px rgba(11, 18, 32, 0.36),
-    inset 0 3px 6px rgba(255, 255, 255, 0.24),
-    inset 0 -4px 9px rgba(0, 0, 0, 0.46) !important;
+    -5px -5px 12px rgba(255, 255, 255, 0.86),
+    6px 6px 14px rgba(15, 23, 42, 0.34),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.18) !important;
   transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.22s ease !important;
 }
 
@@ -366,12 +432,41 @@ h3,
 .surya-console button[class*="from-emerald-5"]:hover:not(:disabled) {
   transform: translateY(-1.5px);
   box-shadow:
-    0 16px 28px -8px rgba(11, 18, 32, 0.44),
-    inset 0 3px 6px rgba(255, 255, 255, 0.28),
-    inset 0 -4px 9px rgba(0, 0, 0, 0.5) !important;
+    -6px -6px 14px rgba(255, 255, 255, 0.92),
+    8px 8px 18px rgba(15, 23, 42, 0.42),
+    inset 1px 1px 3px rgba(255, 255, 255, 0.24) !important;
 }
 
 .surya-console button[class*="from-emerald-6"]:active:not(:disabled),
 .surya-console button[class*="from-emerald-5"]:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.985);
+}
+
+/* Embedded capsule input & sleek scrollbars for AI drawer across all views */
+input.surya-ai-input,
+.surya-console input.surya-ai-input {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.surya-ai-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #bcc9dc transparent;
+}
+
+.surya-ai-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.surya-ai-scroll::-webkit-scrollbar-thumb {
+  background: #bcc9dc;
+  border-radius: 9999px;
+}
+
+.surya-ai-scroll::-webkit-scrollbar-track {
+  background: transparent;
 }
