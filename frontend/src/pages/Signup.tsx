@@ -1,6 +1,16 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Lock, Mail, Eye, EyeOff, Loader2, AlertCircle, ShieldCheck } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowUpRight,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  ShieldCheck,
+} from 'lucide-react';
 import { SuryaMark } from '@/components/SuryaMark';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 
@@ -18,6 +28,14 @@ export const Signup: React.FC<SignupProps> = ({ onNavigateLogin, onNavigateLandi
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+
+  const handleGoBack = () => {
+    if (onNavigateLanding) {
+      onNavigateLanding();
+    } else {
+      window.history.back();
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,159 +68,216 @@ export const Signup: React.FC<SignupProps> = ({ onNavigateLogin, onNavigateLandi
   const displayError = localError || error;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-12 text-slate-100 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-7 rounded-3xl border border-slate-800 bg-slate-900/80 p-8 shadow-2xl backdrop-blur-xl">
-        {/* Header Branding */}
-        <div className="text-center">
-          <SuryaMark size={60} className="mx-auto drop-shadow-[0_0_24px_rgba(245,158,11,0.4)]" />
-          <h2 className="mt-5 text-2xl font-bold tracking-tight text-white">
-            Create SURYA Account
-          </h2>
-          <p className="mt-2 text-xs font-medium text-slate-400">
-            Provision operations access for campus digital twin
-          </p>
-        </div>
-
-        {/* Bootstrap Rule Info Banner */}
-        <div className="flex items-start gap-2.5 rounded-xl border border-emerald-500/20 bg-emerald-950/30 p-3 text-xs text-emerald-300">
-          <ShieldCheck className="h-4 w-4 flex-shrink-0 text-emerald-400 mt-0.5" />
-          <span>
-            <b>Bootstrap Provisioning:</b> The first account created is automatically designated as <b>System Administrator</b>.
-          </span>
-        </div>
-
-        {/* Error Alert */}
-        {displayError && (
-          <div className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-950/40 p-3.5 text-xs text-red-300">
-            <AlertCircle className="h-4 w-4 flex-shrink-0 text-red-400 mt-0.5" />
-            <div className="flex-1">{displayError}</div>
-          </div>
-        )}
-
-        {/* Signup Form */}
-        <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Email Address
-            </label>
-            <div className="relative mt-1.5">
-              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
-                <Mail className="h-4 w-4" />
+    <div className="min-h-[100dvh] bg-[#edf2f8] text-[#0b1220] flex items-center justify-center px-4 py-8 sm:px-6 lg:px-10">
+      <div className="mx-auto grid w-full max-w-[1120px] grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+        {/* Left Daylight Editorial Clay Showcase */}
+        <div className="hidden lg:flex lg:col-span-6 flex-col justify-between surya-clay-surface p-7 space-y-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <SuryaMark size={38} className="rounded-xl shadow-sm" />
+              <div>
+                <div className="font-display text-lg font-bold tracking-tight text-[#0b1220]">SURYA</div>
+                <div className="text-xs text-slate-500">Smart Unified Renewable Yield Automation</div>
               </div>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="engineer@campus.edu.in"
-                className="w-full rounded-xl border border-slate-700 bg-slate-800/80 py-2.5 pl-10 pr-4 text-sm text-slate-100 placeholder-slate-500 transition-all focus:border-emerald-500 focus:bg-slate-800 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-              />
             </div>
-          </div>
 
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Password (min 8 characters)
-            </label>
-            <div className="relative mt-1.5">
-              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
-                <Lock className="h-4 w-4" />
-              </div>
-              <input
-                type={showPassword ? 'text' : 'password'}
-                required
-                minLength={8}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className="w-full rounded-xl border border-slate-700 bg-slate-800/80 py-2.5 pl-10 pr-10 text-sm text-slate-100 placeholder-slate-500 transition-all focus:border-emerald-500 focus:bg-slate-800 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-              />
+            {onNavigateLanding && (
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-500 hover:text-slate-300"
+                onClick={handleGoBack}
+                className="surya-clay-pill-light inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold"
               >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <span>Overview</span>
               </button>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Confirm Password
-            </label>
-            <div className="relative mt-1.5">
-              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
-                <Lock className="h-4 w-4" />
-              </div>
-              <input
-                type={showPassword ? 'text' : 'password'}
-                required
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className="w-full rounded-xl border border-slate-700 bg-slate-800/80 py-2.5 pl-10 pr-4 text-sm text-slate-100 placeholder-slate-500 transition-all focus:border-emerald-500 focus:bg-slate-800 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 transition-all hover:from-emerald-500 hover:to-teal-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-slate-900 disabled:opacity-60 mt-2"
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Creating Account...</span>
-              </>
-            ) : (
-              <span>Register Account</span>
             )}
-          </button>
-        </form>
-
-        {/* Google sign-in */}
-        <div className="space-y-3">
-          <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            <span className="h-px flex-1 bg-slate-800" />
-            or
-            <span className="h-px flex-1 bg-slate-800" />
           </div>
-          <GoogleSignInButton
-            onCredential={async (idToken) => {
-              clearError();
-              try {
-                await loginWithGoogle(idToken);
-                if (onSuccess) onSuccess();
-              } catch {
-                // Error is shown by the auth context.
-              }
-            }}
-          />
+
+          <div className="overflow-hidden rounded-[1.5rem] shadow-[0_14px_28px_-10px_rgba(15,35,68,0.18),0_0_0_4px_#ffffff]">
+            <img
+              src="/landing/campus_ops_tablet.jpg"
+              alt="Campus engineers reviewing microgrid telemetry on a sunlit balcony"
+              className="h-64 w-full object-cover"
+            />
+          </div>
+
+          <div className="space-y-4">
+            <h1 className="font-editorial text-2xl font-bold leading-snug text-[#0b1220]">
+              Provision operations access for your campus energy digital twin.
+            </h1>
+            <p className="text-sm leading-relaxed text-slate-600">
+              Explore live campus power flows, inspect explainable candidate strategies, and export
+              sustainability reports across governed Viewer, Operator, and Admin roles.
+            </p>
+
+            <div className="surya-clay-recessed flex items-start gap-2.5 px-4 py-3 text-xs text-[#059669]">
+              <ShieldCheck className="h-4 w-4 flex-shrink-0 mt-0.5" strokeWidth={1.5} />
+              <span className="text-slate-700">
+                <strong className="text-[#0b1220]">Bootstrap Provisioning:</strong> The first
+                account created is designated as <strong className="text-[#059669]">System Administrator</strong>.
+              </span>
+            </div>
+          </div>
         </div>
 
-        {/* Footer info */}
-        <div className="pt-2 text-center text-xs text-slate-400 space-y-2">
-          <div>
+        {/* Right Claymorphic Registration Card */}
+        <div className="lg:col-span-6 mx-auto w-full max-w-md surya-clay-surface p-7 sm:p-9 space-y-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <SuryaMark size={44} className="rounded-xl shadow-sm lg:hidden" />
+              <div>
+                <h2 className="font-editorial text-2xl font-bold tracking-tight text-[#0b1220]">
+                  Create Account
+                </h2>
+                <p className="mt-1 text-xs text-slate-500">
+                  Register for SURYA Operations Platform
+                </p>
+              </div>
+            </div>
+
+            {onNavigateLanding && (
+              <button
+                type="button"
+                onClick={handleGoBack}
+                className="surya-clay-pill-light inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold lg:hidden"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <span>Back</span>
+              </button>
+            )}
+          </div>
+
+          <div className="surya-clay-recessed flex items-start gap-2.5 px-3.5 py-2.5 text-xs text-slate-700 lg:hidden">
+            <ShieldCheck className="h-4 w-4 flex-shrink-0 text-[#059669] mt-0.5" strokeWidth={1.5} />
+            <span>
+              <strong className="text-[#0b1220]">Bootstrap Provisioning:</strong> First account
+              becomes System Administrator.
+            </span>
+          </div>
+
+          {displayError && (
+            <div className="surya-clay-recessed flex items-start gap-2.5 bg-rose-50 px-4 py-3 text-xs text-rose-800">
+              <AlertCircle className="h-4 w-4 flex-shrink-0 text-rose-600 mt-0.5" strokeWidth={1.5} />
+              <div className="flex-1">{displayError}</div>
+            </div>
+          )}
+
+          <form className="space-y-4" onSubmit={handleSubmit}>
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-slate-600">
+                Email Address
+              </label>
+              <div className="relative">
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-500">
+                  <Mail className="h-4 w-4" strokeWidth={1.5} />
+                </div>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="engineer@campus.edu.in"
+                  className="surya-clay-input w-full py-3 pl-11 pr-4 text-sm placeholder-slate-400"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-slate-600">
+                Password (min 8 characters)
+              </label>
+              <div className="relative">
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-500">
+                  <Lock className="h-4 w-4" strokeWidth={1.5} />
+                </div>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="At least 8 characters"
+                  className="surya-clay-input w-full py-3 pl-11 pr-11 text-sm placeholder-slate-400"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-500 hover:text-[#0b1220]"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" strokeWidth={1.5} />
+                  ) : (
+                    <Eye className="h-4 w-4" strokeWidth={1.5} />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-slate-600">
+                Confirm Password
+              </label>
+              <div className="relative">
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-500">
+                  <Lock className="h-4 w-4" strokeWidth={1.5} />
+                </div>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Re-enter password"
+                  className="surya-clay-input w-full py-3 pl-11 pr-4 text-sm placeholder-slate-400"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="surya-clay-pill-dark group flex w-full items-center justify-between py-2 pl-6 pr-2 text-sm font-semibold disabled:opacity-60"
+            >
+              <span>{isSubmitting ? 'Creating Account...' : 'Register Account'}</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#0b1220] shadow-inner transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                {isSubmitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} />
+                ) : (
+                  <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
+                )}
+              </span>
+            </button>
+          </form>
+
+          <div className="space-y-3">
+            <div className="flex items-center gap-3 text-[11px] font-semibold text-slate-400">
+              <span className="h-px flex-1 bg-slate-300/60" />
+              <span>or continue with</span>
+              <span className="h-px flex-1 bg-slate-300/60" />
+            </div>
+            <GoogleSignInButton
+              onCredential={async (idToken) => {
+                clearError();
+                try {
+                  await loginWithGoogle(idToken);
+                  if (onSuccess) onSuccess();
+                } catch {
+                  // Error is shown by the auth context.
+                }
+              }}
+            />
+          </div>
+
+          <div className="pt-1 text-center text-xs text-slate-600">
             <span>Already have an account? </span>
             <button
+              type="button"
               onClick={onNavigateLogin}
-              className="font-medium text-emerald-400 hover:text-emerald-300 hover:underline"
+              className="font-semibold text-[#0891b2] hover:text-[#0b1220] hover:underline"
             >
               Sign in here
             </button>
           </div>
-          {onNavigateLanding && (
-            <div>
-              <button
-                onClick={onNavigateLanding}
-                className="text-slate-400 hover:text-amber-400 transition-colors"
-              >
-                ← Return to SURYA Landing Page
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </div>

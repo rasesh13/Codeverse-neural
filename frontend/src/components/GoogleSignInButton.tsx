@@ -77,12 +77,12 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({ onCreden
     return () => { cancelled = true; };
   }, [clientId, onCredential, text]);
 
-  if (!clientId) return <p className="text-center text-xs text-amber-300">Google sign-in is not configured yet.</p>;
+  if (!clientId) return <p className="text-center text-xs text-slate-500">Google sign-in is not configured yet.</p>;
 
   return (
     <div className="w-full">
       <div ref={buttonRef} className="flex min-h-11 w-full justify-center" />
-      {error && <p className="mt-2 text-center text-xs text-red-300">{error}</p>}
+      {error && <p className="mt-2 text-center text-xs text-rose-600">{error}</p>}
     </div>
   );
 };

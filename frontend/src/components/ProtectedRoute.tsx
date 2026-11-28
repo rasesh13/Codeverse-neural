@@ -1,7 +1,7 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { UserRole } from '../types';
-import { ShieldAlert, Loader2 } from 'lucide-react';
+import { Loader2, ShieldAlert } from 'lucide-react';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -18,9 +18,11 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   if (isLoading) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center p-6 text-slate-300">
-        <Loader2 className="h-8 w-8 animate-spin text-emerald-500" />
-        <p className="mt-3 text-sm font-medium">Verifying authorization...</p>
+      <div className="flex min-h-[60vh] flex-col items-center justify-center p-6 text-[#0b1220]">
+        <div className="surya-clay-surface flex flex-col items-center px-8 py-6">
+          <Loader2 className="h-8 w-8 animate-spin text-[#0891b2]" strokeWidth={1.5} />
+          <p className="mt-3 text-sm font-medium text-slate-600">Verifying authorization...</p>
+        </div>
       </div>
     );
   }
@@ -31,12 +33,14 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
       return null;
     }
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center p-6 text-center text-slate-300">
-        <ShieldAlert className="h-12 w-12 text-amber-500 mb-3" />
-        <h2 className="text-xl font-semibold text-slate-100">Authentication Required</h2>
-        <p className="mt-2 text-sm text-slate-400 max-w-md">
-          You must be signed in to access the SURYA Operations Platform.
-        </p>
+      <div className="flex min-h-[60vh] flex-col items-center justify-center p-6 text-center">
+        <div className="surya-clay-surface max-w-md p-8">
+          <ShieldAlert className="mx-auto mb-3 h-11 w-11 text-[#d97706]" strokeWidth={1.5} />
+          <h2 className="font-display text-xl font-bold text-[#0b1220]">Authentication Required</h2>
+          <p className="mt-2 text-sm text-slate-600">
+            You must be signed in to access the SURYA Operations Platform.
+          </p>
+        </div>
       </div>
     );
   }
@@ -53,12 +57,13 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
     if (userLevel < requiredLevel) {
       return (
-        <div className="flex min-h-[60vh] flex-col items-center justify-center p-6 text-center text-slate-300">
-          <div className="rounded-2xl border border-red-500/20 bg-red-950/30 p-8 max-w-md">
-            <ShieldAlert className="h-12 w-12 text-red-400 mx-auto mb-3" />
-            <h2 className="text-xl font-bold text-red-200">Access Restricted</h2>
-            <p className="mt-2 text-sm text-slate-400">
-              This action requires <b>{requiredRole.toUpperCase()}</b> privileges. Your current role is <b>{user.role.toUpperCase()}</b>.
+        <div className="flex min-h-[60vh] flex-col items-center justify-center p-6 text-center">
+          <div className="surya-clay-surface max-w-md p-8">
+            <ShieldAlert className="mx-auto mb-3 h-11 w-11 text-[#e11d48]" strokeWidth={1.5} />
+            <h2 className="font-display text-xl font-bold text-[#0b1220]">Access Restricted</h2>
+            <p className="mt-2 text-sm text-slate-600">
+              This view requires <strong>{requiredRole.toUpperCase()}</strong> privileges. Your
+              current role is <strong>{user.role.toUpperCase()}</strong>.
             </p>
           </div>
         </div>
