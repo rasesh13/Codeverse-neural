@@ -25,13 +25,13 @@ export const PowerFlowDiagram: React.FC<PowerFlowProps> = ({
   const isGridExporting = netGridKw < 0;
 
   return (
-    <div className="surya-clay-surface p-6">
+    <div className="surya-neu-surface p-6">
       <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-4">
         <div>
-          <h2 className="text-xl font-bold text-[#0b1220]">Where the power is flowing</h2>
+          <h2 className="text-xl font-bold text-[#0f172a]">Where the power is flowing</h2>
           <p className="text-sm text-slate-600">Live power from generation and storage to the campus</p>
         </div>
-        <div className="surya-clay-pill-light flex items-center gap-2 px-3.5 py-1.5">
+        <div className="surya-neu-pill-light flex items-center gap-2 px-3.5 py-1.5">
           <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
           <span className="text-xs font-semibold text-[#047857]">Synchronized</span>
         </div>

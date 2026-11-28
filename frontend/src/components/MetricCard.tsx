@@ -48,34 +48,35 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   subtitle,
   icon: Icon,
   iconColor = 'text-[#059669]',
-  iconBg = 'bg-[#ecfdf5]',
+  iconBg = 'bg-[#dfe7f2]',
   trend,
   badge,
 }) => {
   const accent = accentFor(iconColor);
   return (
     <div
-      className="surya-clay-surface group relative flex flex-col justify-between overflow-hidden p-5 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5"
+      className="surya-neu-surface group relative flex flex-col justify-between overflow-hidden p-5 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5"
       style={{ '--accent': accent } as React.CSSProperties}
     >
-      {/* Subtle pastel clay glow */}
-      <div className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-[radial-gradient(circle,rgba(var(--accent),0.12),transparent_70%)]" />
+      {/* Subtle ambient accent glow */}
+      <div className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-[radial-gradient(circle,rgba(var(--accent),0.13),transparent_70%)]" />
 
       {/* Header */}
       <div className="relative flex items-start justify-between gap-3">
         <span className="pt-1 text-xs font-semibold uppercase tracking-[0.06em] text-slate-600">
           {title}
         </span>
+        {/* Debossed Soft-UI Icon Socket */}
         <div
-          className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl border-0 ${iconBg} shadow-[inset_0_3px_6px_rgba(255,255,255,0.92),inset_0_-3px_6px_rgba(148,169,198,0.2),0_6px_14px_-6px_rgba(15,35,68,0.12)]`}
+          className={`surya-neu-socket flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl ${iconBg}`}
         >
-          <Icon className={`h-5 w-5 ${iconColor}`} strokeWidth={1.5} />
+          <Icon className={`h-5 w-5 ${iconColor}`} strokeWidth={1.6} />
         </div>
       </div>
 
       {/* Main Value */}
       <div className="relative mt-4 flex items-baseline gap-2">
-        <span className="font-display text-[2.45rem] font-bold leading-none tracking-tight text-[#0b1220] tabular-nums">
+        <span className="font-display text-[2.45rem] font-bold leading-none tracking-tight text-[#0f172a] tabular-nums">
           {value}
         </span>
         {unit && <span className="text-base font-semibold text-slate-500">{unit}</span>}

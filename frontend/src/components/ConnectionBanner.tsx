@@ -12,7 +12,7 @@ export const ConnectionBanner: React.FC = () => {
   if (connectionStatus === 'connecting' || connectionStatus === 'reconnecting') {
     return (
       <div className="mx-auto mt-2 w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">
-        <div className="surya-clay-surface flex items-center justify-between bg-[#fffbeb] px-4 py-2.5 text-xs font-semibold text-[#78350f]">
+        <div className="surya-neu-surface flex items-center justify-between border-l-4 border-l-amber-500 px-4 py-2.5 text-xs font-semibold text-[#78350f]">
           <div className="flex items-center gap-2">
             <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#d97706]" strokeWidth={1.5} />
             <span>Connecting to real-time WebSocket telemetry stream...</span>
@@ -25,7 +25,7 @@ export const ConnectionBanner: React.FC = () => {
   if (connectionStatus === 'disconnected' || connectionStatus === 'error') {
     return (
       <div className="mx-auto mt-2 w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">
-        <div className="surya-clay-surface flex flex-wrap items-center justify-between gap-2 bg-[#fff1f2] px-4 py-2.5 text-xs font-medium text-[#881337]">
+        <div className="surya-neu-surface flex flex-wrap items-center justify-between gap-2 border-l-4 border-l-rose-500 px-4 py-2.5 text-xs font-medium text-[#881337]">
           <div className="flex items-center gap-2">
             <WifiOff className="h-4 w-4 flex-shrink-0 text-[#e11d48]" strokeWidth={1.5} />
             <span>
@@ -34,7 +34,7 @@ export const ConnectionBanner: React.FC = () => {
           </div>
           <button
             onClick={reconnect}
-            className="surya-clay-pill-light flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold text-[#0b1220]"
+            className="surya-neu-pill-light flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold text-[#0f172a]"
           >
             <RefreshCw className="h-3 w-3" strokeWidth={1.5} />
             <span>Reconnect Now</span>
@@ -47,7 +47,7 @@ export const ConnectionBanner: React.FC = () => {
   if (isStale) {
     return (
       <div className="mx-auto mt-2 w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">
-        <div className="surya-clay-surface flex flex-wrap items-center justify-between gap-2 bg-[#fffbeb] px-4 py-2.5 text-xs font-medium text-[#78350f]">
+        <div className="surya-neu-surface flex flex-wrap items-center justify-between gap-2 border-l-4 border-l-amber-500 px-4 py-2.5 text-xs font-medium text-[#78350f]">
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4 flex-shrink-0 animate-pulse text-[#d97706]" strokeWidth={1.5} />
             <span>

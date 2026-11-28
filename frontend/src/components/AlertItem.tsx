@@ -61,11 +61,10 @@ export const AlertItem: React.FC<AlertItemProps> = ({
 
   return (
     <div
-      className={`flex flex-col gap-3 rounded-2xl border p-4 transition-all duration-200 ${
-        alert.is_acknowledged
-          ? 'border-slate-800 bg-slate-900/40 opacity-75'
-          : `${config.border} shadow-lg shadow-black/20`
-      }`}
+      className={`flex flex-col gap-3 rounded-2xl border p-4 transition-all duration-200 ${alert.is_acknowledged
+        ? 'border-slate-800 bg-slate-900/40 opacity-75'
+        : `${config.border} shadow-lg shadow-black/20`
+        }`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
@@ -122,7 +121,7 @@ export const AlertItem: React.FC<AlertItemProps> = ({
               <button
                 onClick={() => onAcknowledge(alert.id)}
                 disabled={isAcknowledging}
-                className="surya-clay-pill-light flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold text-[#0b1220] transition-all hover:bg-[#059669] hover:text-[#ffffff] disabled:opacity-50"
+                className="surya-neu-pill-light flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold text-[#0f172a] transition-all hover:bg-[#059669] hover:text-[#ffffff] disabled:opacity-50"
               >
                 <Check className="h-3.5 w-3.5" />
                 <span>{isAcknowledging ? 'Saving...' : 'Acknowledge'}</span>
