@@ -103,7 +103,7 @@ export const DigitalTwin: React.FC = () => {
             </span>
           </div>
           <p className="mt-1 text-xs text-slate-400">
-            {site?.name || 'VIT Bhopal University Microgrid'} • Madhya Pradesh, India (Asia/Kolkata)
+            {site?.name || 'VIT Bhopal University (Kothri Kalan Microgrid)'} • Madhya Pradesh, India (Asia/Kolkata)
           </p>
         </div>
 
@@ -112,9 +112,9 @@ export const DigitalTwin: React.FC = () => {
           <button
             onClick={() => refresh()}
             disabled={isLoading}
-            className="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-200 transition-all hover:bg-slate-700 disabled:opacity-50"
+            className="surya-clay-pill-light flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#0b1220] disabled:opacity-50"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} strokeWidth={1.5} />
             <span>Refresh State</span>
           </button>
         </div>
@@ -126,18 +126,18 @@ export const DigitalTwin: React.FC = () => {
         className={
           simulatorFullscreen
             ? 'fixed inset-0 z-[100] bg-black'
-            : 'overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/60 shadow-xl'
+            : 'surya-clay-surface overflow-hidden'
         }
       >
         {!simulatorFullscreen && (
-          <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3">
+          <div className="flex items-center justify-between border-b border-slate-900/[0.06] px-5 py-3.5">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-700 bg-slate-800">
-                <Box className="h-4 w-4 text-emerald-400" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#ecfdf5] text-[#059669] shadow-inner">
+                <Box className="h-4 w-4" strokeWidth={1.5} />
               </div>
               <div>
-                <h2 className="text-sm font-bold uppercase tracking-wider text-white">3D Campus Simulator</h2>
-                <p className="text-[11px] text-slate-400">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-[#0b1220]">3D Campus Simulator</h2>
+                <p className="text-[11px] text-slate-500">
                   VIT Bhopal University • drag to orbit, scroll to zoom, use the top bar to jump to buildings
                 </p>
               </div>
@@ -147,16 +147,16 @@ export const DigitalTwin: React.FC = () => {
                 href={SIMULATOR_URL.replace('embed=1', 'embed=0')}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-200 transition-all hover:bg-slate-700"
+                className="surya-clay-pill-light flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#0b1220]"
               >
-                <ExternalLink className="h-3.5 w-3.5" />
+                <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
                 <span className="hidden sm:inline">New Tab</span>
               </a>
               <button
                 onClick={toggleSimulatorFullscreen}
-                className="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-200 transition-all hover:bg-slate-700"
+                className="surya-clay-pill-light flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#0b1220]"
               >
-                <Maximize2 className="h-3.5 w-3.5" />
+                <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                 <span className="hidden sm:inline">Full Screen</span>
               </button>
             </div>

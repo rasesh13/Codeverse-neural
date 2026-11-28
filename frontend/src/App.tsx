@@ -18,22 +18,23 @@ import { Settings } from './pages/Settings';
 import { Forecast } from './pages/Forecast';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import {
-  Sun,
-  LayoutDashboard,
-  Cpu,
-  Zap,
-  BatteryCharging,
-  Globe,
   Activity,
+  BatteryCharging,
   Bell,
-  FileSpreadsheet,
-  Settings as SettingsIcon,
-  LogOut,
-  User,
-  LineChart,
-  Home,
   ChevronDown,
   Clock,
+  Cpu,
+  FileSpreadsheet,
+  Globe,
+  Home,
+  LayoutDashboard,
+  LineChart,
+  LogOut,
+  LucideIcon,
+  Settings as SettingsIcon,
+  Sun,
+  User,
+  Zap,
 } from 'lucide-react';
 import { SuryaMark } from '@/components/SuryaMark';
 
@@ -57,17 +58,17 @@ interface AuthenticatedAppProps {
 interface NavItem {
   id: NavTab;
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: LucideIcon;
 }
 
 const ACTIVE_TAB_KEY = 'surya_active_tab';
 
 const STATUS_STYLES: Record<ConnectionStatus, { label: string; dot: string; pill: string }> = {
-  connected: { label: 'Live', dot: 'bg-emerald-400', pill: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' },
-  connecting: { label: 'Connecting', dot: 'bg-amber-400 animate-pulse', pill: 'border-amber-500/30 bg-amber-500/10 text-amber-300' },
-  reconnecting: { label: 'Reconnecting', dot: 'bg-amber-400 animate-pulse', pill: 'border-amber-500/30 bg-amber-500/10 text-amber-300' },
-  disconnected: { label: 'Offline', dot: 'bg-red-400', pill: 'border-red-500/30 bg-red-500/10 text-red-300' },
-  error: { label: 'Offline', dot: 'bg-red-400', pill: 'border-red-500/30 bg-red-500/10 text-red-300' },
+  connected: { label: 'Live', dot: 'bg-emerald-500', pill: 'bg-[#ecfdf5] text-[#047857]' },
+  connecting: { label: 'Connecting', dot: 'bg-amber-500 animate-pulse', pill: 'bg-[#fffbeb] text-[#b45309]' },
+  reconnecting: { label: 'Reconnecting', dot: 'bg-amber-500 animate-pulse', pill: 'bg-[#fffbeb] text-[#b45309]' },
+  disconnected: { label: 'Offline', dot: 'bg-rose-500', pill: 'bg-[#fff1f2] text-[#be123c]' },
+  error: { label: 'Offline', dot: 'bg-rose-500', pill: 'bg-[#fff1f2] text-[#be123c]' },
 };
 
 const useIstClock = () => {
@@ -106,13 +107,14 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({ onReturnToLanding }
     [isAdmin],
   );
 
-  const [activeTab, setActiveTab] = useState<NavTab>(() => (localStorage.getItem(ACTIVE_TAB_KEY) as NavTab | null) ?? 'overview');
+  const [activeTab, setActiveTab] = useState<NavTab>(
+    () => (localStorage.getItem(ACTIVE_TAB_KEY) as NavTab | null) ?? 'overview',
+  );
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const [navFade, setNavFade] = useState({ left: false, right: false });
 
-  // Fall back to the overview if the saved tab is unavailable (e.g. Settings for non-admins).
   const current = navItems.find((item) => item.id === activeTab) ?? navItems[0];
 
   const selectTab = (id: NavTab) => {
@@ -121,7 +123,6 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({ onReturnToLanding }
     window.scrollTo({ top: 0 });
   };
 
-  // Close the user menu on outside click.
   useEffect(() => {
     if (!menuOpen) return undefined;
     const close = (event: MouseEvent) => {
@@ -131,19 +132,26 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({ onReturnToLanding }
     return () => document.removeEventListener('mousedown', close);
   }, [menuOpen]);
 
-  // On narrow screens the tab row scrolls; show edge fades and keep the active tab in view.
   const updateNavFade = () => {
     const nav = navRef.current;
     if (!nav) return;
-    setNavFade({ left: nav.scrollLeft > 4, right: nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 4 });
+    setNavFade({
+      left: nav.scrollLeft > 4,
+      right: nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 4,
+    });
   };
+
   useEffect(() => {
     updateNavFade();
     window.addEventListener('resize', updateNavFade);
     return () => window.removeEventListener('resize', updateNavFade);
   }, [navItems]);
+
   useEffect(() => {
-    navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({
+      block: 'nearest',
+      inline: 'nearest',
+    });
   }, [current.id]);
 
   const status = STATUS_STYLES[connectionStatus];
@@ -152,134 +160,164 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({ onReturnToLanding }
   const initials = (user?.email ?? '?').slice(0, 2).toUpperCase();
 
   return (
-    <div className="surya-console flex min-h-screen flex-col bg-slate-950 text-slate-100">
-      {/* Ambient glow behind the header */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-0 h-72 bg-[radial-gradient(ellipse_at_top_right,rgba(230,211,168,0.55),transparent_60%)]" />
+    <div className="surya-console flex min-h-[100dvh] flex-col bg-[#edf2f8] text-[#0b1220]">
+      {/* Subtle daylight zenith sky reflection */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-0 h-72 bg-[radial-gradient(ellipse_at_top_right,rgba(14,165,233,0.1),transparent_60%)]" />
 
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-[#7a5a3a]/10 bg-[#f3eadb]/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-[4.5rem] max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          {/* Logo & Platform Title */}
-          <div className="flex items-center gap-3">
-            <SuryaMark size={38} className="drop-shadow-[0_0_14px_rgba(245,158,11,0.35)]" />
-            <div className="leading-tight">
-              <div className="font-display text-lg font-bold tracking-tight text-white">SURYA</div>
-              <div className="hidden text-[11px] font-medium text-slate-400 sm:block">Operations Platform</div>
-            </div>
-          </div>
-
-          {/* Active site */}
-          <div className="hidden items-center gap-2.5 rounded-full bg-[#e8dcc4] px-4 py-1.5 text-sm xl:flex">
-            <span className="relative flex h-2 w-2">
-              {connectionStatus === 'connected' && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />}
-              <span className={`relative inline-flex h-2 w-2 rounded-full ${status.dot}`} />
-            </span>
-            <span className="font-medium text-slate-200">VIT Bhopal University</span>
-            <span className="text-slate-600">•</span>
-            <span className="text-slate-400">MP Microgrid</span>
-          </div>
-
-          {/* Status, clock, alerts, user */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className={`hidden items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-bold sm:flex ${status.pill}`}>
-              <span className={`h-2 w-2 rounded-full ${status.dot}`} />
-              {statusLabel}
-            </div>
-            <div className="hidden items-center gap-1.5 text-base font-semibold tabular-nums text-slate-200 md:flex">
-              <Clock className="h-4 w-4 text-slate-400" />
-              {clock} IST
-            </div>
-            <button
-              onClick={() => selectTab('alerts')}
-              className="relative rounded-xl p-2 text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
-              aria-label={`Alerts${alertCount ? ` (${alertCount} active)` : ''}`}
-            >
-              <Bell className="h-5 w-5" />
-              {alertCount > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-slate-950" />}
-            </button>
-
-            <div className="relative z-50" ref={menuRef}>
-              <button
-                onClick={() => setMenuOpen((value) => !value)}
-                className="flex items-center gap-2 rounded-full bg-[#e8dcc4] py-1 pl-1 pr-2.5 transition-colors hover:bg-[#dccdb2]"
-                aria-haspopup="menu"
-                aria-expanded={menuOpen}
-              >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 text-[10px] font-bold text-white">
-                  {initials}
-                </span>
-                <span className="hidden max-w-[160px] truncate text-xs font-medium text-slate-200 md:block">{user?.email}</span>
-                <ChevronDown className={`h-3.5 w-3.5 text-slate-500 transition-transform ${menuOpen ? 'rotate-180' : ''}`} />
-              </button>
-              {menuOpen && (
-                <div role="menu" className="surya-pop absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-white/10 bg-slate-900 shadow-2xl shadow-black/50">
-                  <div className="border-b border-white/5 p-4">
-                    <div className="flex items-center gap-2 text-xs text-slate-400">
-                      <User className="h-3.5 w-3.5" />
-                      Signed in as
-                    </div>
-                    <div className="mt-1 truncate text-sm font-semibold text-white">{user?.email}</div>
-                    <span
-                      className={`mt-2 inline-block rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                        user?.role === 'admin'
-                          ? 'border border-purple-500/30 bg-purple-500/20 text-purple-300'
-                          : user?.role === 'operator'
-                          ? 'border border-blue-500/30 bg-blue-500/20 text-blue-300'
-                          : 'bg-slate-700 text-slate-300'
-                      }`}
-                    >
-                      {user?.role}
-                    </span>
-                  </div>
-                  <div className="p-1.5">
-                    {onReturnToLanding && (
-                      <button
-                        role="menuitem"
-                        onClick={onReturnToLanding}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-300 hover:bg-white/5 hover:text-amber-300"
-                      >
-                        <Home className="h-4 w-4" />
-                        Overview Site
-                      </button>
-                    )}
-                    {isAdmin && (
-                      <button
-                        role="menuitem"
-                        onClick={() => {
-                          setMenuOpen(false);
-                          selectTab('settings');
-                        }}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-300 hover:bg-white/5 hover:text-white"
-                      >
-                        <SettingsIcon className="h-4 w-4" />
-                        Settings
-                      </button>
-                    )}
-                    <button
-                      role="menuitem"
-                      onClick={logout}
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-red-300 hover:bg-red-500/10"
-                    >
-                      <LogOut className="h-4 w-4" />
-                      Sign out
-                    </button>
-                  </div>
+      {/* Floating Claymorphism Top Navigation Dock */}
+      <header className="sticky top-0 z-40 bg-[#edf2f8]/88 px-3 pt-3 pb-2 backdrop-blur-xl sm:px-6 lg:px-8">
+        <div className="surya-clay-surface mx-auto max-w-[1600px] px-4 py-3 sm:px-5 space-y-3">
+          <div className="flex items-center justify-between gap-4">
+            {/* Logo & Platform Identity */}
+            <div className="flex items-center gap-3">
+              <SuryaMark size={36} className="rounded-xl shadow-sm" />
+              <div className="leading-tight">
+                <div className="font-display text-lg font-bold tracking-tight text-[#0b1220]">
+                  SURYA
                 </div>
-              )}
+                <div className="hidden text-[11px] font-medium text-slate-500 sm:block">
+                  Operations Platform
+                </div>
+              </div>
+            </div>
+
+            {/* Active Microgrid Site Pill */}
+            <div className="surya-clay-recessed hidden items-center gap-2.5 rounded-full px-4 py-1.5 text-xs xl:flex">
+              <span className="relative flex h-2 w-2">
+                {connectionStatus === 'connected' && (
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+                )}
+                <span className={`relative inline-flex h-2 w-2 rounded-full ${status.dot}`} />
+              </span>
+              <span className="font-semibold text-[#0b1220]">VIT Bhopal University</span>
+              <span className="text-slate-400">·</span>
+              <span className="text-slate-500">MP Microgrid</span>
+            </div>
+
+            {/* Status, Clock, Notifications & User Pill */}
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div
+                className={`hidden items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold shadow-sm sm:flex ${status.pill}`}
+              >
+                <span className={`h-2 w-2 rounded-full ${status.dot}`} />
+                <span>{statusLabel}</span>
+              </div>
+
+              <div className="hidden items-center gap-1.5 text-sm font-semibold tabular-nums text-[#0b1220] md:flex">
+                <Clock className="h-4 w-4 text-slate-500" strokeWidth={1.5} />
+                <span>{clock} IST</span>
+              </div>
+
+              <button
+                onClick={() => selectTab('alerts')}
+                className="surya-clay-pill-light relative flex h-9 w-9 items-center justify-center text-[#0b1220]"
+                aria-label={`Alerts${alertCount ? ` (${alertCount} active)` : ''}`}
+              >
+                <Bell className="h-4 w-4" strokeWidth={1.5} />
+                {alertCount > 0 && (
+                  <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-[#ffffff]" />
+                )}
+              </button>
+
+              <div className="relative z-50" ref={menuRef}>
+                <button
+                  onClick={() => setMenuOpen((value) => !value)}
+                  className="surya-clay-pill-light flex items-center gap-2 py-1 pl-1 pr-3"
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                >
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-tr from-[#059669] to-[#0891b2] text-[10px] font-bold text-[#ffffff] shadow-sm">
+                    {initials}
+                  </span>
+                  <span className="hidden max-w-[160px] truncate text-xs font-semibold text-[#0b1220] md:block">
+                    {user?.email}
+                  </span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 text-slate-500 transition-transform ${
+                      menuOpen ? 'rotate-180' : ''
+                    }`}
+                    strokeWidth={1.5}
+                  />
+                </button>
+
+                {menuOpen && (
+                  <div
+                    role="menu"
+                    className="surya-pop surya-clay-surface absolute right-0 z-50 mt-2.5 w-64 overflow-hidden p-1.5"
+                  >
+                    <div className="surya-clay-recessed mb-1.5 p-3.5">
+                      <div className="flex items-center gap-2 text-xs text-slate-500">
+                        <User className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        <span>Signed in as</span>
+                      </div>
+                      <div className="mt-1 truncate text-sm font-bold text-[#0b1220]">
+                        {user?.email}
+                      </div>
+                      <span
+                        className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                          user?.role === 'admin'
+                            ? 'bg-[#ecfdf5] text-[#047857]'
+                            : user?.role === 'operator'
+                            ? 'bg-[#ecfeff] text-[#0e7490]'
+                            : 'bg-[#e7eef7] text-[#334155]'
+                        }`}
+                      >
+                        {user?.role}
+                      </span>
+                    </div>
+
+                    <div className="space-y-1">
+                      {onReturnToLanding && (
+                        <button
+                          role="menuitem"
+                          onClick={onReturnToLanding}
+                          className="flex w-full items-center gap-2.5 rounded-2xl px-3 py-2 text-xs font-semibold text-[#0b1220] transition-colors hover:bg-[#e7eef7]"
+                        >
+                          <Home className="h-4 w-4 text-[#d97706]" strokeWidth={1.5} />
+                          <span>Overview Site</span>
+                        </button>
+                      )}
+                      {isAdmin && (
+                        <button
+                          role="menuitem"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            selectTab('settings');
+                          }}
+                          className="flex w-full items-center gap-2.5 rounded-2xl px-3 py-2 text-xs font-semibold text-[#0b1220] transition-colors hover:bg-[#e7eef7]"
+                        >
+                          <SettingsIcon className="h-4 w-4 text-[#0891b2]" strokeWidth={1.5} />
+                          <span>Settings</span>
+                        </button>
+                      )}
+                      <button
+                        role="menuitem"
+                        onClick={logout}
+                        className="flex w-full items-center gap-2.5 rounded-2xl px-3 py-2 text-xs font-semibold text-[#e11d48] transition-colors hover:bg-[#fff1f2]"
+                      >
+                        <LogOut className="h-4 w-4" strokeWidth={1.5} />
+                        <span>Sign out</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Navigation Tabs */}
-        <div className="mx-auto max-w-[1600px] px-4 pb-3 sm:px-6 lg:px-8">
+          {/* Recessed Clay Navigation Capsule Bar */}
           <div className="relative">
-            {navFade.left && <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 rounded-l-full bg-gradient-to-r from-[#e8dcc4] to-transparent" />}
-            {navFade.right && <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 rounded-r-full bg-gradient-to-l from-[#e8dcc4] to-transparent" />}
+            {navFade.left && (
+              <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 rounded-l-full bg-gradient-to-r from-[#e7eef7] to-transparent" />
+            )}
+            {navFade.right && (
+              <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 rounded-r-full bg-gradient-to-l from-[#e7eef7] to-transparent" />
+            )}
             <nav
               ref={navRef}
               onScroll={updateNavFade}
               aria-label="Main navigation"
-              className="surya-tabs flex gap-1 overflow-x-auto rounded-full bg-[#e8dcc4] p-1.5"
+              className="surya-tabs surya-clay-recessed flex gap-1.5 overflow-x-auto rounded-full p-1.5"
             >
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -290,26 +328,31 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({ onReturnToLanding }
                     key={item.id}
                     onClick={() => selectTab(item.id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`group relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 py-2.5 text-[0.875rem] font-semibold transition-all duration-200 ${
+                    className={`group relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold transition-all duration-200 ${
                       isActive
-                        ? 'bg-[#0b1220] text-[#fdfbf7] shadow-[0_8px_20px_-10px_rgba(11,18,32,0.7)]'
-                        : 'text-slate-300 hover:bg-[#fdfbf7]/70 hover:text-white'
+                        ? 'surya-clay-pill-dark text-[#ffffff]'
+                        : 'text-[#475569] hover:bg-[#ffffff]/80 hover:text-[#0b1220]'
                     }`}
                   >
-                    <Icon className={`h-[1.125rem] w-[1.125rem] flex-shrink-0 transition-colors ${isActive ? 'text-[#fdfbf7]' : 'text-slate-400 group-hover:text-slate-200'}`} />
-                    {item.label}
+                    <Icon
+                      className={`h-4 w-4 flex-shrink-0 transition-colors ${
+                        isActive ? 'text-[#ffffff]' : 'text-[#64748b] group-hover:text-[#0b1220]'
+                      }`}
+                      strokeWidth={1.5}
+                    />
+                    <span>{item.label}</span>
                     {badge !== null && (
-                      <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                      <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-[#ffffff]">
                         {badge > 99 ? '99+' : badge}
                       </span>
                     )}
-                                      </button>
+                  </button>
                 );
               })}
             </nav>
           </div>
         </div>
-              </header>
+      </header>
 
       {/* Connection / Staleness Banner */}
       <ConnectionBanner />
@@ -350,12 +393,10 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({ onReturnToLanding }
   );
 };
 
-
 const CONSOLE_VIEW_KEY = 'surya_view';
 
 const RootApp: React.FC = () => {
   const { isAuthenticated, isLoading } = useAuth();
-  // Remember that the console was open, so a page refresh does not drop a signed-in user on the landing page.
   const [viewState, setViewStateRaw] = useState<'landing' | 'login' | 'signup' | 'console'>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -368,24 +409,41 @@ const RootApp: React.FC = () => {
     }
     return sessionStorage.getItem(CONSOLE_VIEW_KEY) === 'console' ? 'console' : 'landing';
   });
+
   const setViewState = (next: 'landing' | 'login' | 'signup' | 'console') => {
     if (next === 'console') sessionStorage.setItem(CONSOLE_VIEW_KEY, 'console');
     else sessionStorage.removeItem(CONSOLE_VIEW_KEY);
     setViewStateRaw(next);
   };
 
-  if (isLoading) {
+  // Prevent recursive SPA nesting if /simulator static bundle is missing or fails to serve
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/simulator')) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-slate-950 text-slate-200">
-        <SuryaMark size={56} className="animate-pulse drop-shadow-[0_0_24px_rgba(245,158,11,0.45)]" />
-        <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-slate-400">
-          Initializing SURYA System
-        </p>
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[#edf2f8] p-6 text-center text-[#0b1220]">
+        <div className="surya-clay-surface max-w-md p-6 space-y-2">
+          <div className="font-display text-lg font-bold">3D Simulator Bundle Unavailable</div>
+          <p className="text-xs text-slate-600">
+            Build the simulator output to <code className="font-mono">public/simulator</code> using{' '}
+            <code className="font-mono">npm run build:simulator</code>.
+          </p>
+        </div>
       </div>
     );
   }
 
-  // If authenticated and user chose console or is active
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#edf2f8] text-[#0b1220]">
+        <div className="surya-clay-surface flex flex-col items-center px-10 py-8">
+          <SuryaMark size={56} className="animate-pulse rounded-2xl shadow-md" />
+          <p className="mt-4 font-display text-sm font-semibold text-[#0b1220]">
+            Initializing SURYA System
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   if (isAuthenticated && viewState !== 'landing') {
     return (
       <WebSocketProvider>
@@ -394,7 +452,6 @@ const RootApp: React.FC = () => {
     );
   }
 
-  // If user selected login
   if (viewState === 'login') {
     return (
       <Login
@@ -405,7 +462,6 @@ const RootApp: React.FC = () => {
     );
   }
 
-  // If user selected signup
   if (viewState === 'signup') {
     return (
       <Signup
@@ -416,7 +472,6 @@ const RootApp: React.FC = () => {
     );
   }
 
-  // Default: Public Landing Page
   return (
     <LandingPage
       onLaunchConsole={() => {
@@ -441,4 +496,3 @@ export function App() {
 }
 
 export default App;
-
