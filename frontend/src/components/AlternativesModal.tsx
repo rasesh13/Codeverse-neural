@@ -14,26 +14,26 @@ export const AlternativesModal: React.FC<AlternativesModalProps> = ({
   onClose,
 }) => {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col rounded-3xl border border-slate-800 bg-slate-900 shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b1220]/35 p-4 backdrop-blur-md">
+      <div className="surya-clay-surface flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-slate-900/[0.06] px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400">
-              <Sliders className="h-5 w-5" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#ecfeff] text-[#0891b2] shadow-inner">
+              <Sliders className="h-5 w-5" strokeWidth={1.5} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white">Evaluated Candidate Strategies</h2>
-              <p className="text-xs text-slate-400 font-mono">
+              <h2 className="text-base font-bold text-[#0b1220]">Evaluated Candidate Strategies</h2>
+              <p className="text-xs text-slate-500 font-mono">
                 Cycle ID: {cycleId} • {alternatives.length} Candidates Scored
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="rounded-xl p-2 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
+            className="surya-clay-pill-light p-2 text-slate-600 hover:text-[#0b1220]"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </div>
 

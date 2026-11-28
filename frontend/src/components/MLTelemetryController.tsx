@@ -195,7 +195,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
                   <Radio className="h-3.5 w-3.5 text-cyan-400 animate-pulse" />
                   NWP Forecast Features Feed:
                 </span>
-                <span className="text-slate-400">{liveWeather?.location || 'VIT Bhopal University Microgrid'}</span>
+                <span className="text-slate-400">{liveWeather?.location || 'VIT Bhopal University (Kothri Kalan Microgrid)'}</span>
               </div>
               <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono">
                 <span className="flex items-center gap-1 text-amber-300">
@@ -308,7 +308,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
                   <Radio className="h-3.5 w-3.5 text-emerald-400 animate-pulse" />
                   Optimization Boundary Conditions:
                 </span>
-                <span className="text-slate-400">VIT Bhopal University Microgrid</span>
+                <span className="text-slate-400">VIT Bhopal University (Kothri Kalan Microgrid)</span>
               </div>
               <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono">
                 <span className="flex items-center gap-1 text-emerald-300">
@@ -419,7 +419,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
                   <Radio className="h-3.5 w-3.5 text-amber-400 animate-pulse" />
                   Atmospheric Pyranometer & Anemometer Stream:
                 </span>
-                <span className="text-slate-400">{liveWeather?.location || 'VIT Bhopal University Microgrid'}</span>
+                <span className="text-slate-400">{liveWeather?.location || 'VIT Bhopal University (Kothri Kalan Microgrid)'}</span>
               </div>
               <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono">
                 <span className="flex items-center gap-1 text-amber-300">
@@ -534,7 +534,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
                   <Radio className="h-3.5 w-3.5 text-purple-400 animate-pulse" />
                   BESS Electrochemical Specifications:
                 </span>
-                <span className="text-slate-400">VIT Bhopal University Microgrid</span>
+                <span className="text-slate-400">VIT Bhopal University (Kothri Kalan Microgrid)</span>
               </div>
               <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono">
                 <span className="flex items-center gap-1 text-purple-300">
@@ -635,7 +635,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
           badgeIcon: Globe,
           badgeIconColor: 'text-blue-400',
           title: 'Agnitia Grid & Tariff Telemetry',
-          streamPill: 'MPPKVVCL 11kV Substation Feed • Dynamic Time-of-Day (TOD) Tariff',
+          streamPill: 'MPMKVVCL 11kV Substation Feed • Dynamic Time-of-Day (TOD) Tariff',
           engineStatus: 'Interconnection Frequency & Bus Sync',
           cadenceLabel: 'PCC Synchronized',
           accuracyPill: 'Zero-Export Guard Active',
@@ -648,7 +648,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
                   <Radio className="h-3.5 w-3.5 text-blue-400 animate-pulse" />
                   Point of Common Coupling (PCC) Feed:
                 </span>
-                <span className="text-slate-400">MPPKVVCL 11kV Substation Feeder (VIT Bhopal Campus)</span>
+                <span className="text-slate-400">MPMKVVCL 11kV Substation Feeder (VIT Bhopal Campus)</span>
               </div>
               <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono">
                 <span className="flex items-center gap-1 text-emerald-300">
@@ -755,7 +755,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
                   <Radio className="h-3.5 w-3.5 text-indigo-400 animate-pulse" />
                   SCADA State Estimation Feed:
                 </span>
-                <span className="text-slate-400">VIT Bhopal University Microgrid</span>
+                <span className="text-slate-400">VIT Bhopal University (Kothri Kalan Microgrid)</span>
               </div>
               <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono">
                 <span className="flex items-center gap-1 text-emerald-300">
@@ -964,7 +964,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
         <button
           onClick={toggleDetails}
           aria-expanded={showDetails}
-          className="flex shrink-0 items-center gap-1.5 self-start rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm font-semibold text-slate-200 transition-colors hover:bg-white/[0.08] sm:self-auto"
+          className="surya-clay-pill-light flex shrink-0 items-center gap-1.5 self-start px-3.5 py-1.5 text-sm font-semibold text-[#0b1220] sm:self-auto"
         >
           {showDetails ? 'Hide technical details' : 'Technical details'}
           <ChevronDown className={`h-4 w-4 transition-transform ${showDetails ? 'rotate-180' : ''}`} />

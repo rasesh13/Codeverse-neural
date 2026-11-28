@@ -17,24 +17,23 @@ interface MetricCardProps {
   badge?: React.ReactNode;
 }
 
-// RGB triplets for the card's accent glow, keyed by the Tailwind colour in `iconColor`.
 const ACCENT_RGB: Record<string, string> = {
-  emerald: '16, 185, 129',
-  green: '34, 197, 94',
-  teal: '20, 184, 166',
-  cyan: '6, 182, 212',
-  sky: '14, 165, 233',
-  blue: '59, 130, 246',
-  indigo: '99, 102, 241',
-  violet: '139, 92, 246',
-  purple: '168, 85, 247',
-  pink: '236, 72, 153',
-  rose: '244, 63, 94',
-  red: '239, 68, 68',
-  orange: '249, 115, 22',
-  amber: '245, 158, 11',
-  yellow: '234, 179, 8',
-  slate: '148, 163, 184',
+  emerald: '5, 150, 105',
+  green: '22, 163, 74',
+  teal: '13, 148, 136',
+  cyan: '8, 145, 178',
+  sky: '2, 132, 199',
+  blue: '37, 99, 235',
+  indigo: '79, 70, 229',
+  violet: '124, 58, 237',
+  purple: '147, 51, 234',
+  pink: '219, 39, 119',
+  rose: '225, 29, 72',
+  red: '220, 38, 38',
+  orange: '234, 88, 12',
+  amber: '217, 119, 6',
+  yellow: '202, 138, 4',
+  slate: '100, 116, 139',
 };
 
 const accentFor = (iconColor: string) => {
@@ -48,41 +47,50 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   unit,
   subtitle,
   icon: Icon,
-  iconColor = 'text-emerald-400',
-  iconBg = 'bg-emerald-500/10 border-emerald-500/20',
+  iconColor = 'text-[#059669]',
+  iconBg = 'bg-[#ecfdf5]',
   trend,
   badge,
 }) => {
   const accent = accentFor(iconColor);
   return (
     <div
-      className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.07] bg-slate-900/70 p-5 shadow-lg shadow-black/20 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-white/[0.14] hover:shadow-xl"
+      className="surya-clay-surface group relative flex flex-col justify-between overflow-hidden p-5 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5"
       style={{ '--accent': accent } as React.CSSProperties}
     >
-      {/* Accent glow and top edge */}
-      <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-[radial-gradient(circle,rgba(var(--accent),0.18),transparent_70%)] opacity-80 transition-opacity duration-300 group-hover:opacity-100" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(var(--accent),0.6),transparent)]" />
+      {/* Subtle pastel clay glow */}
+      <div className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-[radial-gradient(circle,rgba(var(--accent),0.12),transparent_70%)]" />
 
       {/* Header */}
       <div className="relative flex items-start justify-between gap-3">
-        <span className="pt-1 text-sm font-semibold uppercase tracking-[0.06em] text-slate-300">{title}</span>
-        <div className={`flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl border ${iconBg} shadow-[0_0_20px_-6px_rgba(var(--accent),0.6)]`}>
-          <Icon className={`h-6 w-6 ${iconColor}`} />
+        <span className="pt-1 text-xs font-semibold uppercase tracking-[0.06em] text-slate-600">
+          {title}
+        </span>
+        <div
+          className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl border-0 ${iconBg} shadow-[inset_0_3px_6px_rgba(255,255,255,0.92),inset_0_-3px_6px_rgba(148,169,198,0.2),0_6px_14px_-6px_rgba(15,35,68,0.12)]`}
+        >
+          <Icon className={`h-5 w-5 ${iconColor}`} strokeWidth={1.5} />
         </div>
       </div>
 
       {/* Main Value */}
       <div className="relative mt-4 flex items-baseline gap-2">
-        <span className="font-display text-[2.75rem] font-bold leading-none tracking-tight text-white tabular-nums">{value}</span>
-        {unit && <span className="text-lg font-semibold text-slate-300">{unit}</span>}
+        <span className="font-display text-[2.45rem] font-bold leading-none tracking-tight text-[#0b1220] tabular-nums">
+          {value}
+        </span>
+        {unit && <span className="text-base font-semibold text-slate-500">{unit}</span>}
       </div>
 
       {/* Footer / Trend */}
       {(subtitle || trend || badge) && (
-        <div className="relative mt-4 flex items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
-          {subtitle && <span className="truncate text-sm text-slate-300">{subtitle}</span>}
+        <div className="relative mt-4 flex items-center justify-between gap-2 border-t border-slate-900/[0.06] pt-3">
+          {subtitle && <span className="truncate text-xs text-slate-500">{subtitle}</span>}
           {trend && (
-            <span className={`text-sm font-semibold ${trend.isPositive ? 'text-emerald-400' : 'text-amber-400'}`}>
+            <span
+              className={`text-xs font-semibold ${
+                trend.isPositive ? 'text-[#047857]' : 'text-[#b45309]'
+              }`}
+            >
               {trend.value} {trend.label}
             </span>
           )}

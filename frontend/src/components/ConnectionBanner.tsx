@@ -1,6 +1,6 @@
 import React from 'react';
 import { useWebSocket } from '../context/WebSocketContext';
-import { AlertTriangle, WifiOff, RefreshCw, Clock } from 'lucide-react';
+import { AlertTriangle, Clock, RefreshCw, WifiOff } from 'lucide-react';
 
 export const ConnectionBanner: React.FC = () => {
   const { connectionStatus, isStale, stalenessSeconds, reconnect } = useWebSocket();
@@ -11,10 +11,12 @@ export const ConnectionBanner: React.FC = () => {
 
   if (connectionStatus === 'connecting' || connectionStatus === 'reconnecting') {
     return (
-      <div className="flex items-center justify-between border-b border-amber-500/30 bg-amber-950/60 px-4 py-2 text-xs font-medium text-amber-200">
-        <div className="flex items-center gap-2">
-          <RefreshCw className="h-3.5 w-3.5 animate-spin text-amber-400" />
-          <span>Connecting to real-time WebSocket telemetry stream...</span>
+      <div className="mx-auto mt-2 w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">
+        <div className="surya-clay-surface flex items-center justify-between bg-[#fffbeb] px-4 py-2.5 text-xs font-semibold text-[#78350f]">
+          <div className="flex items-center gap-2">
+            <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#d97706]" strokeWidth={1.5} />
+            <span>Connecting to real-time WebSocket telemetry stream...</span>
+          </div>
         </div>
       </div>
     );
@@ -22,36 +24,41 @@ export const ConnectionBanner: React.FC = () => {
 
   if (connectionStatus === 'disconnected' || connectionStatus === 'error') {
     return (
-      <div className="flex items-center justify-between border-b border-red-500/40 bg-red-950/70 px-4 py-2 text-xs font-medium text-red-200">
-        <div className="flex items-center gap-2">
-          <WifiOff className="h-4 w-4 text-red-400 flex-shrink-0" />
-          <span>
-            <b>Live Stream Disconnected:</b> Real-time updates paused. Fail-safe hold active.
-          </span>
+      <div className="mx-auto mt-2 w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">
+        <div className="surya-clay-surface flex flex-wrap items-center justify-between gap-2 bg-[#fff1f2] px-4 py-2.5 text-xs font-medium text-[#881337]">
+          <div className="flex items-center gap-2">
+            <WifiOff className="h-4 w-4 flex-shrink-0 text-[#e11d48]" strokeWidth={1.5} />
+            <span>
+              <strong>Live Stream Disconnected:</strong> Real-time updates paused. Fail-safe hold active.
+            </span>
+          </div>
+          <button
+            onClick={reconnect}
+            className="surya-clay-pill-light flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold text-[#0b1220]"
+          >
+            <RefreshCw className="h-3 w-3" strokeWidth={1.5} />
+            <span>Reconnect Now</span>
+          </button>
         </div>
-        <button
-          onClick={reconnect}
-          className="flex items-center gap-1 rounded bg-red-800/80 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-red-700 transition-colors"
-        >
-          <RefreshCw className="h-3 w-3" />
-          <span>Reconnect Now</span>
-        </button>
       </div>
     );
   }
 
   if (isStale) {
     return (
-      <div className="flex items-center justify-between border-b border-orange-500/30 bg-orange-950/60 px-4 py-2 text-xs font-medium text-orange-200">
-        <div className="flex items-center gap-2">
-          <Clock className="h-4 w-4 text-orange-400 flex-shrink-0 animate-pulse" />
-          <span>
-            <b>Telemetry Stale ({stalenessSeconds}s elapsed):</b> No measurement packet received recently. Conservative battery & dispatch floors engaged.
-          </span>
-        </div>
-        <div className="flex items-center gap-1.5 text-orange-300/80 text-[11px]">
-          <AlertTriangle className="h-3.5 w-3.5 text-orange-400" />
-          <span>Adapter degraded</span>
+      <div className="mx-auto mt-2 w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">
+        <div className="surya-clay-surface flex flex-wrap items-center justify-between gap-2 bg-[#fffbeb] px-4 py-2.5 text-xs font-medium text-[#78350f]">
+          <div className="flex items-center gap-2">
+            <Clock className="h-4 w-4 flex-shrink-0 animate-pulse text-[#d97706]" strokeWidth={1.5} />
+            <span>
+              <strong>Telemetry Stale ({stalenessSeconds}s elapsed):</strong> No measurement packet
+              received recently. Conservative reserve floors engaged.
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#b45309]">
+            <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <span>Adapter degraded</span>
+          </div>
         </div>
       </div>
     );

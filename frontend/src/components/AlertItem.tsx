@@ -122,7 +122,7 @@ export const AlertItem: React.FC<AlertItemProps> = ({
               <button
                 onClick={() => onAcknowledge(alert.id)}
                 disabled={isAcknowledging}
-                className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition-all hover:bg-emerald-600 hover:text-white hover:border-emerald-500 disabled:opacity-50 shadow-sm"
+                className="surya-clay-pill-light flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold text-[#0b1220] transition-all hover:bg-[#059669] hover:text-[#ffffff] disabled:opacity-50"
               >
                 <Check className="h-3.5 w-3.5" />
                 <span>{isAcknowledging ? 'Saving...' : 'Acknowledge'}</span>

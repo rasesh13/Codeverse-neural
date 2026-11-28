@@ -53,30 +53,30 @@ export const AssetDetailModal: React.FC<AssetDetailModalProps> = ({ asset, onClo
   const state = asset.state;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col rounded-3xl border border-slate-800 bg-slate-900 shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b1220]/35 p-4 backdrop-blur-md">
+      <div className="surya-clay-surface flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden">
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-slate-900/[0.06] px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-              <Cpu className="h-5 w-5" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#ecfdf5] text-[#047857] shadow-inner">
+              <Cpu className="h-5 w-5" strokeWidth={1.5} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-white">{asset.name}</h2>
+                <h2 className="text-base font-bold text-[#0b1220]">{asset.name}</h2>
                 <OperationalStatusBadge status={state?.operational_status || 'online'} />
                 <QualityBadge quality={state?.telemetry_quality || 'good'} />
               </div>
-              <div className="text-xs text-slate-400 font-mono mt-0.5">
-                Asset ID: {asset.id} • Type: <span className="capitalize text-slate-300">{asset.asset_type.replace('_', ' ')}</span>
+              <div className="text-xs text-slate-500 font-mono mt-0.5">
+                Asset ID: {asset.id} • Type: <span className="capitalize text-slate-700">{asset.asset_type.replace('_', ' ')}</span>
               </div>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="rounded-xl p-2 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
+            className="surya-clay-pill-light p-2 text-slate-600 hover:text-[#0b1220]"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </div>
 

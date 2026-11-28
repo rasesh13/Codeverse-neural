@@ -40,25 +40,27 @@ export const EmergencyStopModal: React.FC<EmergencyStopModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div className="w-full max-w-lg rounded-3xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b1220]/40 p-4 backdrop-blur-md">
+      <div className="surya-clay-surface w-full max-w-lg p-6">
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-slate-800 pb-4">
+        <div className="flex items-start justify-between border-b border-slate-900/[0.06] pb-4">
           <div className="flex items-center gap-3">
             <div
-              className={`rounded-2xl p-2.5 ${
-                targetAction
-                  ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
-                  : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+              className={`rounded-2xl p-2.5 shadow-inner ${
+                targetAction ? 'bg-[#fff1f2] text-[#e11d48]' : 'bg-[#ecfdf5] text-[#059669]'
               }`}
             >
-              {targetAction ? <ShieldAlert className="h-6 w-6" /> : <ShieldCheck className="h-6 w-6" />}
+              {targetAction ? (
+                <ShieldAlert className="h-6 w-6" strokeWidth={1.5} />
+              ) : (
+                <ShieldCheck className="h-6 w-6" strokeWidth={1.5} />
+              )}
             </div>
             <div>
-              <h3 className="text-lg font-bold text-white">
+              <h3 className="text-lg font-bold text-[#0b1220]">
                 {targetAction ? 'Engage Emergency Stop' : 'Resume Automated Operation'}
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 {targetAction
                   ? 'Critical Safety Interlock Confirmation'
                   : 'Return to Closed-Loop Optimization'}
@@ -68,9 +70,9 @@ export const EmergencyStopModal: React.FC<EmergencyStopModalProps> = ({
 
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+            className="surya-clay-pill-light p-2 text-slate-600 hover:text-[#0b1220]"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </div>
 
@@ -129,7 +131,7 @@ export const EmergencyStopModal: React.FC<EmergencyStopModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-700"
+              className="surya-clay-pill-light px-4 py-2 text-xs font-semibold text-[#0b1220]"
             >
               Cancel
             </button>
@@ -137,10 +139,10 @@ export const EmergencyStopModal: React.FC<EmergencyStopModalProps> = ({
             <button
               type="submit"
               disabled={isLoading}
-              className={`flex items-center gap-2 rounded-xl px-5 py-2 text-xs font-bold text-white shadow-lg transition-all active:scale-95 disabled:opacity-50 ${
+              className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#ffffff] shadow-lg transition-all active:scale-95 disabled:opacity-50 ${
                 targetAction
-                  ? 'bg-rose-600 hover:bg-rose-500 shadow-rose-600/30'
-                  : 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/30'
+                  ? 'bg-rose-600 hover:bg-rose-700 shadow-rose-600/30'
+                  : 'surya-clay-pill-dark'
               }`}
             >
               {targetAction ? (
