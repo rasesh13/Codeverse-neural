@@ -8,6 +8,7 @@ from backend.api.middleware import (
     RequestCorrelationMiddleware,
     register_exception_handlers,
 )
+from backend.api.routes_ai import router as ai_router
 from backend.api.routes_auth import router as auth_router
 from backend.api.routes_control import router as control_router
 from backend.api.routes_decisions import router as decisions_router
@@ -404,6 +405,7 @@ def create_app() -> FastAPI:
 
     # 5. Mount API & WebSocket Routers
     app.include_router(health_router)
+    app.include_router(ai_router)
     app.include_router(auth_router)
     app.include_router(twin_router)
     app.include_router(decisions_router)
