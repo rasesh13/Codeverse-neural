@@ -12,7 +12,7 @@ from sqlalchemy import select
 async def test_predict_realtime_point():
     """Verify LightGBM model feature ingestion, inference, and quantile ordering."""
     pred = ml_forecaster.predict_realtime_point(
-        region_id="central_india_mp_indore",
+        region_id="central_india_mp_bhopal",
         simulate_daylight_peak=True,
     )
     assert "ml_predictions" in pred
@@ -70,7 +70,7 @@ async def test_reset_to_zero_and_apply_ml_prediction():
         apply_res = await ml_sync_service.apply_ml_prediction(
             session=session,
             site_id=1,
-            region_id="central_india_mp_indore",
+            region_id="central_india_mp_bhopal",
             simulate_daylight_peak=True,
         )
         assert apply_res["state_mode"] == "ML_REAL_LIFE_PREDICTED"
@@ -106,14 +106,14 @@ async def test_generate_live_fluctuation_step():
         await ml_sync_service.apply_ml_prediction(
             session=session,
             site_id=1,
-            region_id="central_india_mp_indore",
+            region_id="central_india_mp_bhopal",
             simulate_daylight_peak=True,
         )
 
         step = await ml_sync_service.generate_live_fluctuation_step(
             session=session,
             site_id=1,
-            region_id="central_india_mp_indore",
+            region_id="central_india_mp_bhopal",
         )
 
         assert "fluctuation" in step

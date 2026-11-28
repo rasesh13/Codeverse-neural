@@ -28,7 +28,7 @@ def make_token(key=google_key, **overrides) -> str:
         "iss": "https://accounts.google.com",
         "aud": CLIENT_ID,
         "sub": "109876543210",
-        "email": "Student@vitbhopal.ac.in",
+        "email": "Student@VITBhopal.ac.in",
         "email_verified": True,
         "iat": now,
         "exp": now + 600,

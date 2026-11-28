@@ -1,6 +1,6 @@
 """Unit and Integration Tests for Regional ML Forecasting and Validation.
 Tests:
-  1. Multi-region coverage (National Grid, Rajasthan, Tamil Nadu, Delhi, Karnataka, MP Indore, Gujarat).
+  1. Multi-region coverage (National Grid, Rajasthan, Tamil Nadu, Delhi, Karnataka, MP Bhopal, Gujarat).
   2. Monotonicity of Quantile Predictions: P10 <= P50 <= P90.
   3. Non-negativity constraints for solar and wind power.
   4. Accuracy metrics and empirical coverage validity.
@@ -25,7 +25,7 @@ def test_available_regions_include_all(forecaster):
     region_ids = [r.id for r in regions]
     assert "all_india_grid" in region_ids
     assert "western_desert_rajasthan" in region_ids
-    assert "central_india_mp_indore" in region_ids
+    assert "central_india_mp_bhopal" in region_ids
 
 
 @pytest.mark.parametrize("region_id", [
@@ -34,7 +34,7 @@ def test_available_regions_include_all(forecaster):
     "southern_coastal_tamilnadu",
     "northern_plains_delhincr",
     "deccan_hybrid_karnataka",
-    "central_india_mp_indore",
+    "central_india_mp_bhopal",
 ])
 def test_forecast_monotonicity_and_bounds(forecaster, region_id):
     res = forecaster.forecast_48h(region_id=region_id)
@@ -54,7 +54,7 @@ def test_forecast_monotonicity_and_bounds(forecaster, region_id):
 
 
 def test_grid_implications_metrics(forecaster):
-    res = forecaster.forecast_48h(region_id="central_india_mp_indore")
+    res = forecaster.forecast_48h(region_id="central_india_mp_bhopal")
     assert res.grid_implication["unit"] == "kW"
     assert res.grid_implication["carbon_intensity_offset_tons"] > 0.0
-    assert res.region_id == "central_india_mp_indore"
+    assert res.region_id == "central_india_mp_bhopal"
