@@ -272,6 +272,8 @@ class AgnitiaMLForecaster:
             if REGIONAL_METRICS_FILE.exists():
                 with open(REGIONAL_METRICS_FILE, "r") as f:
                     self.regional_metrics = json.load(f)
+                    if "central_india_mp_indore" in self.regional_metrics and "central_india_mp_bhopal" not in self.regional_metrics:
+                        self.regional_metrics["central_india_mp_bhopal"] = self.regional_metrics["central_india_mp_indore"]
 
             if FEATURE_META_FILE.exists():
                 with open(FEATURE_META_FILE, "r") as f:
@@ -403,7 +405,9 @@ class AgnitiaMLForecaster:
         start_dt: Optional[datetime] = None,
     ) -> ForecastResponse:
         """Generate 24h to 336h (14-day) forward projection with calibrated uncertainty bounds and alerts."""
+        requested_region_id = region_id
         if region_id == "central_india_mp_bhopal" and region_id not in self.regional_metrics and "central_india_mp_indore" in self.regional_metrics:
+            region_id = "central_india_mp_indore"
             region_id = "central_india_mp_indore"
         if start_dt is None:
             start_dt = datetime.now(timezone.utc)
@@ -426,12 +430,13 @@ class AgnitiaMLForecaster:
             wind_cap = reg_data["targets"]["wind"]["capacity_kw"]
 
             # Live multi-day NWP weather + batch LightGBM inference when models are loaded
-            m_s50 = self.models.get(f"{region_id}_solar_lgb_p50") or self.models.get(f"{region_id}_solar_p50")
-            m_s10 = self.models.get(f"{region_id}_solar_lgb_p10") or self.models.get(f"{region_id}_solar_p10")
-            m_s90 = self.models.get(f"{region_id}_solar_lgb_p90") or self.models.get(f"{region_id}_solar_p90")
-            m_w50 = self.models.get(f"{region_id}_wind_lgb_p50") or self.models.get(f"{region_id}_wind_p50")
-            m_w10 = self.models.get(f"{region_id}_wind_lgb_p10") or self.models.get(f"{region_id}_wind_p10")
-            m_w90 = self.models.get(f"{region_id}_wind_lgb_p90") or self.models.get(f"{region_id}_wind_p90")
+            model_region_id = "central_india_mp_indore" if (region_id == "central_india_mp_bhopal" and f"{region_id}_solar_lgb_p50" not in self.models and f"{region_id}_solar_p50" not in self.models) else region_id
+            m_s50 = self.models.get(f"{model_region_id}_solar_lgb_p50") or self.models.get(f"{model_region_id}_solar_p50")
+            m_s10 = self.models.get(f"{model_region_id}_solar_lgb_p10") or self.models.get(f"{model_region_id}_solar_p10")
+            m_s90 = self.models.get(f"{model_region_id}_solar_lgb_p90") or self.models.get(f"{model_region_id}_solar_p90")
+            m_w50 = self.models.get(f"{model_region_id}_wind_lgb_p50") or self.models.get(f"{model_region_id}_wind_p50")
+            m_w10 = self.models.get(f"{model_region_id}_wind_lgb_p10") or self.models.get(f"{model_region_id}_wind_p10")
+            m_w90 = self.models.get(f"{model_region_id}_wind_lgb_p90") or self.models.get(f"{model_region_id}_wind_p90")
 
             if m_s50 is not None and m_w50 is not None and not isinstance(m_s50, DummyQuantileModel):
                 days_needed = max(2, min(16, math.ceil(horizon_hours / 24) + 1))
@@ -639,7 +644,7 @@ class AgnitiaMLForecaster:
 
         return ForecastResponse(
             site_name=site_name,
-            region_id=region_id,
+            region_id=requested_region_id,
             generated_at=start_dt.isoformat(),
             horizon_hours=horizon_hours,
             models_compared=[
