@@ -40,15 +40,14 @@ export const EmergencyStopModal: React.FC<EmergencyStopModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b1220]/40 p-4 backdrop-blur-md">
-      <div className="surya-clay-surface w-full max-w-lg p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f172a]/35 p-4 backdrop-blur-md">
+      <div className="surya-neu-surface w-full max-w-lg p-6">
         {/* Header */}
         <div className="flex items-start justify-between border-b border-slate-900/[0.06] pb-4">
           <div className="flex items-center gap-3">
             <div
-              className={`rounded-2xl p-2.5 shadow-inner ${
-                targetAction ? 'bg-[#fff1f2] text-[#e11d48]' : 'bg-[#ecfdf5] text-[#059669]'
-              }`}
+              className={`surya-neu-socket rounded-2xl p-2.5 ${targetAction ? 'text-[#e11d48]' : 'text-[#059669]'
+                }`}
             >
               {targetAction ? (
                 <ShieldAlert className="h-6 w-6" strokeWidth={1.5} />
@@ -57,7 +56,7 @@ export const EmergencyStopModal: React.FC<EmergencyStopModalProps> = ({
               )}
             </div>
             <div>
-              <h3 className="text-lg font-bold text-[#0b1220]">
+              <h3 className="text-lg font-bold text-[#0f172a]">
                 {targetAction ? 'Engage Emergency Stop' : 'Resume Automated Operation'}
               </h3>
               <p className="text-xs text-slate-500">
@@ -70,7 +69,7 @@ export const EmergencyStopModal: React.FC<EmergencyStopModalProps> = ({
 
           <button
             onClick={onClose}
-            className="surya-clay-pill-light p-2 text-slate-600 hover:text-[#0b1220]"
+            className="surya-neu-pill-light p-2 text-slate-600 hover:text-[#0f172a]"
           >
             <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
@@ -79,11 +78,10 @@ export const EmergencyStopModal: React.FC<EmergencyStopModalProps> = ({
         {/* Warning Body */}
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div
-            className={`rounded-2xl border p-4 text-xs ${
-              targetAction
-                ? 'border-rose-500/40 bg-rose-500/10 text-rose-200'
-                : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
-            }`}
+            className={`rounded-2xl border p-4 text-xs ${targetAction
+              ? 'border-rose-500/40 bg-rose-500/10 text-rose-200'
+              : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
+              }`}
           >
             <div className="flex items-start gap-2.5">
               <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
@@ -131,7 +129,7 @@ export const EmergencyStopModal: React.FC<EmergencyStopModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="surya-clay-pill-light px-4 py-2 text-xs font-semibold text-[#0b1220]"
+              className="surya-neu-pill-light px-4 py-2 text-xs font-semibold text-[#0f172a]"
             >
               Cancel
             </button>
@@ -139,11 +137,10 @@ export const EmergencyStopModal: React.FC<EmergencyStopModalProps> = ({
             <button
               type="submit"
               disabled={isLoading}
-              className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#ffffff] shadow-lg transition-all active:scale-95 disabled:opacity-50 ${
-                targetAction
-                  ? 'bg-rose-600 hover:bg-rose-700 shadow-rose-600/30'
-                  : 'surya-clay-pill-dark'
-              }`}
+              className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#ffffff] shadow-lg transition-all active:scale-95 disabled:opacity-50 ${targetAction
+                ? 'bg-rose-600 hover:bg-rose-700 shadow-rose-600/30'
+                : 'surya-neu-pill-dark'
+                }`}
             >
               {targetAction ? (
                 <>

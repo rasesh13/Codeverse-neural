@@ -14,16 +14,16 @@ export const AlternativesModal: React.FC<AlternativesModalProps> = ({
   onClose,
 }) => {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b1220]/35 p-4 backdrop-blur-md">
-      <div className="surya-clay-surface flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f172a]/35 p-4 backdrop-blur-md">
+      <div className="surya-neu-surface flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-900/[0.06] px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#ecfeff] text-[#0891b2] shadow-inner">
+            <div className="surya-neu-socket flex h-10 w-10 items-center justify-center rounded-2xl text-[#0891b2]">
               <Sliders className="h-5 w-5" strokeWidth={1.5} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#0b1220]">Evaluated Candidate Strategies</h2>
+              <h2 className="text-base font-bold text-[#0f172a]">Evaluated Candidate Strategies</h2>
               <p className="text-xs text-slate-500 font-mono">
                 Cycle ID: {cycleId} • {alternatives.length} Candidates Scored
               </p>
@@ -31,7 +31,7 @@ export const AlternativesModal: React.FC<AlternativesModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="surya-clay-pill-light p-2 text-slate-600 hover:text-[#0b1220]"
+            className="surya-neu-pill-light p-2 text-slate-600 hover:text-[#0f172a]"
           >
             <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
@@ -43,11 +43,10 @@ export const AlternativesModal: React.FC<AlternativesModalProps> = ({
             alternatives.map((alt) => (
               <div
                 key={alt.id}
-                className={`rounded-2xl border p-4.5 transition-all ${
-                  alt.is_selected
-                    ? 'border-emerald-500/40 bg-emerald-950/20 shadow-md shadow-emerald-500/10'
-                    : 'border-slate-800 bg-slate-950/60'
-                }`}
+                className={`rounded-2xl border p-4.5 transition-all ${alt.is_selected
+                  ? 'border-emerald-500/40 bg-emerald-950/20 shadow-md shadow-emerald-500/10'
+                  : 'border-slate-800 bg-slate-950/60'
+                  }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2.5">
@@ -60,11 +59,10 @@ export const AlternativesModal: React.FC<AlternativesModalProps> = ({
                       <div className="flex items-center gap-2">
                         <h3 className="text-sm font-bold text-white">{alt.strategy_description}</h3>
                         <span
-                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                            alt.is_selected
-                              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                              : 'bg-slate-800 text-slate-400'
-                          }`}
+                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${alt.is_selected
+                            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                            : 'bg-slate-800 text-slate-400'
+                            }`}
                         >
                           {alt.is_selected ? 'Selected Candidate' : 'Rejected'}
                         </span>

@@ -188,7 +188,7 @@ export const VNMConfigForm: React.FC<VNMConfigFormProps> = ({
         <button
           type="submit"
           disabled={isSaving || !isBalanced}
-          className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-md shadow-emerald-500/20 transition-all hover:from-emerald-400 hover:to-teal-400 active:scale-95 disabled:opacity-50"
+          className="surya-neu-pill-dark flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-[#ffffff] disabled:opacity-50"
         >
           <Save className="h-4 w-4" />
           <span>{isSaving ? 'Saving Rules...' : 'Save VNM Sharing Rules'}</span>

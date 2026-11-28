@@ -53,17 +53,17 @@ export const AssetDetailModal: React.FC<AssetDetailModalProps> = ({ asset, onClo
   const state = asset.state;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b1220]/35 p-4 backdrop-blur-md">
-      <div className="surya-clay-surface flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f172a]/35 p-4 backdrop-blur-md">
+      <div className="surya-neu-surface flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden">
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-slate-900/[0.06] px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#ecfdf5] text-[#047857] shadow-inner">
+            <div className="surya-neu-socket flex h-10 w-10 items-center justify-center rounded-2xl text-[#047857]">
               <Cpu className="h-5 w-5" strokeWidth={1.5} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-[#0b1220]">{asset.name}</h2>
+                <h2 className="text-base font-bold text-[#0f172a]">{asset.name}</h2>
                 <OperationalStatusBadge status={state?.operational_status || 'online'} />
                 <QualityBadge quality={state?.telemetry_quality || 'good'} />
               </div>
@@ -74,7 +74,7 @@ export const AssetDetailModal: React.FC<AssetDetailModalProps> = ({ asset, onClo
           </div>
           <button
             onClick={onClose}
-            className="surya-clay-pill-light p-2 text-slate-600 hover:text-[#0b1220]"
+            className="surya-neu-pill-light p-2 text-slate-600 hover:text-[#0f172a]"
           >
             <X className="h-4 w-4" strokeWidth={1.5} />
           </button>

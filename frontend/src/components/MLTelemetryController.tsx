@@ -964,7 +964,7 @@ export const MLTelemetryController: React.FC<MLTelemetryControllerProps> = ({
         <button
           onClick={toggleDetails}
           aria-expanded={showDetails}
-          className="surya-clay-pill-light flex shrink-0 items-center gap-1.5 self-start px-3.5 py-1.5 text-sm font-semibold text-[#0b1220] sm:self-auto"
+          className="surya-neu-pill-light flex shrink-0 items-center gap-1.5 self-start px-3.5 py-1.5 text-sm font-semibold text-[#0f172a] sm:self-auto"
         >
           {showDetails ? 'Hide technical details' : 'Technical details'}
           <ChevronDown className={`h-4 w-4 transition-transform ${showDetails ? 'rotate-180' : ''}`} />
