@@ -1,0 +1,432 @@
+"""VIT Bhopal University Microgrid Database Seeder.
+Initializes and seeds:
+  - Admin & Operator User accounts
+  - Campus Site (VIT Bhopal University Microgrid)
+  - 8 Connected Assets (300 kW Solar PV, 120 kW Wind Turbines, 500 kWh BESS, Academic Blocks, MPPKVVCL 11kV Grid)
+  - Building Criticality Configurations & Battery Boundaries
+  - Live Initial Telemetry & States calibrated to Agnitia ML Model (Central India - VIT Bhopal / MP)
+  - Initial Optimization Decision Cycles & Alternatives
+"""
+import asyncio
+import logging
+from datetime import datetime, timedelta, timezone
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from backend.db.database import get_async_engine, get_session_maker, init_db
+from backend.models.base import utc_now
+from backend.models.config import (
+    BatteryConfig,
+    BuildingConfig,
+    CriticalityTier,
+    VNMSharingRule,
+)
+from backend.models.digital_twin import Asset, AssetType, Site
+from backend.models.telemetry import (
+    AssetCurrentState,
+    TelemetryPoint,
+    TelemetryQuality,
+)
+from backend.models.user import User, UserRole
+from backend.services.agnitia_ml_forecaster import ml_forecaster
+from backend.services.auth_crypto import hash_password
+from backend.services.decision_manager import DecisionManager
+
+logger = logging.getLogger("surya.seed")
+
+
+async def seed_vit_bhopal_microgrid(session: AsyncSession) -> None:
+    now = utc_now()
+
+    # 1. Seed or Verify Users
+    stmt_edu = select(User).where(User.email == "admin@vitbhopal.ac.in")
+    existing_edu = (await session.execute(stmt_edu)).scalar_one_or_none()
+    if not existing_edu:
+        edu_user = User(
+            email="admin@vitbhopal.ac.in",
+            password_hash=hash_password("SuryaAdmin2026!"),
+            role=UserRole.ADMIN,
+            is_active=True,
+            token_version=1,
+        )
+        session.add(edu_user)
+
+    stmt_campus = select(User).where(User.email == "operator@surya-campus.in")
+    existing_campus = (await session.execute(stmt_campus)).scalar_one_or_none()
+    if not existing_campus:
+        campus_user = User(
+            email="operator@surya-campus.in",
+            password_hash=hash_password("SuryaAdmin2026!"),
+            role=UserRole.ADMIN,
+            is_active=True,
+            token_version=1,
+        )
+        session.add(campus_user)
+
+    # 2. Seed or Update Site 1
+    stmt_site = select(Site).where(Site.id == 1)
+    site = (await session.execute(stmt_site)).scalar_one_or_none()
+    if not site:
+        site = Site(
+            id=1,
+            name="VIT Bhopal University Microgrid",
+            timezone="Asia/Kolkata",
+            jurisdiction="Madhya Pradesh, India",
+            currency="INR",
+            config_version=1,
+        )
+        session.add(site)
+        await session.flush()
+    else:
+        site.name = "VIT Bhopal University Microgrid"
+        site.timezone = "Asia/Kolkata"
+        site.jurisdiction = "Madhya Pradesh, India"
+        site.currency = "INR"
+
+    # 3. Seed Assets
+    # Total Solar: 300 kW, Total Wind: 120 kW (matches VIT Bhopal MP model)
+    assets_def = [
+        # Solar PV Arrays
+        {
+            "id": "solar-pv-01",
+            "name": "Academic Block Rooftop Solar PV",
+            "asset_type": AssetType.SOLAR,
+            "rated_capacity_kw": 180.0,
+        },
+        {
+            "id": "solar-pv-02",
+            "name": "Lab Complex Rooftop Solar PV",
+            "asset_type": AssetType.SOLAR,
+            "rated_capacity_kw": 120.0,
+        },
+        # Wind Turbines
+        {
+            "id": "wind-wt-01",
+            "name": "Campus Perimeter Micro-Wind Turbine Array",
+            "asset_type": AssetType.WIND,
+            "rated_capacity_kw": 120.0,
+        },
+        # BESS (500 kWh / 250 kW total)
+        {
+            "id": "bess-unit-01",
+            "name": "Main Substation BESS Unit 1 (250 kWh)",
+            "asset_type": AssetType.BATTERY,
+            "rated_capacity_kw": 125.0,
+        },
+        {
+            "id": "bess-unit-02",
+            "name": "Auxiliary Substation BESS Unit 2 (250 kWh)",
+            "asset_type": AssetType.BATTERY,
+            "rated_capacity_kw": 125.0,
+        },
+        # Campus Buildings
+        {
+            "id": "bldg-eng",
+            "name": "Faculty of Engineering & Technology",
+            "asset_type": AssetType.BUILDING,
+            "rated_capacity_kw": 110.0,
+        },
+        {
+            "id": "bldg-admin",
+            "name": "Central Administration & Computing Centre",
+            "asset_type": AssetType.BUILDING,
+            "rated_capacity_kw": 75.0,
+        },
+        {
+            "id": "bldg-hostel",
+            "name": "Student Hostels & Residential Complex",
+            "asset_type": AssetType.BUILDING,
+            "rated_capacity_kw": 65.0,
+        },
+        # Grid Interconnection
+        {
+            "id": "grid-mppkvvcl-01",
+            "name": "MPPKVVCL 11kV Grid Interconnection Feeder",
+            "asset_type": AssetType.GRID,
+            "rated_capacity_kw": 350.0,
+        },
+    ]
+
+    for a_data in assets_def:
+        stmt_a = select(Asset).where(Asset.id == a_data["id"])
+        asset_obj = (await session.execute(stmt_a)).scalar_one_or_none()
+        if not asset_obj:
+            asset_obj = Asset(
+                id=a_data["id"],
+                name=a_data["name"],
+                asset_type=a_data["asset_type"],
+                site_id=1,
+                rated_capacity_kw=a_data["rated_capacity_kw"],
+                is_active=True,
+            )
+            session.add(asset_obj)
+        else:
+            asset_obj.name = a_data["name"]
+            asset_obj.rated_capacity_kw = a_data["rated_capacity_kw"]
+            asset_obj.is_active = True
+
+    await session.flush()
+
+    # 4. Seed Building Configs
+    building_configs_def = [
+        {
+            "asset_id": "bldg-eng",
+            "building_name": "Faculty of Engineering & Technology",
+            "criticality_tier": CriticalityTier.ESSENTIAL,
+            "peak_load_kw": 110.0,
+            "flexible_load_policy": "shiftable_hvac",
+        },
+        {
+            "asset_id": "bldg-admin",
+            "building_name": "Central Administration & Computing Centre",
+            "criticality_tier": CriticalityTier.CRITICAL,
+            "peak_load_kw": 75.0,
+            "flexible_load_policy": "uninterruptible",
+        },
+        {
+            "asset_id": "bldg-hostel",
+            "building_name": "Student Hostels & Residential Complex",
+            "criticality_tier": CriticalityTier.NON_CRITICAL,
+            "peak_load_kw": 65.0,
+            "flexible_load_policy": "shiftable_water_heating",
+        },
+    ]
+
+    for b_data in building_configs_def:
+        stmt_b = select(BuildingConfig).where(BuildingConfig.asset_id == b_data["asset_id"])
+        b_obj = (await session.execute(stmt_b)).scalar_one_or_none()
+        if not b_obj:
+            b_obj = BuildingConfig(
+                asset_id=b_data["asset_id"],
+                building_name=b_data["building_name"],
+                criticality_tier=b_data["criticality_tier"],
+                peak_load_kw=b_data["peak_load_kw"],
+                flexible_load_policy=b_data["flexible_load_policy"],
+            )
+            session.add(b_obj)
+
+    # 5. Seed Battery Configs
+    for b_id in ["bess-unit-01", "bess-unit-02"]:
+        stmt_bc = select(BatteryConfig).where(BatteryConfig.asset_id == b_id)
+        bc_obj = (await session.execute(stmt_bc)).scalar_one_or_none()
+        if not bc_obj:
+            bc_obj = BatteryConfig(
+                asset_id=b_id,
+                min_soc=15.0,
+                max_soc=95.0,
+                reserve_floor=20.0,
+                max_charge_power_kw=125.0,
+                max_discharge_power_kw=125.0,
+                round_trip_efficiency=0.92,
+                health_floor=75.0,
+            )
+            session.add(bc_obj)
+
+    # 6. Seed VNM Sharing Rules
+    vnm_def = [
+        ("bldg-eng", 0.50),
+        ("bldg-admin", 0.30),
+        ("bldg-hostel", 0.20),
+    ]
+    for b_id, ratio in vnm_def:
+        stmt_v = select(VNMSharingRule).where(VNMSharingRule.building_asset_id == b_id)
+        v_obj = (await session.execute(stmt_v)).scalar_one_or_none()
+        if not v_obj:
+            v_obj = VNMSharingRule(
+                building_asset_id=b_id,
+                sharing_ratio=ratio,
+                rule_version=1,
+                jurisdiction="Madhya Pradesh (MPPKVVCL)",
+                effective_from=now,
+            )
+            session.add(v_obj)
+
+    await session.flush()
+
+    # 7. Seed Initial Live States: Real-Life Weather API + Physics + LightGBM Model Predictions
+    initial_pred = ml_forecaster.predict_realtime_point(region_id="central_india_mp_indore")
+    setpoints = initial_pred.get("asset_setpoints", {})
+    solar_01_power = setpoints.get("solar-pv-01", 105.7)
+    solar_02_power = setpoints.get("solar-pv-02", 70.4)
+    wind_01_power = setpoints.get("wind-wt-01", 12.2)
+    batt_power = setpoints.get("bess-unit-01", -21.0) * 2.0
+    eng_load = setpoints.get("bldg-eng", 70.2)
+    admin_load = setpoints.get("bldg-admin", 43.9)
+    hostel_load = setpoints.get("bldg-hostel", 32.2)
+    grid_exchange_signed = setpoints.get("grid-mppkvvcl-01", 0.0)
+
+    states_def = [
+        {
+            "asset_id": "solar-pv-01",
+            "operational_status": "online",
+            "active_power_kw": solar_01_power,
+            "energy_kwh": 0.0,
+            "temperature_celsius": 38.2,
+            "voltage_v": 415.2,
+            "frequency_hz": 50.01,
+            "telemetry_quality": TelemetryQuality.GOOD,
+        },
+        {
+            "asset_id": "solar-pv-02",
+            "operational_status": "online",
+            "active_power_kw": solar_02_power,
+            "energy_kwh": 0.0,
+            "temperature_celsius": 37.8,
+            "voltage_v": 414.8,
+            "frequency_hz": 50.01,
+            "telemetry_quality": TelemetryQuality.GOOD,
+        },
+        {
+            "asset_id": "wind-wt-01",
+            "operational_status": "online",
+            "active_power_kw": wind_01_power,
+            "energy_kwh": 0.0,
+            "wind_speed_ms": 6.8,
+            "temperature_celsius": 29.5,
+            "voltage_v": 415.0,
+            "frequency_hz": 50.00,
+            "telemetry_quality": TelemetryQuality.GOOD,
+        },
+        {
+            "asset_id": "bess-unit-01",
+            "operational_status": "online",
+            "active_power_kw": round(batt_power / 2.0, 1),
+            "energy_kwh": 0.0,
+            "soc_percent": 74.5,
+            "health_percent": 96.8,
+            "temperature_celsius": 26.4,
+            "voltage_v": 402.1,
+            "frequency_hz": 50.01,
+            "telemetry_quality": TelemetryQuality.GOOD,
+        },
+        {
+            "asset_id": "bess-unit-02",
+            "operational_status": "online",
+            "active_power_kw": round(batt_power / 2.0, 1),
+            "energy_kwh": 0.0,
+            "soc_percent": 73.8,
+            "health_percent": 97.2,
+            "temperature_celsius": 26.2,
+            "voltage_v": 401.8,
+            "frequency_hz": 50.01,
+            "telemetry_quality": TelemetryQuality.GOOD,
+        },
+        {
+            "asset_id": "bldg-eng",
+            "operational_status": "online",
+            "active_power_kw": eng_load,
+            "energy_kwh": 0.0,
+            "voltage_v": 414.9,
+            "frequency_hz": 50.00,
+            "telemetry_quality": TelemetryQuality.GOOD,
+        },
+        {
+            "asset_id": "bldg-admin",
+            "operational_status": "online",
+            "active_power_kw": admin_load,
+            "energy_kwh": 0.0,
+            "voltage_v": 415.1,
+            "frequency_hz": 50.01,
+            "telemetry_quality": TelemetryQuality.GOOD,
+        },
+        {
+            "asset_id": "bldg-hostel",
+            "operational_status": "online",
+            "active_power_kw": hostel_load,
+            "energy_kwh": 0.0,
+            "voltage_v": 414.6,
+            "frequency_hz": 50.00,
+            "telemetry_quality": TelemetryQuality.GOOD,
+        },
+        {
+            "asset_id": "grid-mppkvvcl-01",
+            "operational_status": "online",
+            "active_power_kw": abs(grid_exchange_signed),
+            "energy_kwh": 0.0,
+            "voltage_v": 11020.0,
+            "frequency_hz": 50.01,
+            "telemetry_quality": TelemetryQuality.GOOD,
+        },
+    ]
+
+    for s_item in states_def:
+        stmt_st = select(AssetCurrentState).where(AssetCurrentState.asset_id == s_item["asset_id"])
+        state_obj = (await session.execute(stmt_st)).scalar_one_or_none()
+        if not state_obj:
+            state_obj = AssetCurrentState(
+                asset_id=s_item["asset_id"],
+                operational_status=s_item["operational_status"],
+                active_power_kw=s_item["active_power_kw"],
+                energy_kwh=s_item.get("energy_kwh"),
+                soc_percent=s_item.get("soc_percent"),
+                health_percent=s_item.get("health_percent"),
+                temperature_celsius=s_item.get("temperature_celsius"),
+                wind_speed_ms=s_item.get("wind_speed_ms"),
+                voltage_v=s_item.get("voltage_v"),
+                frequency_hz=s_item.get("frequency_hz"),
+                telemetry_quality=s_item["telemetry_quality"],
+                observed_at=now - timedelta(seconds=2),
+                received_at=now,
+            )
+            session.add(state_obj)
+        else:
+            state_obj.operational_status = s_item["operational_status"]
+            state_obj.active_power_kw = s_item["active_power_kw"]
+            state_obj.soc_percent = s_item.get("soc_percent")
+            state_obj.health_percent = s_item.get("health_percent")
+            state_obj.temperature_celsius = s_item.get("temperature_celsius")
+            state_obj.wind_speed_ms = s_item.get("wind_speed_ms")
+            state_obj.voltage_v = s_item.get("voltage_v")
+            state_obj.observed_at = now
+            state_obj.received_at = now
+
+    # Also add some historical telemetry points so Trend / Series APIs have immediate depth
+    for h_idx in range(6):
+        hist_dt = now - timedelta(minutes=(6 - h_idx) * 15)
+        session.add(
+            TelemetryPoint(
+                asset_id="solar-pv-01",
+                metric_name="active_power_kw",
+                value=round(solar_01_power * (0.85 + 0.05 * h_idx), 1),
+                unit="kW",
+                quality=TelemetryQuality.GOOD,
+                observed_at=hist_dt,
+                received_at=hist_dt,
+            )
+        )
+        session.add(
+            TelemetryPoint(
+                asset_id="wind-wt-01",
+                metric_name="active_power_kw",
+                value=round(wind_01_power * (0.90 + 0.03 * h_idx), 1),
+                unit="kW",
+                quality=TelemetryQuality.GOOD,
+                observed_at=hist_dt,
+                received_at=hist_dt,
+            )
+        )
+
+    await session.commit()
+    logger.info("Successfully seeded VIT Bhopal University Microgrid assets & states.")
+
+    # 8. Run an Initial Decision Cycle to populate the Optimizer & Audit Trail
+    try:
+        manager = DecisionManager(session=session)
+        cycle_result = await manager.run_decision_cycle(site_id=1)
+        await session.commit()
+        logger.info("Initial decision cycle executed: %s (%s)", cycle_result.cycle_id, cycle_result.status.value)
+    except Exception as e:
+        logger.warning("Initial decision cycle run note: %s", e)
+
+
+async def main():
+    await init_db()
+    session_factory = get_session_maker()
+    async with session_factory() as session:
+        await seed_vit_bhopal_microgrid(session)
+    print("Database seeding completed successfully.")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
