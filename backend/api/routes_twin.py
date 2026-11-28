@@ -377,7 +377,7 @@ async def reset_twin_to_zero(
 @router.post("/twin/apply-ml-prediction")
 async def apply_twin_ml_prediction(
     site_id: int = Query(1, description="Site ID"),
-    region_id: str = Query("central_india_mp_indore"),
+    region_id: str = Query("central_india_mp_bhopal"),
     simulate_daylight_peak: bool = Query(True),
     session: AsyncSession = Depends(get_db),
 ):
@@ -393,7 +393,7 @@ async def apply_twin_ml_prediction(
 @router.get("/twin/ml-comparison")
 async def get_twin_ml_comparison(
     site_id: int = Query(1, description="Site ID"),
-    region_id: str = Query("central_india_mp_indore"),
+    region_id: str = Query("central_india_mp_bhopal"),
     session: AsyncSession = Depends(get_db),
 ):
     """Returns side-by-side comparison matrix of Zero Baseline vs ML Real-Life Model Predictions."""
@@ -405,7 +405,7 @@ async def get_twin_ml_comparison(
 @router.post("/twin/fluctuate-step")
 async def step_twin_fluctuation(
     site_id: int = Query(1, description="Site ID"),
-    region_id: str = Query("central_india_mp_indore"),
+    region_id: str = Query("central_india_mp_bhopal"),
     session: AsyncSession = Depends(get_db),
 ):
     """Executes a real-time stochastic fluctuation step sampled from the ML model distribution."""
@@ -418,7 +418,7 @@ async def step_twin_fluctuation(
 async def start_twin_fluctuation_stream(
     site_id: int = Query(1, description="Site ID"),
     interval_seconds: float = Query(2.0, description="Interval in seconds"),
-    region_id: str = Query("central_india_mp_indore"),
+    region_id: str = Query("central_india_mp_bhopal"),
 ):
     """Starts continuous background fluctuation streaming."""
     session_factory = get_session_maker()

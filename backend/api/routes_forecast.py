@@ -13,7 +13,7 @@ router = APIRouter(prefix="/api/v1/forecast", tags=["forecasting"])
 
 
 class ApplyMLPredictionRequest(BaseModel):
-    region_id: str = Field("central_india_mp_indore", description="Microgrid region model identifier")
+    region_id: str = Field("central_india_mp_bhopal", description="Microgrid region model identifier")
     simulate_daylight_peak: bool = Field(True, description="Simulate daytime solar peak if current hour is evening")
     ghi_wm2: Optional[float] = Field(None, description="Optional custom GHI W/m²")
     wind_speed_mps: Optional[float] = Field(None, description="Optional custom wind speed m/s")
@@ -22,8 +22,8 @@ class ApplyMLPredictionRequest(BaseModel):
 
 
 class TrainRegionRequest(BaseModel):
-    region_id: str = Field(..., description="Unique slug for the region, e.g. 'central_india_mp_indore'")
-    name: str = Field(..., description="Descriptive region name, e.g. 'Central India (Indore & Malwa Plateau)'")
+    region_id: str = Field(..., description="Unique slug for the region, e.g. 'central_india_mp_bhopal'")
+    name: str = Field(..., description="Descriptive region name, e.g. 'Central India (Bhopal & Malwa Plateau)'")
     lat: float = Field(..., description="Latitude")
     lon: float = Field(..., description="Longitude")
     solar_pv_capacity_kw: float = Field(..., gt=0.0, description="Installed Solar capacity in kW")
@@ -39,9 +39,9 @@ async def list_available_regions():
 
 
 @router.get("/48h", response_model=ForecastResponse)
-async def get_48h_forecast(region_id: str = "central_india_mp_indore"):
+async def get_48h_forecast(region_id: str = "central_india_mp_bhopal"):
     """Retrieve 48-hour hourly forecasts comparing Baseline vs ML (LightGBM & XGBoost P10/P50/P90)
-    for VIT Bhopal University (Microgrid Digital Twin).
+    for VIT Bhopal University (Kothri Kalan Microgrid).
     """
     return ml_forecaster.forecast_48h(region_id=region_id)
 
@@ -137,7 +137,7 @@ async def apply_ml_prediction(
 
 @router.get("/live-comparison")
 async def get_live_comparison(
-    region_id: str = "central_india_mp_indore",
+    region_id: str = "central_india_mp_bhopal",
     session: AsyncSession = Depends(get_db),
 ):
     """Returns a comprehensive comparison table showing how the ML model changes values
@@ -150,7 +150,7 @@ async def get_live_comparison(
 
 @router.post("/fluctuate-step")
 async def step_live_fluctuation(
-    region_id: str = "central_india_mp_indore",
+    region_id: str = "central_india_mp_bhopal",
     session: AsyncSession = Depends(get_db),
 ):
     """Generates a real-time stochastic physics fluctuation step sampled from the ML model distribution.
@@ -164,7 +164,7 @@ async def step_live_fluctuation(
 @router.post("/fluctuate-stream/start")
 async def start_fluctuation_stream(
     interval_seconds: float = 3.0,
-    region_id: str = "central_india_mp_indore",
+    region_id: str = "central_india_mp_bhopal",
 ):
     """Starts the background continuous streaming task pulsing live ML fluctuations every interval_seconds."""
     session_factory = get_session_maker()
@@ -189,7 +189,7 @@ async def get_fluctuation_stream_status():
 
 
 @router.get("/weather-live")
-async def get_live_weather(region_id: str = "central_india_mp_indore"):
+async def get_live_weather(region_id: str = "central_india_mp_bhopal"):
     """Returns real-life weather from Open-Meteo API along with first-principles physics baselines."""
     weather = ml_forecaster.get_realtime_weather(region_id=region_id)
     ghi = float(weather.get("ghi_wm2", 0.0))
