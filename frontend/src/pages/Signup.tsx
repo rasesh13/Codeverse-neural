@@ -68,15 +68,15 @@ export const Signup: React.FC<SignupProps> = ({ onNavigateLogin, onNavigateLandi
   const displayError = localError || error;
 
   return (
-    <div className="min-h-[100dvh] bg-[#edf2f8] text-[#0b1220] flex items-center justify-center px-4 py-8 sm:px-6 lg:px-10">
+    <div className="min-h-[100dvh] bg-[#e4ebf5] text-[#0f172a] flex items-center justify-center px-4 py-8 sm:px-6 lg:px-10">
       <div className="mx-auto grid w-full max-w-[1120px] grid-cols-1 gap-8 lg:grid-cols-12 items-center">
-        {/* Left Daylight Editorial Clay Showcase */}
-        <div className="hidden lg:flex lg:col-span-6 flex-col justify-between surya-clay-surface p-7 space-y-6">
+        {/* Left Daylight Editorial Neumorphic Showcase */}
+        <div className="hidden lg:flex lg:col-span-6 flex-col justify-between surya-neu-surface p-7 space-y-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <SuryaMark size={38} className="rounded-xl shadow-sm" />
+              <SuryaMark size={38} className="rounded-xl shadow-[-3px_-3px_7px_rgba(255,255,255,0.9),3px_3px_7px_rgba(162,177,198,0.5)]" />
               <div>
-                <div className="font-display text-lg font-bold tracking-tight text-[#0b1220]">SURYA</div>
+                <div className="font-display text-lg font-bold tracking-tight text-[#0f172a]">SURYA</div>
                 <div className="text-xs text-slate-500">Smart Unified Renewable Yield Automation</div>
               </div>
             </div>
@@ -85,7 +85,7 @@ export const Signup: React.FC<SignupProps> = ({ onNavigateLogin, onNavigateLandi
               <button
                 type="button"
                 onClick={handleGoBack}
-                className="surya-clay-pill-light inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold"
+                className="surya-neu-pill-light inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold"
               >
                 <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
                 <span>Overview</span>
@@ -93,7 +93,7 @@ export const Signup: React.FC<SignupProps> = ({ onNavigateLogin, onNavigateLandi
             )}
           </div>
 
-          <div className="overflow-hidden rounded-[1.5rem] shadow-[0_14px_28px_-10px_rgba(15,35,68,0.18),0_0_0_4px_#ffffff]">
+          <div className="overflow-hidden rounded-[1.5rem] shadow-[-6px_-6px_14px_rgba(255,255,255,0.92),6px_6px_14px_rgba(162,177,198,0.55),0_0_0_3px_#e4ebf5,0_0_0_4px_rgba(255,255,255,0.68)]">
             <img
               src="/landing/campus_ops_tablet.jpg"
               alt="Campus engineers reviewing microgrid telemetry on a sunlit balcony"
@@ -102,7 +102,7 @@ export const Signup: React.FC<SignupProps> = ({ onNavigateLogin, onNavigateLandi
           </div>
 
           <div className="space-y-4">
-            <h1 className="font-editorial text-2xl font-bold leading-snug text-[#0b1220]">
+            <h1 className="font-editorial text-2xl font-bold leading-snug text-[#0f172a]">
               Provision operations access for your campus energy digital twin.
             </h1>
             <p className="text-sm leading-relaxed text-slate-600">
@@ -110,23 +110,23 @@ export const Signup: React.FC<SignupProps> = ({ onNavigateLogin, onNavigateLandi
               sustainability reports across governed Viewer, Operator, and Admin roles.
             </p>
 
-            <div className="surya-clay-recessed flex items-start gap-2.5 px-4 py-3 text-xs text-[#059669]">
+            <div className="surya-neu-recessed flex items-start gap-2.5 px-4 py-3 text-xs text-[#059669]">
               <ShieldCheck className="h-4 w-4 flex-shrink-0 mt-0.5" strokeWidth={1.5} />
               <span className="text-slate-700">
-                <strong className="text-[#0b1220]">Bootstrap Provisioning:</strong> The first
+                <strong className="text-[#0f172a]">Bootstrap Provisioning:</strong> The first
                 account created is designated as <strong className="text-[#059669]">System Administrator</strong>.
               </span>
             </div>
           </div>
         </div>
 
-        {/* Right Claymorphic Registration Card */}
-        <div className="lg:col-span-6 mx-auto w-full max-w-md surya-clay-surface p-7 sm:p-9 space-y-5">
+        {/* Right Neumorphic Registration Card */}
+        <div className="lg:col-span-6 mx-auto w-full max-w-md surya-neu-surface p-7 sm:p-9 space-y-5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-3">
-              <SuryaMark size={44} className="rounded-xl shadow-sm lg:hidden" />
+              <SuryaMark size={44} className="rounded-xl shadow-[-3px_-3px_7px_rgba(255,255,255,0.9),3px_3px_7px_rgba(162,177,198,0.5)] lg:hidden" />
               <div>
-                <h2 className="font-editorial text-2xl font-bold tracking-tight text-[#0b1220]">
+                <h2 className="font-editorial text-2xl font-bold tracking-tight text-[#0f172a]">
                   Create Account
                 </h2>
                 <p className="mt-1 text-xs text-slate-500">
@@ -139,7 +139,7 @@ export const Signup: React.FC<SignupProps> = ({ onNavigateLogin, onNavigateLandi
               <button
                 type="button"
                 onClick={handleGoBack}
-                className="surya-clay-pill-light inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold lg:hidden"
+                className="surya-neu-pill-light inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold lg:hidden"
               >
                 <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
                 <span>Back</span>
@@ -147,16 +147,16 @@ export const Signup: React.FC<SignupProps> = ({ onNavigateLogin, onNavigateLandi
             )}
           </div>
 
-          <div className="surya-clay-recessed flex items-start gap-2.5 px-3.5 py-2.5 text-xs text-slate-700 lg:hidden">
+          <div className="surya-neu-recessed flex items-start gap-2.5 px-3.5 py-2.5 text-xs text-slate-700 lg:hidden">
             <ShieldCheck className="h-4 w-4 flex-shrink-0 text-[#059669] mt-0.5" strokeWidth={1.5} />
             <span>
-              <strong className="text-[#0b1220]">Bootstrap Provisioning:</strong> First account
+              <strong className="text-[#0f172a]">Bootstrap Provisioning:</strong> First account
               becomes System Administrator.
             </span>
           </div>
 
           {displayError && (
-            <div className="surya-clay-recessed flex items-start gap-2.5 bg-rose-50 px-4 py-3 text-xs text-rose-800">
+            <div className="surya-neu-recessed flex items-start gap-2.5 bg-rose-50/70 px-4 py-3 text-xs text-rose-800">
               <AlertCircle className="h-4 w-4 flex-shrink-0 text-rose-600 mt-0.5" strokeWidth={1.5} />
               <div className="flex-1">{displayError}</div>
             </div>
@@ -177,7 +177,7 @@ export const Signup: React.FC<SignupProps> = ({ onNavigateLogin, onNavigateLandi
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="engineer@campus.edu.in"
-                  className="surya-clay-input w-full py-3 pl-11 pr-4 text-sm placeholder-slate-400"
+                  className="surya-neu-input w-full py-3 pl-11 pr-4 text-sm placeholder-slate-400"
                 />
               </div>
             </div>
@@ -197,13 +197,13 @@ export const Signup: React.FC<SignupProps> = ({ onNavigateLogin, onNavigateLandi
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 8 characters"
-                  className="surya-clay-input w-full py-3 pl-11 pr-11 text-sm placeholder-slate-400"
+                  className="surya-neu-input w-full py-3 pl-11 pr-11 text-sm placeholder-slate-400"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-500 hover:text-[#0b1220]"
+                  className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-500 hover:text-[#0f172a]"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" strokeWidth={1.5} />
@@ -228,7 +228,7 @@ export const Signup: React.FC<SignupProps> = ({ onNavigateLogin, onNavigateLandi
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter password"
-                  className="surya-clay-input w-full py-3 pl-11 pr-4 text-sm placeholder-slate-400"
+                  className="surya-neu-input w-full py-3 pl-11 pr-4 text-sm placeholder-slate-400"
                 />
               </div>
             </div>
@@ -236,10 +236,10 @@ export const Signup: React.FC<SignupProps> = ({ onNavigateLogin, onNavigateLandi
             <button
               type="submit"
               disabled={isSubmitting}
-              className="surya-clay-pill-dark group flex w-full items-center justify-between py-2 pl-6 pr-2 text-sm font-semibold disabled:opacity-60"
+              className="surya-neu-pill-dark group flex w-full items-center justify-between py-2 pl-6 pr-2 text-sm font-semibold disabled:opacity-60"
             >
               <span>{isSubmitting ? 'Creating Account...' : 'Register Account'}</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#0b1220] shadow-inner transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#0f172a] shadow-sm transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                 {isSubmitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} />
                 ) : (
@@ -251,9 +251,9 @@ export const Signup: React.FC<SignupProps> = ({ onNavigateLogin, onNavigateLandi
 
           <div className="space-y-3">
             <div className="flex items-center gap-3 text-[11px] font-semibold text-slate-400">
-              <span className="h-px flex-1 bg-slate-300/60" />
+              <span className="h-px flex-1 bg-slate-400/35" />
               <span>or continue with</span>
-              <span className="h-px flex-1 bg-slate-300/60" />
+              <span className="h-px flex-1 bg-slate-400/35" />
             </div>
             <GoogleSignInButton
               onCredential={async (idToken) => {
@@ -273,7 +273,7 @@ export const Signup: React.FC<SignupProps> = ({ onNavigateLogin, onNavigateLandi
             <button
               type="button"
               onClick={onNavigateLogin}
-              className="font-semibold text-[#0891b2] hover:text-[#0b1220] hover:underline"
+              className="font-semibold text-[#0891b2] hover:text-[#0f172a] hover:underline"
             >
               Sign in here
             </button>
