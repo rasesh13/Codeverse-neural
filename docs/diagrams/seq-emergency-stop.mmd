@@ -1,0 +1,26 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#94a3b8', 'primaryTextColor': '#0f172a', 'lineColor': '#334155'}}}%%
+sequenceDiagram
+    actor ADM as Admin (Web Settings / Mobile Control)
+    participant API as POST /api/v1/control/emergency-stop
+    participant GUARD as require_admin (deps.py)
+    participant SCH as DecisionScheduler (In-Memory)
+    participant DB as AuditEvent (audit_events)
+    participant STR as MLMicrogridSyncService (3s stream)
+
+    ADM->>API: POST { active: true, reason: "..." }
+    API->>GUARD: Validate JWT & role == ADMIN
+    GUARD-->>API: User (admin)
+    API->>SCH: scheduler.set_emergency_stop(True)
+    Note right of SCH: Stored in process memory only (lost on restart)
+    API->>DB: Insert AuditEvent (EMERGENCY_STOP)
+    DB-->>API: Committed
+    API-->>ADM: 200 EmergencyStopResponse { emergency_stop_active: true }
+
+    loop Every 10s
+        SCH->>SCH: Check emergency_stop_active == True -> Skip optimization
+    end
+
+    loop Every 3s (Defect D7)
+        STR->>STR: generate_live_fluctuation_step()
+        Note right of STR: Does NOT check emergency_stop_active - continues updating telemetry
+    end
