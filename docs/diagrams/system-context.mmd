@@ -1,0 +1,54 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#94a3b8', 'primaryTextColor': '#0f172a', 'lineColor': '#334155', 'secondaryColor': '#f1f5f9', 'tertiaryColor': '#fef3c7'}}}%%
+flowchart TB
+    subgraph Users["Users & Roles (backend/models/user.py)"]
+        ADMIN["Admin\n(Policy, E-Stop, Settings)"]
+        OP["Operator\n(Force Cycle, Ack Commands)"]
+        VIEW["Viewer\n(Read-Only Telemetry & Reports)"]
+    end
+
+    subgraph Clients["Client Applications"]
+        WEB["Web Console (React 18)\nfrontend/src/App.tsx"]
+        SIM["3D Campus Simulator (Three.js)\nsimulator/src/App.jsx\n(Embedded iframe — standalone math)"]
+        MOB["SURYA Ops Android App\nmobile/src/App.tsx\n(Capacitor 8, LAN HTTP polling)"]
+    end
+
+    subgraph Core["SURYA Backend & Data"]
+        API["FastAPI Backend (Single Worker)\nbackend/main.py"]
+        DB[("PostgreSQL 16 / SQLite\nsurya_dev.db (14 tables)")]
+    end
+
+    subgraph External["External Services"]
+        OM["Open-Meteo REST API\n(Live NWP & Archive Weather)"]
+        WTTR["wttr.in Weather API\n(Primary Simulator Weather)"]
+        GID["Google Identity Services\n(OAuth2 ID Token + JWKS)"]
+    end
+
+    subgraph Legend["Status Legend"]
+        L1["Solid = Implemented & Active at Runtime"]
+        L2["Dashed = Implemented, Not Wired / Unconsumed"]
+        L3["Dotted = Planned / Placeholder Fallback"]
+    end
+
+    ADMIN -->|"HTTPS / REST + WS"| WEB
+    OP -->|"HTTPS / REST + WS"| WEB
+    VIEW -->|"HTTPS / REST + WS"| WEB
+    ADMIN -->|"LAN HTTP Polling (10s)"| MOB
+    OP -->|"LAN HTTP Polling (10s)"| MOB
+
+    WEB -->|"REST (/api/v1/*) + WS (/ws)"| API
+    WEB -.->|"iframe postMessage (ignored by console)"| SIM
+    MOB -->|"REST (/health, /api/v1/*)"| API
+
+    API -->|"SQLAlchemy 2 Async"| DB
+    API -->|"HTTP GET (60s TTL cache)"| OM
+    API -->|"JWKS Verify (RS256)"| GID
+
+    SIM -->|"Browser HTTP GET"| WTTR
+    SIM -.->|"Browser Fallback HTTP GET"| OM
+
+    classDef active fill:#ecfdf5,stroke:#059669,stroke-width:1.5px,color:#064e3b
+    classDef external fill:#eff6ff,stroke:#2563eb,stroke-width:1.5px,color:#1e3a8a
+    classDef legend fill:#f8fafc,stroke:#94a3b8,stroke-dasharray:4 2,color:#334155
+    class API,DB,WEB,MOB active
+    class OM,WTTR,GID external
+    class L1,L2,L3 legend
