@@ -1,0 +1,29 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#94a3b8', 'primaryTextColor': '#0f172a', 'lineColor': '#334155'}}}%%
+sequenceDiagram
+    actor U as User (Web Console)
+    participant GIS as Google Identity Services
+    participant API as POST /api/v1/auth/google
+    participant VER as google_identity (JWKS)
+    participant DB as UserRepository (users)
+
+    U->>GIS: Click "Continue with Google"
+    GIS-->>U: Google ID Token (JWT)
+    U->>API: POST { id_token }
+    API->>VER: verify_google_id_token_async(id_token, client_ids)
+    VER-->>API: GoogleIdentity { email, sub }
+    API->>DB: get_by_google_sub(sub) / get_by_email(email)
+    alt New user
+        API->>DB: count_users()
+        alt email == "raseshvarshney@gmail.com" or user_count == 0
+            Note right of API: Hard-coded admin promotion (S4)
+            API->>DB: create_user(..., role=ADMIN)
+        else Any other Google user
+            Note right of API: Defaults to OPERATOR (S5)
+            API->>DB: create_user(..., role=OPERATOR)
+        end
+    else Existing user
+        opt email == "raseshvarshney@gmail.com"
+            API->>DB: Promote role = ADMIN
+        end
+    end
+    API-->>U: 200 TokenResponse { access_token, user }
