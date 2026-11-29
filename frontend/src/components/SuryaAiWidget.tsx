@@ -4,7 +4,6 @@ import {
   ArrowUp,
   ArrowUpRight,
   Eye,
-  KeyRound,
   Loader2,
   RotateCcw,
   Sparkles,
@@ -14,7 +13,6 @@ import {
   AIChatHistoryTurn,
   AIPageContextPayload,
   apiAI,
-  getCommandCodeApiKey,
 } from '../services/api';
 import { MarkdownMessage } from './MarkdownMessage';
 import { SuryaMark } from './SuryaMark';
@@ -37,7 +35,6 @@ interface SuryaAiWidgetProps {
   viewState: 'landing' | 'login' | 'signup' | 'console';
   activeTabLabel?: string;
   activeAlerts?: string[];
-  onOpenKeyModal: () => void;
 }
 
 function captureCurrentPageContext(
@@ -81,26 +78,16 @@ export const SuryaAiWidget: React.FC<SuryaAiWidgetProps> = ({
   viewState,
   activeTabLabel,
   activeAlerts,
-  onOpenKeyModal,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
-  const [hasKey, setHasKey] = useState<boolean>(() => Boolean(getCommandCodeApiKey()));
   const [serverKeyAvailable, setServerKeyAvailable] = useState(false);
+  const [streamingMessageId, setStreamingMessageId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [tagFade, setTagFade] = useState({ left: false, right: true });
   const scrollEndRef = useRef<HTMLDivElement>(null);
   const tagsRef = useRef<HTMLDivElement>(null);
-
-  const syncKeyState = useCallback(() => {
-    setHasKey(Boolean(getCommandCodeApiKey()));
-  }, []);
-
-  useEffect(() => {
-    window.addEventListener('surya-cmd-key-changed', syncKeyState);
-    return () => window.removeEventListener('surya-cmd-key-changed', syncKeyState);
-  }, [syncKeyState]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -108,7 +95,6 @@ export const SuryaAiWidget: React.FC<SuryaAiWidgetProps> = ({
       .getStatus()
       .then((res) => {
         setServerKeyAvailable(Boolean(res.server_key_configured));
-        if (res.key_configured) setHasKey(true);
       })
       .catch(() => {
         // Offline or unreachable backend will be surfaced when messaging
@@ -160,9 +146,15 @@ export const SuryaAiWidget: React.FC<SuryaAiWidgetProps> = ({
       content: trimmed,
     };
 
-    setMessages((prev) => [...prev, userMsg]);
     setInput('');
     setIsSending(true);
+    const assistantId = `a-${Date.now()}`;
+    setStreamingMessageId(assistantId);
+    setMessages((prev) => [
+      ...prev,
+      userMsg,
+      { id: assistantId, role: 'assistant', content: '' },
+    ]);
 
     try {
       const pageContext = captureCurrentPageContext(viewState, viewingLabel, activeAlerts);
@@ -171,37 +163,36 @@ export const SuryaAiWidget: React.FC<SuryaAiWidgetProps> = ({
         .slice(-8)
         .map((m) => ({ role: m.role, content: m.content }));
 
-      const res = await apiAI.chat({
-        message: trimmed,
-        siteId: 1,
-        pageContext,
-        history,
-      });
-
-      setMessages((prev) => [
-        ...prev,
+      await apiAI.streamChat(
         {
-          id: `a-${Date.now()}`,
-          role: 'assistant',
-          content: res.reply,
+          message: trimmed,
+          siteId: 1,
+          pageContext,
+          history,
         },
-      ]);
+        (token) => {
+          setMessages((prev) =>
+            prev.map((msg) =>
+              msg.id === assistantId ? { ...msg, content: msg.content + token } : msg,
+            ),
+          );
+        },
+      );
     } catch (err: unknown) {
       const msg =
         err instanceof Error
           ? err.message
           : 'Unable to reach Command Code AI right now.';
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `e-${Date.now()}`,
-          role: 'assistant',
-          content: msg,
-          isError: true,
-        },
-      ]);
+      setMessages((prev) =>
+        prev.map((item) =>
+          item.id === assistantId
+            ? { ...item, content: msg, isError: true }
+            : item,
+        ),
+      );
     } finally {
       setIsSending(false);
+      setStreamingMessageId(null);
     }
   };
 
@@ -210,7 +201,7 @@ export const SuryaAiWidget: React.FC<SuryaAiWidgetProps> = ({
     void sendQuestion(input);
   };
 
-  const isReady = hasKey || serverKeyAvailable;
+  const isReady = serverKeyAvailable;
 
   return (
     <div
@@ -247,7 +238,7 @@ export const SuryaAiWidget: React.FC<SuryaAiWidgetProps> = ({
                         isReady ? 'bg-[#10b981]' : 'bg-[#f59e0b]'
                       }`}
                     />
-                    <span>{isReady ? 'Live' : 'Key'}</span>
+                    <span>{isReady ? 'Live' : 'Offline'}</span>
                   </span>
                 </div>
                 <p className="mt-0.5 truncate text-[11px] font-medium text-[#64748b]">
@@ -257,21 +248,6 @@ export const SuryaAiWidget: React.FC<SuryaAiWidgetProps> = ({
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                onClick={onOpenKeyModal}
-                title={isReady ? 'Command Code API Key active' : 'Add Command Code API Key'}
-                aria-label="Command Code API Key"
-                className="surya-neu-pill-light relative flex h-8 w-8 items-center justify-center text-[#334155] hover:text-[#0f172a]"
-              >
-                <KeyRound className="h-3.5 w-3.5" strokeWidth={1.75} />
-                <span
-                  className={`absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full ${
-                    isReady ? 'bg-[#10b981]' : 'bg-[#f59e0b]'
-                  }`}
-                />
-              </button>
-
               {messages.length > 0 && (
                 <button
                   type="button"
@@ -294,20 +270,6 @@ export const SuryaAiWidget: React.FC<SuryaAiWidgetProps> = ({
               </button>
             </div>
           </div>
-
-          {/* Recessed Command Code Key Strip (never shrinks vertically) */}
-          {!isReady && (
-            <div className="surya-neu-recessed mx-4 mt-3 flex shrink-0 items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-xs">
-              <span className="font-medium text-[#334155]">Command Code key required</span>
-              <button
-                type="button"
-                onClick={onOpenKeyModal}
-                className="surya-neu-pill-dark shrink-0 px-3 py-1 text-[11px] font-bold text-[#ffffff]"
-              >
-                Add Key
-              </button>
-            </div>
-          )}
 
           {/* Main Scrollable Chat Viewport */}
           <div className="surya-ai-scroll min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
@@ -386,31 +348,19 @@ export const SuryaAiWidget: React.FC<SuryaAiWidgetProps> = ({
                           <div className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                             {msg.content}
                           </div>
+                        ) : msg.id === streamingMessageId && !msg.content ? (
+                          <div className="inline-flex items-center gap-2 text-xs font-medium text-[#475569]">
+                            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0891b2]" strokeWidth={1.75} />
+                            <span>Starting response...</span>
+                          </div>
                         ) : (
                           <MarkdownMessage content={msg.content} />
-                        )}
-                        {msg.isError && msg.content.toLowerCase().includes('key') && (
-                          <button
-                            type="button"
-                            onClick={onOpenKeyModal}
-                            className="mt-2 block text-[11px] font-bold text-[#0891b2] hover:underline"
-                          >
-                            Open Command Code Key Setup →
-                          </button>
                         )}
                       </div>
                     )}
                   </div>
                 ))}
 
-                {isSending && (
-                  <div className="flex justify-start">
-                    <div className="surya-neu-flat inline-flex items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-medium text-[#475569]">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0891b2]" strokeWidth={1.75} />
-                      <span>Thinking...</span>
-                    </div>
-                  </div>
-                )}
                 <div ref={scrollEndRef} />
               </>
             )}

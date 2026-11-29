@@ -27,7 +27,6 @@ import {
   FileSpreadsheet,
   Globe,
   Home,
-  KeyRound,
   LayoutDashboard,
   LineChart,
   LogOut,
@@ -38,9 +37,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { SuryaMark } from '@/components/SuryaMark';
-import { CommandCodeKeyModal } from './components/CommandCodeKeyModal';
 import { SuryaAiWidget } from './components/SuryaAiWidget';
-import { getCommandCodeApiKey } from './services/api';
 
 export type NavTab =
   | 'overview'
@@ -57,7 +54,6 @@ export type NavTab =
 
 interface AuthenticatedAppProps {
   onReturnToLanding?: () => void;
-  onOpenCommandCodeKeyModal: () => void;
 }
 
 interface NavItem {
@@ -92,19 +88,10 @@ const useIstClock = () => {
 
 const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
   onReturnToLanding,
-  onOpenCommandCodeKeyModal,
 }) => {
   const { user, logout, isAdmin } = useAuth();
   const { connectionStatus, isStale, activeAlerts } = useWebSocket();
   const clock = useIstClock();
-  const [hasCmdKey, setHasCmdKey] = useState<boolean>(() => Boolean(getCommandCodeApiKey()));
-
-  useEffect(() => {
-    const sync = () => setHasCmdKey(Boolean(getCommandCodeApiKey()));
-    window.addEventListener('surya-cmd-key-changed', sync);
-    return () => window.removeEventListener('surya-cmd-key-changed', sync);
-  }, []);
-
   const navItems = useMemo<NavItem[]>(
     () => [
       { id: 'overview', label: 'Mission Control', icon: LayoutDashboard },
@@ -288,29 +275,6 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
                     </div>
 
                     <div className="space-y-1">
-                      <button
-                        role="menuitem"
-                        onClick={() => {
-                          setMenuOpen(false);
-                          onOpenCommandCodeKeyModal();
-                        }}
-                        className="flex w-full items-center justify-between gap-2.5 rounded-2xl px-3 py-2 text-xs font-semibold text-[#0f172a] transition-colors hover:bg-[#dfe7f2]"
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <KeyRound className="h-4 w-4 text-[#0891b2]" strokeWidth={1.5} />
-                          <span>Command Code API Key</span>
-                        </span>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                            hasCmdKey
-                              ? 'bg-[#ecfdf5] text-[#047857]'
-                              : 'bg-[#fffbeb] text-[#b45309]'
-                          }`}
-                        >
-                          {hasCmdKey ? 'Ready' : 'Add'}
-                        </span>
-                      </button>
-
                       {onReturnToLanding && (
                         <button
                           role="menuitem"
@@ -442,7 +406,6 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
         activeAlerts={activeAlerts.map(
           (a) => `[${a.severity}] ${a.metric_name ? `${a.metric_name}: ` : ''}${a.message}`,
         )}
-        onOpenKeyModal={onOpenCommandCodeKeyModal}
       />
     </div>
   );
@@ -452,7 +415,6 @@ const CONSOLE_VIEW_KEY = 'surya_view';
 
 const RootApp: React.FC = () => {
   const { isAuthenticated, isLoading } = useAuth();
-  const [cmdKeyModalOpen, setCmdKeyModalOpen] = useState(false);
   const [viewState, setViewStateRaw] = useState<'landing' | 'login' | 'signup' | 'console'>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -506,13 +468,8 @@ const RootApp: React.FC = () => {
         <WebSocketProvider>
           <AuthenticatedApp
             onReturnToLanding={() => setViewState('landing')}
-            onOpenCommandCodeKeyModal={() => setCmdKeyModalOpen(true)}
           />
         </WebSocketProvider>
-        <CommandCodeKeyModal
-          isOpen={cmdKeyModalOpen}
-          onClose={() => setCmdKeyModalOpen(false)}
-        />
       </>
     );
   }
@@ -547,11 +504,6 @@ const RootApp: React.FC = () => {
 
       <SuryaAiWidget
         viewState={viewState}
-        onOpenKeyModal={() => setCmdKeyModalOpen(true)}
-      />
-      <CommandCodeKeyModal
-        isOpen={cmdKeyModalOpen}
-        onClose={() => setCmdKeyModalOpen(false)}
       />
     </>
   );

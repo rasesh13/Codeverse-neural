@@ -264,12 +264,12 @@ async def test_commandcode_falls_back_to_messages_when_chat_returns_empty_conten
     assert reply == "READY"
     assert len(calls) == 2
     assert calls[0][0].endswith("/chat/completions")
-    assert calls[0][1]["max_tokens"] >= 2048
+    assert calls[0][1]["max_tokens"] == 320
     assert calls[1][0].endswith("/messages")
 
 
 @pytest.mark.asyncio
-async def test_commandcode_continues_automatically_when_truncated_by_length():
+async def test_commandcode_keeps_short_budget_and_does_not_auto_continue():
     turns = []
 
     class RespChunk1:
@@ -286,23 +286,9 @@ async def test_commandcode_continues_automatically_when_truncated_by_length():
                 ]
             }
 
-    class RespChunk2:
-        status_code = 200
-        text = "{}"
-
-        def json(self):
-            return {
-                "choices": [
-                    {
-                        "message": {"content": "%** and Unit 2 at 34.0 kW / 74.5%."},
-                        "finish_reason": "stop",
-                    }
-                ]
-            }
-
     async def fake_post(self, url, headers=None, json=None):
         turns.append(json["messages"])
-        return RespChunk1() if len(turns) == 1 else RespChunk2()
+        return RespChunk1()
 
     with patch("backend.services.ai_service.httpx.AsyncClient.post", new=fake_post):
         reply = await call_commandcode_chat(
@@ -310,8 +296,8 @@ async def test_commandcode_continues_automatically_when_truncated_by_length():
             api_key="cmd_test_key_123",
         )
 
-    assert len(turns) == 2
-    assert reply == "LFP banks split evenly — **BESS Unit 1 at 34.0 kW / 74.5%** and Unit 2 at 34.0 kW / 74.5%."
+    assert len(turns) == 1
+    assert reply == "LFP banks split evenly — **BESS Unit 1 at 34.0 kW / 74.5"
 
 
 @pytest.mark.asyncio
@@ -334,10 +320,10 @@ async def test_ai_routes_and_pdf_export_hook(seeded_ai_db):
                 "/api/v1/ai/chat",
                 json={"message": "Explain this page"},
             )
-            assert no_key_resp.status_code == 400
-            assert no_key_resp.json()["error"]["code"] == "COMMANDCODE_KEY_REQUIRED"
+            assert no_key_resp.status_code == 503
+            assert no_key_resp.json()["error"]["code"] == "COMMANDCODE_NOT_CONFIGURED"
 
-            with patch(
+            with patch("backend.api.routes_ai.resolve_commandcode_api_key", return_value="cmd_test_key_123"), patch(
                 "backend.api.routes_ai.call_commandcode_chat",
                 new=AsyncMock(return_value="3 PM discharge saved INR 420."),
             ):
@@ -345,7 +331,6 @@ async def test_ai_routes_and_pdf_export_hook(seeded_ai_db):
                     "/api/v1/ai/chat",
                     headers={
                         "Authorization": f"Bearer {token}",
-                        "X-CommandCode-Api-Key": "cmd_test_key_123",
                     },
                     json={
                         "message": "Why did the battery discharge at 3 PM?",
@@ -356,6 +341,23 @@ async def test_ai_routes_and_pdf_export_hook(seeded_ai_db):
             chat_data = chat_resp.json()
             assert chat_data["model"] == "deepseek/deepseek-v4.1-flash"
             assert chat_data["used_live_telemetry"] is True
+
+            async def fake_stream(*args, **kwargs):
+                yield "Short "
+                yield "answer."
+
+            with patch("backend.api.routes_ai.resolve_commandcode_api_key", return_value="cmd_test_key_123"), patch(
+                "backend.api.routes_ai.stream_commandcode_chat",
+                new=fake_stream,
+            ):
+                stream_resp = await client.post(
+                    "/api/v1/ai/chat/stream",
+                    json={"message": "Give me a short answer"},
+                )
+            assert stream_resp.status_code == 200
+            assert '"type": "token", "content": "Short "' in stream_resp.text
+            assert '"type": "token", "content": "answer."' in stream_resp.text
+            assert '"type": "done"' in stream_resp.text
 
         # Verify ExportService generates valid PDF cleanly both with AI summary and fallback on error
         async with seeded_ai_db() as session:

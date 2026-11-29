@@ -1,6 +1,8 @@
+import json
 import logging
+import re
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, AsyncIterator, Dict, List, Optional
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -22,6 +24,7 @@ COMMANDCODE_BASE_URL = "https://api.commandcode.ai/provider/v1"
 COMMANDCODE_CHAT_COMPLETIONS_URL = f"{COMMANDCODE_BASE_URL}/chat/completions"
 COMMANDCODE_MESSAGES_URL = f"{COMMANDCODE_BASE_URL}/messages"
 COMMANDCODE_MODEL_ID = "deepseek/deepseek-v4.1-flash"
+AI_CHAT_MAX_TOKENS = 320
 
 SURYA_PLATFORM_OVERVIEW = """SURYA (Smart Unified Renewable Yield Automation) Website & Platform Architecture:
 1. Reference Site: VIT Bhopal University (Kothri Kalan Microgrid, Madhya Pradesh, India, timezone Asia/Kolkata).
@@ -56,7 +59,7 @@ class CommandCodeAPIError(Exception):
 
 
 def resolve_commandcode_api_key(override_key: Optional[str] = None) -> Optional[str]:
-    """Resolves per-request Command Code API key first, falling back to environment settings."""
+    """Resolves an internal override first, then the server-side environment secret."""
     if override_key and override_key.strip():
         return override_key.strip()
     env_key = get_settings().COMMANDCODE_API_KEY
@@ -146,7 +149,7 @@ async def _call_messages_endpoint(
     }
     payload: Dict[str, Any] = {
         "model": COMMANDCODE_MODEL_ID,
-        "max_tokens": max(2048, max_tokens),
+        "max_tokens": max(64, min(max_tokens, 1024)),
         "messages": chat_turns,
     }
     if system_parts:
@@ -170,7 +173,7 @@ async def _single_commandcode_turn(
     max_tokens: int,
 ) -> tuple[str, bool]:
     """Executes one Command Code turn via `/v1/chat/completions`, falling back to `/v1/messages`."""
-    effective_tokens = max(2048, max_tokens)
+    effective_tokens = max(64, min(max_tokens, 1024))
     headers = {
         "Authorization": f"Bearer {api_key.strip()}",
         "Content-Type": "application/json",
@@ -222,89 +225,127 @@ async def call_commandcode_chat(
     api_key: str,
     *,
     temperature: float = 0.25,
-    max_tokens: int = 4096,
+    max_tokens: int = AI_CHAT_MAX_TOKENS,
     timeout_seconds: float = 45.0,
 ) -> str:
     """
     Calls Command Code Provider API strictly pinned to `deepseek/deepseek-v4.1-flash`.
-    Gives DeepSeek reasoning + answer generous token headroom and automatically
-    continues if upstream hits `finish_reason="length"` so replies never stop mid-sentence.
+    Uses a bounded output budget so interactive answers stay concise.
     """
     if not api_key or not api_key.strip():
         raise CommandCodeAPIError(400, "Command Code API key is missing.")
 
-    accumulated = ""
-    convo = list(messages)
-
     try:
         async with httpx.AsyncClient(timeout=timeout_seconds) as client:
-            for hop in range(3):
-                chunk, truncated = await _single_commandcode_turn(
-                    client,
-                    convo,
-                    api_key,
-                    temperature=temperature,
-                    max_tokens=max_tokens,
-                )
-                if hop == 0:
-                    accumulated = chunk
-                else:
-                    # Preserve clean whitespace when joining continuation chunks
-                    needs_space = (
-                        bool(accumulated)
-                        and bool(chunk)
-                        and not accumulated[-1].isspace()
-                        and not chunk[0].isspace()
-                        and accumulated[-1].isalnum()
-                        and chunk[0].isalnum()
-                    )
-                    accumulated += (" " if needs_space else "") + chunk
-
-                if not truncated or not chunk:
-                    break
-
-                convo = [
-                    *messages,
-                    {"role": "assistant", "content": accumulated},
-                    {
-                        "role": "user",
-                        "content": (
-                            "Continue directly from the exact character where you stopped. "
-                            "Do not repeat any previously written words."
-                        ),
-                    },
-                ]
+            chunk, _ = await _single_commandcode_turn(
+                client,
+                messages,
+                api_key,
+                temperature=temperature,
+                max_tokens=max_tokens,
+            )
+            return chunk
     except CommandCodeAPIError:
-        if accumulated:
-            return accumulated
         raise
     except httpx.TimeoutException as exc:
-        if accumulated:
-            return accumulated
         raise CommandCodeAPIError(504, "Command Code API request timed out.") from exc
     except httpx.HTTPError as exc:
-        if accumulated:
-            return accumulated
         raise CommandCodeAPIError(502, f"Unable to reach Command Code API: {exc}") from exc
 
-    return accumulated
+
+def _extract_stream_delta(data: Any) -> str:
+    """Extracts visible assistant text from an OpenAI-compatible stream event."""
+    if not isinstance(data, dict):
+        return ""
+    choices = data.get("choices") or []
+    if not choices or not isinstance(choices[0], dict):
+        return ""
+    choice = choices[0]
+    delta = choice.get("delta") or {}
+    content = delta.get("content") if isinstance(delta, dict) else None
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "".join(
+            str(part.get("text", ""))
+            for part in content
+            if isinstance(part, dict) and part.get("type") in (None, "text", "output_text")
+        )
+    if isinstance(choice.get("text"), str):
+        return str(choice["text"])
+    return ""
 
 
-async def verify_commandcode_key(api_key: str) -> Dict[str, Any]:
-    """Performs a lightweight verification check against deepseek/deepseek-v4.1-flash."""
-    reply = await call_commandcode_chat(
-        [{"role": "user", "content": "Respond with just the word READY."}],
-        api_key=api_key,
-        temperature=0.0,
-        max_tokens=2048,
-        timeout_seconds=25.0,
-    )
-    return {
-        "valid": True,
-        "provider": COMMANDCODE_PROVIDER_NAME,
-        "model": COMMANDCODE_MODEL_ID,
-        "preview": reply[:60],
+async def stream_commandcode_chat(
+    messages: List[Dict[str, str]],
+    api_key: str,
+    *,
+    temperature: float = 0.2,
+    max_tokens: int = AI_CHAT_MAX_TOKENS,
+    timeout_seconds: float = 45.0,
+) -> AsyncIterator[str]:
+    """Streams visible answer tokens from Command Code's OpenAI-compatible SSE API."""
+    if not api_key or not api_key.strip():
+        raise CommandCodeAPIError(400, "Command Code API key is missing.")
+
+    headers = {
+        "Authorization": f"Bearer {api_key.strip()}",
+        "Content-Type": "application/json",
+        "Accept": "text/event-stream",
     }
+    payload = {
+        "model": COMMANDCODE_MODEL_ID,
+        "messages": messages,
+        "temperature": temperature,
+        "max_tokens": max(64, min(max_tokens, 512)),
+        "stream": True,
+    }
+    emitted = False
+
+    try:
+        timeout = httpx.Timeout(timeout_seconds, connect=15.0)
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            async with client.stream(
+                "POST",
+                COMMANDCODE_CHAT_COMPLETIONS_URL,
+                headers=headers,
+                json=payload,
+            ) as resp:
+                if resp.status_code >= 400:
+                    await resp.aread()
+                    raise CommandCodeAPIError(resp.status_code, _parse_upstream_error(resp))
+
+                async for line in resp.aiter_lines():
+                    if not line.startswith("data:"):
+                        continue
+                    raw = line[5:].strip()
+                    if not raw or raw == "[DONE]":
+                        continue
+                    try:
+                        delta = _extract_stream_delta(json.loads(raw))
+                    except json.JSONDecodeError:
+                        continue
+                    if delta:
+                        emitted = True
+                        yield delta
+    except CommandCodeAPIError:
+        raise
+    except httpx.TimeoutException as exc:
+        raise CommandCodeAPIError(504, "Command Code API request timed out.") from exc
+    except httpx.HTTPError as exc:
+        raise CommandCodeAPIError(502, f"Unable to reach Command Code API: {exc}") from exc
+
+    if not emitted:
+        # Defensive compatibility fallback for providers that ignore `stream: true`.
+        reply = await call_commandcode_chat(
+            messages,
+            api_key,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            timeout_seconds=timeout_seconds,
+        )
+        for token in re.findall(r"\S+\s*", reply):
+            yield token
 
 
 def _to_utc(dt: Optional[datetime]) -> Optional[datetime]:
@@ -386,7 +427,7 @@ async def generate_pdf_executive_summary(
             ],
             api_key=resolved_key,
             temperature=0.2,
-            max_tokens=2048,
+            max_tokens=512,
             timeout_seconds=30.0,
         )
     except Exception as exc:

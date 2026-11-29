@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated, Optional
 
-from fastapi import APIRouter, Depends, Header, Query, Response
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.api.deps import require_viewer_or_above
@@ -60,9 +60,6 @@ async def export_pdf(
     site_id: int = Query(1, description="Site identifier"),
     from_dt: Optional[datetime] = Query(None, description="Start ISO datetime filter"),
     to_dt: Optional[datetime] = Query(None, description="End ISO datetime filter"),
-    x_commandcode_api_key: Optional[str] = Header(
-        default=None, alias="X-CommandCode-Api-Key"
-    ),
 ) -> Response:
     """
     Exports executive PDF summary containing KPI summaries, optimization category breakdown,
@@ -73,7 +70,7 @@ async def export_pdf(
         site_id=site_id,
         from_dt=from_dt,
         to_dt=to_dt,
-        ai_api_key=x_commandcode_api_key,
+        ai_api_key=None,
     )
     timestamp_str = utc_now().strftime("%Y%m%d_%H%M%S")
     filename = f"surya_report_site_{site_id}_{timestamp_str}.pdf"

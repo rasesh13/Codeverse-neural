@@ -41,24 +41,6 @@ function getStoredToken(): string | null {
   return localStorage.getItem('surya_token');
 }
 
-const COMMANDCODE_KEY_STORAGE = 'surya_commandcode_api_key';
-
-export function getCommandCodeApiKey(): string | null {
-  if (typeof window === 'undefined') return null;
-  const raw = localStorage.getItem(COMMANDCODE_KEY_STORAGE);
-  return raw && raw.trim() ? raw.trim() : null;
-}
-
-export function setCommandCodeApiKey(apiKey: string | null): void {
-  if (typeof window === 'undefined') return;
-  if (apiKey && apiKey.trim()) {
-    localStorage.setItem(COMMANDCODE_KEY_STORAGE, apiKey.trim());
-  } else {
-    localStorage.removeItem(COMMANDCODE_KEY_STORAGE);
-  }
-  window.dispatchEvent(new Event('surya-cmd-key-changed'));
-}
-
 // Sends an authenticated request and throws an ApiError for any non-2xx response.
 async function authorizedFetch(endpoint: string, options: RequestInit = {}): Promise<Response> {
   const token = getStoredToken();
@@ -491,10 +473,7 @@ export const apiExport = {
     const query = new URLSearchParams({ site_id: String(siteId) });
     if (fromDt) query.append('from_dt', fromDt);
     if (toDt) query.append('to_dt', toDt);
-    const cmdKey = format === 'pdf' ? getCommandCodeApiKey() : null;
-    const response = await authorizedFetch(`/api/v1/export/${format}?${query.toString()}`, {
-      headers: cmdKey ? { 'X-CommandCode-Api-Key': cmdKey } : undefined,
-    });
+    const response = await authorizedFetch(`/api/v1/export/${format}?${query.toString()}`);
     const blob = await response.blob();
     const filename =
       response.headers.get('Content-Disposition')?.match(/filename="?([^";]+)"?/)?.[1] ??
@@ -770,17 +749,7 @@ export interface AIStatusResponse {
 
 export const apiAI = {
   getStatus: async (): Promise<AIStatusResponse> => {
-    const cmdKey = getCommandCodeApiKey();
-    return request<AIStatusResponse>('/api/v1/ai/status', {
-      headers: cmdKey ? { 'X-CommandCode-Api-Key': cmdKey } : undefined,
-    });
-  },
-
-  verifyKey: async (apiKey: string): Promise<{ valid: boolean; provider: string; model: string; preview?: string }> => {
-    return request('/api/v1/ai/verify-key', {
-      method: 'POST',
-      body: JSON.stringify({ api_key: apiKey }),
-    });
+    return request<AIStatusResponse>('/api/v1/ai/status');
   },
 
   chat: async (payload: {
@@ -789,10 +758,8 @@ export const apiAI = {
     pageContext?: AIPageContextPayload;
     history?: AIChatHistoryTurn[];
   }): Promise<AIChatResponse> => {
-    const cmdKey = getCommandCodeApiKey();
     return request<AIChatResponse>('/api/v1/ai/chat', {
       method: 'POST',
-      headers: cmdKey ? { 'X-CommandCode-Api-Key': cmdKey } : undefined,
       body: JSON.stringify({
         message: payload.message,
         site_id: payload.siteId ?? 1,
@@ -800,6 +767,70 @@ export const apiAI = {
         history: payload.history ?? [],
       }),
     });
+  },
+
+  streamChat: async (
+    payload: {
+      message: string;
+      siteId?: number;
+      pageContext?: AIPageContextPayload;
+      history?: AIChatHistoryTurn[];
+    },
+    onToken: (token: string) => void,
+  ): Promise<void> => {
+    const response = await authorizedFetch('/api/v1/ai/chat/stream', {
+      method: 'POST',
+      headers: { Accept: 'text/event-stream' },
+      body: JSON.stringify({
+        message: payload.message,
+        site_id: payload.siteId ?? 1,
+        page_context: payload.pageContext,
+        history: payload.history ?? [],
+      }),
+    });
+
+    if (!response.body) {
+      throw new ApiError('Streaming is unavailable in this browser.', 'STREAM_UNAVAILABLE', 500);
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    const consumeEvent = (block: string) => {
+      const data = block
+        .split('\n')
+        .filter((line) => line.startsWith('data:'))
+        .map((line) => line.slice(5).trimStart())
+        .join('\n');
+      if (!data) return;
+
+      const event = JSON.parse(data) as {
+        type: 'meta' | 'token' | 'done' | 'error';
+        content?: string;
+        code?: string;
+        message?: string;
+      };
+      if (event.type === 'token' && event.content) {
+        onToken(event.content);
+      } else if (event.type === 'error') {
+        throw new ApiError(
+          event.message || 'SURYA AI is temporarily unavailable.',
+          event.code || 'AI_STREAM_ERROR',
+          502,
+        );
+      }
+    };
+
+    while (true) {
+      const { value, done } = await reader.read();
+      buffer += decoder.decode(value, { stream: !done }).replace(/\r\n/g, '\n');
+      const blocks = buffer.split('\n\n');
+      buffer = blocks.pop() ?? '';
+      blocks.forEach(consumeEvent);
+      if (done) break;
+    }
+    if (buffer.trim()) consumeEvent(buffer);
   },
 };
 
