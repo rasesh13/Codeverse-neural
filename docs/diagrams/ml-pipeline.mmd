@@ -1,0 +1,33 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#94a3b8', 'primaryTextColor': '#0f172a', 'lineColor': '#334155', 'secondaryColor': '#f1f5f9', 'tertiaryColor': '#fef3c7'}}}%%
+flowchart LR
+    subgraph Offline["Offline Training Scripts (training/)"]
+        T1["step1_fast_extract.py\nstep2_train_models.py"]
+        T2["step3_fetch_regional_weather.py\nstep4_train_regional_models.py"]
+        T3["step6_train_site_scada_models.py\ntrain_vit_bhopal_models.py"]
+        T5["step5_test_and_train_custom_region.py\n(Also called synchronously by POST /train-region)"]
+    end
+
+    subgraph Artifacts["Model Storage"]
+        REPO_M["./models/ (In Repo)\nLightGBM & XGBoost .joblib\n(Not read by surya_ml_forecaster.py)"]
+        HARD_M["D:\\codes\\model files for surya\\\n(Hardcoded MODEL_DIR in code)"]
+    end
+
+    subgraph Runtime["Runtime Forecaster (backend/services/surya_ml_forecaster.py)"]
+        LOAD["SuryaMLForecaster._load_artifacts()"]
+        DUMMY["DummyQuantileModel\n(Placeholder Fallback when < 9 models)"]
+        OM["Open-Meteo Live NWP\n(60s TTL Cache)"]
+        FC_API["routes_forecast.py\nGET /48h, /multi-horizon,\n/regions, /metrics, /weather-live"]
+    end
+
+    T1 --> HARD_M
+    T2 --> HARD_M
+    T3 --> HARD_M
+    T5 --> HARD_M
+
+    HARD_M -.->|"Exists only on dev Windows host"| LOAD
+    REPO_M -.->|"Unwired in surya_ml_forecaster.py"| LOAD
+    LOAD -.->|"len(models) < 9 -> Fallback"| DUMMY
+    DUMMY --> FC_API
+    LOAD --> FC_API
+    OM -->|"Live GHI/Temp/Wind"| FC_API
+    FC_API -->|"P10 / P50 / P90 + Physics Baseline"| UI["Web Console (Forecast.tsx)"]
