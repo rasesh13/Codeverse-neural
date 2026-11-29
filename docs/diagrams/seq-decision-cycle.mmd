@@ -1,0 +1,22 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#94a3b8', 'primaryTextColor': '#0f172a', 'lineColor': '#334155'}}}%%
+sequenceDiagram
+    participant SCH as DecisionScheduler (10s loop)
+    participant DM as DecisionManager
+    participant TWIN as DigitalTwinStore + DB
+    participant DOPT as DispatchOptimizer (Cost 0.6 / Carbon 0.4)
+    participant UNW as BatteryScheduler / VNM / LoadAdvisor
+    participant WS as WebSocketManager (/ws)
+
+    SCH->>SCH: Acquire asyncio.Lock & check emergency_stop_active
+    SCH->>DM: run_cycle(site_id=1)
+    DM->>TWIN: Load Site, Assets, AssetCurrentState
+    TWIN-->>DM: EnergySnapshot
+    DM->>DM: ReliabilityGuard.assess() + ForecastEngine.generate()
+    DM->>DOPT: optimize(snapshot, forecast, weights=0.6/0.4)
+    DOPT-->>DM: ScoredDispatchResult (chosen + rejected alternatives)
+    Note over DM,UNW: Implemented & tested, but not invoked (no DB configs passed)
+    DM->>TWIN: Persist DecisionCycle, DecisionLog, DecisionAlternatives
+    TWIN-->>DM: Committed
+    DM-->>SCH: DecisionCycleResult
+    SCH->>WS: broadcast({ type: "decision_cycle", ... })
+    WS-->>WS: Push JSON to connected WebSocket clients
