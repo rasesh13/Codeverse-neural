@@ -1,0 +1,28 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#94a3b8', 'primaryTextColor': '#0f172a', 'lineColor': '#334155'}}}%%
+sequenceDiagram
+    actor U as User (Web / Mobile)
+    participant FE as Login UI (Login.tsx)
+    participant API as POST /api/v1/auth/login
+    participant RL as RateLimiter (15/60s)
+    participant DB as UserRepository (users table)
+    participant CRY as auth_crypto (Argon2id + PyJWT)
+
+    U->>FE: Enter email & password
+    FE->>API: POST { email, password }
+    API->>RL: check(request, "auth_login")
+    RL-->>API: OK (or 429 Too Many Requests)
+    API->>DB: get_by_email(email)
+    DB-->>API: User record (password_hash, role, token_version)
+    API->>CRY: verify_password(password, password_hash)
+    alt Invalid credentials or missing user
+        CRY-->>API: False
+        API-->>FE: 401 INVALID_CREDENTIALS (generic error)
+    else Account inactive
+        API-->>FE: 403 USER_INACTIVE
+    else Valid credentials
+        CRY-->>API: True
+        API->>CRY: create_access_token(sub, email, role, token_version)
+        CRY-->>API: HS256 JWT (120m expiry)
+        API-->>FE: 200 TokenResponse { access_token, user }
+        FE->>FE: Store JWT in localStorage (surya_auth_token)
+    end
