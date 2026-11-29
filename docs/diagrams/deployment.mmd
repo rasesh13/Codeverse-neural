@@ -1,0 +1,19 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#94a3b8', 'primaryTextColor': '#0f172a', 'lineColor': '#334155', 'secondaryColor': '#f1f5f9', 'tertiaryColor': '#fef3c7'}}}%%
+flowchart TB
+    subgraph Cloud["Option A: Split Cloud Deployment (render.yaml + vercel.json)"]
+        direction LR
+        V["Vercel Static CDN\nfrontend/dist + public/simulator\n(Relative fetch /api/v1/forecast/48h bug D5)"]
+        R["Render Web Service (1 Worker)\nFastAPI + Uvicorn (--forwarded-allow-ips=*)"]
+        RDB[("Render PostgreSQL\n(SEED_DEMO_DATA=true)")]
+        V -->|"HTTPS REST + WS (VITE_API_URL)"| R
+        R -->|"asyncpg"| RDB
+    end
+
+    subgraph Docker["Option B: Self-Hosted Docker Compose (docker-compose.yml + nginx/nginx.conf)"]
+        direction LR
+        NG["Nginx Container (:80)\nServes React SPA + Simulator\nProxies /api/, /ws, /health"]
+        BE["Backend Container (:8000)\nbackend/Dockerfile\n(Warning: omits training/ D2;\nentrypoint defaults 4 workers D10)"]
+        PG[("postgres:16-alpine\n(surya_pgdata volume)")]
+        NG -->|"http://backend:8000"| BE
+        BE -->|"asyncpg"| PG
+    end
