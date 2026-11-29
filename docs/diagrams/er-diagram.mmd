@@ -1,0 +1,169 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#94a3b8', 'primaryTextColor': '#0f172a', 'lineColor': '#334155'}}}%%
+erDiagram
+    users {
+        int id PK
+        string email UK
+        string password_hash
+        string google_sub UK
+        enum role "ADMIN|OPERATOR|VIEWER"
+        bool is_active
+        int token_version
+    }
+
+    sites {
+        int id PK
+        string name UK
+        string timezone
+        string jurisdiction
+        string currency
+        int config_version
+    }
+
+    assets {
+        string id PK
+        string name
+        enum asset_type
+        int site_id FK
+        string parent_asset_id FK
+        float rated_capacity_kw
+        string adapter_mapping
+        bool is_active
+    }
+
+    telemetry_points {
+        int id PK
+        string asset_id FK
+        string metric_name
+        float value
+        string unit
+        enum quality
+        datetime observed_at
+        datetime received_at
+        string source_adapter
+    }
+
+    asset_current_state {
+        string asset_id PK,FK
+        string operational_status
+        float active_power_kw
+        float energy_kwh
+        float soc_percent
+        float health_percent
+        float temperature_celsius
+        float wind_speed_ms
+        enum telemetry_quality
+    }
+
+    decision_cycles {
+        string id PK
+        int site_id FK
+        enum status
+        string input_snapshot_hash
+        datetime cycle_started_at
+        datetime cycle_completed_at
+        float duration_ms
+    }
+
+    decision_logs {
+        string id PK
+        string cycle_id FK
+        int site_id FK
+        string target_asset_id FK
+        enum decision_type
+        string action
+        float setpoint_kw
+        string actor
+        string reason
+        float expected_savings_inr
+        float carbon_impact_kg
+    }
+
+    decision_alternatives {
+        int id PK
+        string cycle_id FK
+        string candidate_id
+        string strategy_description
+        float score
+        float cost_component
+        float carbon_component
+        bool is_selected
+        string rejected_reason
+    }
+
+    control_commands {
+        string id PK
+        string idempotency_key UK
+        string decision_id FK
+        string target_asset_id FK
+        string action
+        float requested_setpoint
+        enum status
+    }
+
+    building_configs {
+        int id PK
+        string asset_id FK,UK
+        string building_name
+        enum criticality_tier
+        float peak_load_kw
+    }
+
+    battery_configs {
+        int id PK
+        string asset_id FK,UK
+        float min_soc
+        float max_soc
+        float reserve_floor
+        float max_charge_power_kw
+        float max_discharge_power_kw
+        float round_trip_efficiency
+    }
+
+    alert_thresholds {
+        int id PK
+        string metric_name UK
+        float threshold_value
+        string unit
+        enum severity
+        bool is_active
+        int updated_by_user_id FK
+    }
+
+    vnm_sharing_rules {
+        int id PK
+        string building_asset_id FK
+        float sharing_ratio
+        int rule_version
+        string jurisdiction
+        int updated_by_user_id FK
+    }
+
+    audit_events {
+        int id PK
+        string event_type
+        int user_id FK
+        string actor
+        string action
+        string resource_type
+        string resource_id
+    }
+
+    sites ||--o{ assets : "has"
+    assets ||--o{ assets : "parent_asset"
+    assets ||--o{ telemetry_points : "records"
+    assets ||--o| asset_current_state : "latest_state"
+    assets ||--o| building_configs : "building_policy"
+    assets ||--o| battery_configs : "battery_limits"
+    assets ||--o{ vnm_sharing_rules : "vnm_rules"
+    assets ||--o{ decision_logs : "target_asset"
+    assets ||--o{ control_commands : "target_asset"
+
+    sites ||--o{ decision_cycles : "executes"
+    sites ||--o{ decision_logs : "logs"
+    decision_cycles ||--o{ decision_logs : "produces"
+    decision_cycles ||--o{ decision_alternatives : "evaluates"
+    decision_logs ||--o{ control_commands : "triggers"
+
+    users ||--o{ alert_thresholds : "updates"
+    users ||--o{ vnm_sharing_rules : "updates"
+    users ||--o{ audit_events : "triggers"
