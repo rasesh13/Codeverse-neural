@@ -79,3 +79,10 @@ Gemini_Generated_Image_*.png
 frontend/public/simulator/
 
 .vercel
+
+# Android build artifacts
+**/android/.gradle/
+**/android/build/
+**/android/app/build/
+**/android/local.properties
+*.apk

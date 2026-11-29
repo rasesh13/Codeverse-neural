@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import {
   AlertThreshold,
   BatteryConfig,
@@ -16,7 +17,12 @@ import {
   VNMSharingRule,
 } from '../types';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '';
+export const DEPLOYED_RENDER_BACKEND = 'https://surya-backend-tohi.onrender.com';
+
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL ||
+  (Capacitor.isNativePlatform() || import.meta.env.PROD ? DEPLOYED_RENDER_BACKEND : '')
+).replace(/\/+$/, '');
 
 export class ApiError extends Error {
   code: string;

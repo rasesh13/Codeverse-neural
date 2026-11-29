@@ -208,6 +208,28 @@ export const Login: React.FC<LoginProps> = ({ onNavigateSignup, onNavigateLandin
                 )}
               </span>
             </button>
+
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={async () => {
+                setEmail('admin@vitbhopal.ac.in');
+                setPassword('SuryaAdmin2026!');
+                clearError();
+                setIsSubmitting(true);
+                try {
+                  await login('admin@vitbhopal.ac.in', 'SuryaAdmin2026!');
+                  if (onSuccess) onSuccess();
+                } catch {
+                  // Handled in AuthContext
+                } finally {
+                  setIsSubmitting(false);
+                }
+              }}
+              className="surya-clay-pill-light flex w-full items-center justify-center gap-2 py-2.5 text-xs font-bold text-sky-700 hover:text-sky-900 border border-sky-200/80 bg-sky-50/60"
+            >
+              <span>⚡ Quick Demo Sign In (Campus Admin)</span>
+            </button>
           </form>
 
           <div className="space-y-3">

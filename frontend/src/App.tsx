@@ -31,6 +31,7 @@ import {
   LineChart,
   LogOut,
   LucideIcon,
+  Menu,
   Settings as SettingsIcon,
   Sun,
   User,
@@ -38,6 +39,7 @@ import {
 } from 'lucide-react';
 import { SuryaMark } from '@/components/SuryaMark';
 import { SuryaAiWidget } from './components/SuryaAiWidget';
+import { NotificationProvider, useNotifications } from './context/NotificationContext';
 
 export type NavTab =
   | 'overview'
@@ -113,6 +115,8 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
     () => (localStorage.getItem(ACTIVE_TAB_KEY) as NavTab | null) ?? 'overview',
   );
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const { sendTestNotification, unreadCount } = useNotifications();
   const menuRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const [navFade, setNavFade] = useState({ left: false, right: false });
@@ -367,7 +371,7 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
       <ConnectionBanner />
 
       {/* Main Content Viewport */}
-      <main className="relative z-10 mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+      <main className="relative z-10 mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 pb-28 sm:px-6 lg:px-8 lg:pb-8">
         <div key={current.id} className="surya-page">
           <ProtectedRoute requiredRole={current.id === 'settings' ? 'admin' : 'viewer'}>
             {current.id === 'overview' ? (
@@ -407,6 +411,167 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
           (a) => `[${a.severity}] ${a.metric_name ? `${a.metric_name}: ` : ''}${a.message}`,
         )}
       />
+
+      {/* Mobile Ergonomic Claymorphic Bottom Bar */}
+      <nav className="fixed inset-x-0 bottom-0 z-40 bg-[#edf2f8]/95 px-3 pb-[calc(env(safe-area-inset-bottom)+0.6rem)] pt-2 backdrop-blur-xl lg:hidden border-t border-slate-200/80 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+        <div className="surya-clay-surface mx-auto flex max-w-md items-center justify-around px-2 py-1 shadow-sm">
+          <button
+            onClick={() => {
+              setMobileMoreOpen(false);
+              selectTab('overview');
+            }}
+            className={`flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl transition-all ${
+              activeTab === 'overview' ? 'text-[#0891b2] font-bold' : 'text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <LayoutDashboard className="h-5 w-5" strokeWidth={activeTab === 'overview' ? 2.2 : 1.7} />
+            <span className="text-[10px]">Overview</span>
+          </button>
+          <button
+            onClick={() => {
+              setMobileMoreOpen(false);
+              selectTab('battery');
+            }}
+            className={`flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl transition-all ${
+              activeTab === 'battery' ? 'text-[#0891b2] font-bold' : 'text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <BatteryCharging className="h-5 w-5" strokeWidth={activeTab === 'battery' ? 2.2 : 1.7} />
+            <span className="text-[10px]">Battery</span>
+          </button>
+          <button
+            onClick={() => {
+              setMobileMoreOpen(false);
+              selectTab('forecast');
+            }}
+            className={`flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl transition-all ${
+              activeTab === 'forecast' ? 'text-[#0891b2] font-bold' : 'text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <LineChart className="h-5 w-5" strokeWidth={activeTab === 'forecast' ? 2.2 : 1.7} />
+            <span className="text-[10px]">Forecast</span>
+          </button>
+          <button
+            onClick={() => {
+              setMobileMoreOpen(false);
+              selectTab('grid');
+            }}
+            className={`flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl transition-all ${
+              activeTab === 'grid' ? 'text-[#0891b2] font-bold' : 'text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <Globe className="h-5 w-5" strokeWidth={activeTab === 'grid' ? 2.2 : 1.7} />
+            <span className="text-[10px]">Grid</span>
+          </button>
+          <button
+            onClick={() => {
+              setMobileMoreOpen(false);
+              selectTab('alerts');
+            }}
+            className={`relative flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl transition-all ${
+              activeTab === 'alerts' ? 'text-[#0891b2] font-bold' : 'text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <div className="relative">
+              <Bell className="h-5 w-5" strokeWidth={activeTab === 'alerts' ? 2.2 : 1.7} />
+              {(alertCount > 0 || unreadCount > 0) && (
+                <span className="absolute -top-1 -right-1.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-extrabold text-white shadow-sm">
+                  {alertCount || unreadCount}
+                </span>
+              )}
+            </div>
+            <span className="text-[10px]">Alerts</span>
+          </button>
+          <button
+            onClick={() => setMobileMoreOpen(!mobileMoreOpen)}
+            className={`flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl transition-all ${
+              ['twin', 'optimizer', 'renewables', 'scheduler', 'reports', 'settings'].includes(activeTab) || mobileMoreOpen
+                ? 'text-[#0891b2] font-bold'
+                : 'text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <Menu className="h-5 w-5" strokeWidth={1.7} />
+            <span className="text-[10px]">More</span>
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile "More" Drawer Sheet */}
+      {mobileMoreOpen && (
+        <div className="fixed inset-0 z-50 flex flex-col justify-end bg-black/40 backdrop-blur-sm lg:hidden animate-in fade-in duration-200">
+          <div
+            className="fixed inset-0"
+            onClick={() => setMobileMoreOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 surya-clay-surface max-h-[80vh] overflow-y-auto rounded-t-3xl border-t border-slate-200 p-5 shadow-2xl space-y-4">
+            <div className="mx-auto h-1 w-12 rounded-full bg-slate-300" />
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200/60">
+              <div className="font-display text-sm font-bold text-[#0b1220]">Additional Views & Tools</div>
+              <button
+                onClick={() => setMobileMoreOpen(false)}
+                className="text-xs font-semibold text-slate-500 hover:text-slate-800"
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              {[
+                { id: 'twin' as NavTab, label: 'Digital Twin', icon: Cpu },
+                { id: 'optimizer' as NavTab, label: 'Optimizer', icon: Zap },
+                { id: 'renewables' as NavTab, label: 'Renewables', icon: Sun },
+                { id: 'scheduler' as NavTab, label: 'Scheduler', icon: Activity },
+                { id: 'reports' as NavTab, label: 'Reports', icon: FileSpreadsheet },
+                ...(isAdmin ? [{ id: 'settings' as NavTab, label: 'Settings', icon: SettingsIcon }] : []),
+              ].map((item) => {
+                const Icon = item.icon;
+                const isSelected = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      selectTab(item.id);
+                      setMobileMoreOpen(false);
+                    }}
+                    className={`flex items-center gap-3 p-3 rounded-2xl border text-left transition-all ${
+                      isSelected
+                        ? 'bg-[#0891b2]/10 border-[#0891b2]/30 text-[#0891b2] font-semibold'
+                        : 'bg-white/80 border-slate-200/70 text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <Icon className="h-5 w-5 flex-shrink-0" />
+                    <span className="text-xs font-medium">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="pt-2 border-t border-slate-200/60 space-y-2">
+              <button
+                onClick={() => {
+                  sendTestNotification();
+                }}
+                className="surya-clay-pill-light flex w-full items-center justify-center gap-2 py-2.5 text-xs font-semibold text-sky-700"
+              >
+                <Bell className="h-4 w-4" />
+                <span>Test Local Notification Sound & Banner</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  logout();
+                  setMobileMoreOpen(false);
+                }}
+                className="flex w-full items-center justify-center gap-2 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -512,7 +677,9 @@ const RootApp: React.FC = () => {
 export function App() {
   return (
     <AuthProvider>
-      <RootApp />
+      <NotificationProvider>
+        <RootApp />
+      </NotificationProvider>
     </AuthProvider>
   );
 }

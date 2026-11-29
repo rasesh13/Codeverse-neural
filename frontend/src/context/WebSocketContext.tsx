@@ -1,6 +1,9 @@
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
 import { useAuth } from './AuthContext';
 import { AlertSeverity, DecisionCycle, SiteRead, WebSocketEnvelope } from '../types';
+import { notificationService } from '../services/notificationService';
+import { apiTwin, DEPLOYED_RENDER_BACKEND } from '../services/api';
+import { Capacitor } from '@capacitor/core';
 
 export type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'reconnecting' | 'error';
 
@@ -71,7 +74,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setConnectionStatus(retryCountRef.current > 0 ? 'reconnecting' : 'connecting');
 
     // When the API lives on another origin (e.g. Render), connect the socket there too.
-    const apiBase = import.meta.env.VITE_API_URL as string | undefined;
+    const apiBase =
+      (import.meta.env.VITE_API_URL as string | undefined) ||
+      (Capacitor.isNativePlatform() || import.meta.env.PROD ? DEPLOYED_RENDER_BACKEND : undefined);
     const socketBase = apiBase
       ? apiBase.replace(/^http/, 'ws').replace(/\/+$/, '')
       : `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}`;
@@ -138,9 +143,20 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               };
             });
           } else if (envelope.type === 'full_cycle') {
-            setLatestCycle(envelope.data as DecisionCycle);
+            const cycleData = envelope.data as DecisionCycle;
+            setLatestCycle(cycleData);
+            const firstReason = cycleData?.decisions?.[0]?.reason;
+            if (firstReason) {
+              notificationService.notify({
+                id: `cycle_${cycleData.id || Date.now()}`,
+                title: '⚡ Automated Dispatch Update',
+                body: firstReason,
+                level: 'info',
+              });
+            }
           } else if (envelope.type === 'alert') {
             const alertPayload = envelope.data as AlertNotification;
+            const notifSeverity = alertPayload.severity === 'critical' ? 'critical' : alertPayload.severity === 'warning' ? 'warning' : 'info';
             setActiveAlerts((prev) => [
               {
                 id: alertPayload.id || `alert-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
@@ -151,6 +167,12 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               },
               ...prev.slice(0, 49),
             ]);
+            notificationService.notify({
+              id: alertPayload.id || `alert_${Date.now()}`,
+              title: `${alertPayload.severity === 'critical' ? '🚨' : '⚠️'} Microgrid Alert: ${alertPayload.severity.toUpperCase()}`,
+              body: alertPayload.message || 'Operational threshold violation detected',
+              level: notifSeverity,
+            });
           }
         } catch {
           // Ignore non-JSON socket packets
@@ -233,6 +255,32 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       disconnect();
     };
   }, [isAuthenticated, token, connect, disconnect]);
+
+  // Fallback polling when WebSocket is disconnected or inactive
+  useEffect(() => {
+    if (!isAuthenticated || !token || connectionStatus === 'connected') return;
+
+    let isMounted = true;
+    const pollTwin = async () => {
+      try {
+        const live = await apiTwin.getSiteTwin();
+        if (isMounted && live) {
+          setTwinData((prev) => (prev ? { ...prev, ...live } : live));
+          setLastMessageAt(new Date());
+          setStalenessSeconds(0);
+        }
+      } catch {
+        // Silent catch for intermittent network hiccup
+      }
+    };
+
+    pollTwin();
+    const pollInterval = setInterval(pollTwin, 10000);
+    return () => {
+      isMounted = false;
+      clearInterval(pollInterval);
+    };
+  }, [isAuthenticated, token, connectionStatus]);
 
   const isStale = stalenessSeconds >= STALENESS_THRESHOLD_SECONDS;
 
