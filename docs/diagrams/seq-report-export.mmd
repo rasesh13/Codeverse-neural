@@ -1,0 +1,25 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#94a3b8', 'primaryTextColor': '#0f172a', 'lineColor': '#334155'}}}%%
+sequenceDiagram
+    actor U as User (Reports.tsx)
+    participant FE as apiExport.downloadReport()
+    participant API as GET /api/v1/export/{csv|pdf}
+    participant GUARD as require_viewer_or_above
+    participant SVC as ExportService (ReportLab / csv)
+    participant DB as DecisionLog + TelemetryPoint
+
+    U->>FE: Click "Export CSV" or "Executive PDF Report"
+    alt Current UI Defect (D3)
+        FE->>API: Opens URL with ?token=JWT (no Authorization header)
+        API->>GUARD: HTTPBearer expects Authorization: Bearer <JWT>
+        GUARD-->>API: 401 AUTH_REQUIRED
+        API-->>U: Download fails (401 Unauthorized)
+    else Direct API Call with Bearer Header
+        FE->>API: GET /api/v1/export/{csv|pdf}?site_id=1 (Authorization: Bearer)
+        API->>GUARD: Validate JWT
+        GUARD-->>API: User
+        API->>SVC: generate_csv_report() / generate_pdf_report()
+        SVC->>DB: Query decision_logs, telemetry_points
+        DB-->>SVC: Records
+        SVC-->>API: RFC 4180 CSV string / ReportLab PDF bytes
+        API-->>FE: 200 OK (Content-Disposition: attachment)
+    end
