@@ -1,224 +1,158 @@
-# System Architecture
+# SURYA System Architecture
 
-This document describes how SURYA is put together **as implemented today**. Where the code differs from the original design in `spec.md` and `PLAN.md`, this document follows the code. Proposed improvements are kept separate, in [limitations-and-roadmap.md](limitations-and-roadmap.md).
+This document presents the code-verified architecture of **SURYA** across system context, runtime containers, backend internals, simulated live telemetry, dispatch optimization, database schema, ML pipeline, deployment topologies, authentication/RBAC, and sequence flows.
 
-Related: [backend.md](backend.md) · [frontend.md](frontend.md) · [database.md](database.md) · [deployment.md](deployment.md) · [workflows.md](workflows.md)
+All diagrams are stored as standalone Mermaid sources in [`docs/diagrams/`](diagrams/README.md) and rendered to SVG/PNG in [`docs/images/diagrams/`](images/diagrams/).
+
+> **Status Legend (applies to all diagrams):**  
+> - **Solid line (`-->`)**: Implemented and invoked at runtime.  
+> - **Dashed line (`-.->`)**: Implemented in code, but **not wired** at runtime (or `postMessage` unconsumed).  
+> - **Labelled fallback / placeholder**: Active fallback when external resources or local model weights are absent.
 
 ---
 
-## 1. Overview
+## 1. System Context
 
-SURYA (Smart Unified Renewable Yield Automation) is an energy-management console for a campus microgrid. The reference site is VIT Bhopal University: 300 kW of solar, 120 kW of wind, two battery units, three buildings and a grid feeder.
+![System Context Diagram](images/diagrams/system-context.svg)
 
-The repository contains **four independently built applications** and one offline training pipeline:
+* **What it shows:** External actors (`Admin`, `Operator`, `Viewer`), client surfaces (React Web Console, embedded Three.js 3D Simulator, Capacitor Android App), the single-worker FastAPI backend, relational database, and external APIs (Open-Meteo, `wttr.in`, Google Identity Services).
+* **Why it matters:** Clarifies that the 3D simulator runs its own client-side energy/weather model and its `postMessage` telemetry is not consumed by the console, while the mobile app polls the backend over LAN HTTP.
+* **Key files:** `backend/main.py`, `frontend/src/App.tsx`, `simulator/src/App.jsx`, `mobile/src/App.tsx`.
+* **Source:** [`docs/diagrams/system-context.mmd`](diagrams/system-context.mmd) · [PNG](images/diagrams/system-context.png)
 
-| Part | Path | Stack | Runs where | Talks to |
-| --- | --- | --- | --- | --- |
-| Backend API | `backend/` | Python, FastAPI, SQLAlchemy async, Pydantic v2 | Render (`render.yaml`), Docker (`backend/Dockerfile`) or local Uvicorn | Database, Open-Meteo, Google JWKS |
-| Web console | `frontend/` | React 18, TypeScript, Vite 5, Tailwind 3 | Vercel (`vercel.json`), nginx container, or the Vite dev server | Backend REST and WebSocket |
-| 3D campus simulator | `simulator/` | React 19, three.js, @react-three/fiber | Built into `frontend/public/simulator/` and shown in an iframe | wttr.in and Open-Meteo for weather only; **not** the backend |
-| Android app "SURYA Ops" | `mobile/` | React 19, Capacitor 8 | Android phones on the same network as the backend | Backend REST (polling) |
-| ML training scripts | `training/` | pandas, LightGBM, XGBoost, scikit-learn | A developer workstation (hard-coded `D:\` paths) | Local datasets, Open-Meteo archive |
+---
 
-## 2. System context
+## 2. Container Architecture
 
-Source: [diagrams/system-architecture.mmd](diagrams/system-architecture.mmd)
+![Container Architecture Diagram](images/diagrams/container-architecture.svg)
 
-```mermaid
-flowchart LR
-    subgraph Clients
-        WEB["Web console<br/>React 18 + Vite SPA"]
-        SIM["3D simulator<br/>iframe /simulator/"]
-        MOB["SURYA Ops Android"]
-    end
-    subgraph Backend["FastAPI process"]
-        API["REST /api/v1/*, /health"]
-        WS["WebSocket /ws"]
-        SCHED["DecisionScheduler"]
-        MLS["ML fluctuation stream"]
-        DM["DecisionManager"]
-        FC["ML forecaster"]
-    end
-    DB[("PostgreSQL / SQLite")]
-    OM["Open-Meteo"]
-    GOOG["Google Identity"]
-    WEB -->|JSON + JWT| API
-    WEB -->|WSS ?token| WS
-    WEB --> SIM
-    MOB -->|JSON + JWT, polling| API
-    API --> DB
-    API -->|JWKS| GOOG
-    SCHED --> DM --> DB
-    MLS --> FC -->|weather| OM
-    MLS --> DM
-    MLS --> DB
-    SCHED -->|full_cycle| WS
-    MLS -->|twin_update| WS
-```
+* **What it shows:** The runtime boundaries inside the single-worker Uvicorn process (`REST Routers`, `WebSocketManager`, `DecisionScheduler`, `MLMicrogridSyncService`, `SuryaMLForecaster`), browser SPA + iframe, Android app, and PostgreSQL/SQLite database.
+* **Why it matters:** Highlights why SURYA must run with **one backend worker**: the 10s scheduler, 3s ML stream, WebSocket connection set, rate limiter, and emergency-stop flag all reside in process memory.
+* **Key files:** `backend/main.py`, `backend/ws/routes_ws.py`, `frontend/src/pages/DigitalTwin.tsx`, `mobile/src/lib/api.ts`.
+* **Source:** [`docs/diagrams/container-architecture.mmd`](diagrams/container-architecture.mmd) · [PNG](images/diagrams/container-architecture.png)
 
-How to read it: arrows show who initiates a connection. Everything inside "FastAPI process" runs in **one Python process**. The scheduler and the ML stream are `asyncio` tasks started in the application lifespan, not separate services.
+---
 
-## 3. Architectural style and key decisions
+## 3. Backend Internals & Unwired Components
 
-| Decision | What the code does | Why it works for this project | Trade-off |
-| --- | --- | --- | --- |
-| Modular monolith | One FastAPI app holds the REST API, WebSocket hub, optimiser and ML inference (`backend/main.py`) | Simple to deploy on one free-tier service; no inter-service networking | Background loops, the WebSocket hub, the rate limiter and the emergency-stop flag are all **per-process in-memory state**. Running more than one worker or instance breaks them (see §9). |
-| Layered backend | routers (`backend/api`) → services (`backend/services`) → repositories (`backend/db/repositories`) → ORM models (`backend/models`) | The optimisation services are pure Python classes that are easy to unit-test | Several routers bypass the repositories and query models directly |
-| Async everywhere | SQLAlchemy async engine, async route handlers | Lets the background loops share the event loop with request handling | Some blocking calls run on the event loop: Open-Meteo through `urllib` (5 s timeout), joblib inference, and `/forecast/train-region`, which trains models synchronously |
-| Stateless JWT auth | HS256 access tokens with a per-user `token_version` for revocation | No session store needed | No refresh tokens. Tokens live in browser `localStorage`. |
-| Explainable decisions | Each cycle stores the chosen decision **and** the rejected candidates with scores | The UI can show why the optimiser chose an option | Tables grow without bound because there is no retention job |
-| Simulation-backed "live" data | No hardware adapter is wired in. Live values come from `MLMicrogridSyncService`: weather from Open-Meteo, ML or dummy P50, plus Gaussian noise. | Gives a demo that responds to real weather | The "zero simulation" statements in the old README, `spec.md` and the landing page do not match the implementation |
-| Frontend as static SPA | Vite build with no SSR, state-based navigation (no router) | Free static hosting on Vercel | No deep links per page. Every page is in a single 717 kB JS chunk. |
+![Backend Internals Diagram](images/diagrams/backend-internals.svg)
 
-## 4. Components and responsibilities
+* **What it shows:** Request flow from FastAPI routers (`routes_*.py`) through domain services (`DecisionManager`, `DispatchOptimizer`, `MLMicrogridSyncService`, `SuryaMLForecaster`, `ExportService`) and repositories (`UserRepository`, `TwinRepository`, `DecisionRepository`) to SQLAlchemy models.
+* **Why it matters:** Explicitly distinguishes active runtime paths from implemented-but-unwired modules (`backend/adapters/*`, `BatteryScheduler`, `VNMOptimizer`, `LoadAdvisor`).
+* **Key files:** `backend/api/*.py`, `backend/services/*.py`, `backend/adapters/*.py`, `backend/db/repositories/*.py`.
+* **Source:** [`docs/diagrams/backend-internals.mmd`](diagrams/backend-internals.mmd) · [PNG](images/diagrams/backend-internals.png)
 
-### Backend (detail in [backend.md](backend.md))
+---
 
-| Component | Module | Responsibility |
-| --- | --- | --- |
-| App factory and lifespan | `backend/main.py` | Middleware, routers, DB init and seed, starting the scheduler and the ML stream |
-| Settings | `backend/config.py` | Typed environment configuration with cross-field and production checks |
-| Auth | `backend/api/deps.py`, `backend/services/auth_crypto.py`, `backend/services/google_identity.py` | JWT issue and verify, Argon2id, Google ID-token verification, role guards |
-| Digital twin | `backend/api/routes_twin.py`, `backend/services/digital_twin_store.py`, `backend/db/repositories/twin_repo.py` | Latest asset states and campus aggregates |
-| Decision engine | `backend/services/decision_manager.py` plus `forecast_engine`, `reliability_guard`, `dispatch_optimizer` (`cost_optimizer`, `carbon_optimizer`), `battery_scheduler`, `vnm_optimizer`, `load_advisor` | One optimisation cycle: forecast, reliability check, candidate dispatch scoring, persistence |
-| Scheduler | `backend/services/scheduler.py` | Runs a cycle every `DECISION_CYCLE_SECONDS` under an `asyncio.Lock`; holds the E-stop and closed-loop flags |
-| ML forecasting | `backend/services/surya_ml_forecaster.py` | Loads models, 48-hour forecasts, real-time point predictions, live weather |
-| ML sync / fluctuation | `backend/services/ml_microgrid_sync.py` | Writes ML-derived values into the twin every 3 s and broadcasts them |
-| Realtime hub | `backend/ws/` | Authenticated WebSocket connections and broadcast |
-| Export | `backend/services/export_service.py` | CSV and PDF (ReportLab) reports |
-| Hardware adapters | `backend/adapters/` (REST, Modbus TCP, MQTT, in-memory stub) | **Implemented and unit-tested but not used at runtime.** Nothing constructs an adapter outside the tests. |
-| Telemetry quality | `backend/services/telemetry_quality.py` | Unit normalisation and quality flags. Used by the adapters and tests only. |
+## 4. Data Flow of "Live" Values
 
-### Web console (detail in [frontend.md](frontend.md))
+![Live Data Flow Diagram](images/diagrams/live-data-flow.svg)
 
-`App.tsx` switches between the landing page, login, signup and console. The console has 11 tabs: Overview, Forecast, Digital Twin, Optimizer, Renewables, Battery, Grid, Scheduler, Alerts, Reports, and Settings (admin only). Shared state lives in `AuthContext` (token and user) and `WebSocketContext` (live twin, latest cycle, alerts, connection state).
+* **What it shows:** How "live" campus values are synthesized every 3.0 seconds: Open-Meteo weather (60s TTL cache, or analytical diurnal fallback) feeds `SuryaMLForecaster.predict_realtime_point()`, which uses `DummyQuantileModel` if `D:\codes\model files for surya` is absent. `MLMicrogridSyncService` adds bounded noise, updates `AssetCurrentState` and `TelemetryPoint`, and broadcasts over `/ws`.
+* **Why it matters:** Documents honestly that no physical meters or inverters are connected at runtime; real hardware adapters exist in `backend/adapters/` but are not wired.
+* **Key files:** `backend/services/ml_microgrid_sync.py`, `backend/services/surya_ml_forecaster.py`, `backend/ws/websocket_manager.py`.
+* **Source:** [`docs/diagrams/live-data-flow.mmd`](diagrams/live-data-flow.mmd) · [PNG](images/diagrams/live-data-flow.png)
 
-### Simulator and mobile app
+---
 
-See [simulator.md](simulator.md) and [mobile-app.md](mobile-app.md). The simulator is self-contained: it posts telemetry messages to its parent window, but the console does not listen for them. The mobile app polls REST endpoints and runs its own alert rules on the device.
+## 5. Dispatch Decision Flowchart
 
-## 5. Communication
+![Dispatch Decision Flowchart](images/diagrams/dispatch-decision-flowchart.svg)
 
-| From → To | Protocol | Auth | Notes |
-| --- | --- | --- | --- |
-| Console → backend REST | HTTPS JSON via `fetch` (`frontend/src/services/api.ts`) | `Authorization: Bearer` from `localStorage` | Base URL is `VITE_API_URL`, or same origin if it is unset. Two pages use hard-coded relative `fetch('/api/v1/forecast/48h')`, which ignores `VITE_API_URL`. |
-| Console → backend WebSocket | `ws(s)://<VITE_API_URL host or page host>/ws?token=<jwt>` | JWT in the query string | 15 s client `ping`; exponential-backoff reconnect up to 30 s |
-| Console → simulator | `<iframe src="/simulator/index.html?embed=1#vit-bhopal">` | none | One-way; no data exchange |
-| Mobile → backend | HTTP JSON via Capacitor native HTTP | Bearer | Polls every 10 s by default; background check about every 15 min |
-| Backend → DB | SQLAlchemy async (asyncpg or aiosqlite) | Credentials in `DATABASE_URL` | |
-| Backend → Open-Meteo | HTTPS GET `api.open-meteo.com/v1/forecast` | none | 60 s cache per region; offline fallback |
-| Backend → Google | HTTPS GET JWKS `googleapis.com/oauth2/v3/certs` | none | Keys cached for 6 h by `PyJWKClient` |
+* **What it shows:** The 10-second `DecisionScheduler` execution pipeline: in-memory E-stop check, `DigitalTwinStore` snapshot loading, `ReliabilityGuard` + `ForecastEngine`, candidate generation in `DispatchOptimizer` (`0.6` cost + `0.4` carbon), persistence of `decision_cycles`/`decision_logs`/`decision_alternatives`, and WebSocket broadcast.
+* **Why it matters:** Shows how explainable decisions and rejected alternatives are recorded, and why `control_commands` remains empty at runtime (`BatteryScheduler` / `VNMOptimizer` / `LoadAdvisor` receive no DB configs).
+* **Key files:** `backend/services/scheduler.py`, `backend/services/decision_manager.py`, `backend/services/dispatch_optimizer.py`, `backend/services/reliability_guard.py`.
+* **Source:** [`docs/diagrams/dispatch-decision-flowchart.mmd`](diagrams/dispatch-decision-flowchart.mmd) · [PNG](images/diagrams/dispatch-decision-flowchart.png)
 
-## 6. Request lifecycle
+---
 
-Source: [diagrams/request-lifecycle.mmd](diagrams/request-lifecycle.mmd)
+## 6. Sequence Diagrams
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Client
-    participant MW as CORS + RequestCorrelation middleware
-    participant H as Route handler
-    participant Dep as Dependencies
-    participant DB as Database
-    C->>MW: request with Bearer JWT
-    MW->>MW: assign X-Request-ID
-    MW->>H: dispatch
-    H->>Dep: get_db, get_current_user / require_role
-    Dep->>DB: load user, compare token_version
-    H->>DB: query / commit
-    H-->>MW: Pydantic model as JSON
-    MW-->>C: response + X-Request-ID
-```
+### 6a. Email & Password Login
+![Email Login Sequence](images/diagrams/seq-email-login.svg)
+* **What it shows:** Rate-limited (`15/60s`) credential lookup, Argon2id verification, HS256 JWT creation (`token_version` embedded), and `localStorage` persistence.
+* **Key files:** `backend/api/routes_auth.py`, `backend/services/auth_crypto.py`, `frontend/src/pages/Login.tsx`.
+* **Source:** [`docs/diagrams/seq-email-login.mmd`](diagrams/seq-email-login.mmd) · [PNG](images/diagrams/seq-email-login.png)
 
-Middleware order: `CORSMiddleware` is added last, so it is the outermost layer. `RequestCorrelationMiddleware` runs inside it. Exception handlers turn any error into the envelope documented in [api-reference.md](api-reference.md#error-envelope).
+### 6b. Google Sign-In & Role Assignment
+![Google Sign-In Sequence](images/diagrams/seq-google-signin.svg)
+* **What it shows:** Google ID token verification against Google JWKS, followed by role assignment: new Google users default to `OPERATOR` (unlike email signup's `VIEWER`), and a hard-coded email address (`raseshvarshney@gmail.com`) is promoted to `ADMIN`.
+* **Key files:** `backend/api/routes_auth.py`, `backend/services/google_identity.py`, `frontend/src/components/GoogleSignInButton.tsx`.
+* **Source:** [`docs/diagrams/seq-google-signin.mmd`](diagrams/seq-google-signin.mmd) · [PNG](images/diagrams/seq-google-signin.png)
 
-## 7. Data flow: from weather to dashboard
+### 6c. 10-Second Decision Cycle
+![10s Decision Cycle Sequence](images/diagrams/seq-decision-cycle.svg)
+* **What it shows:** End-to-end 10-second loop from `DecisionScheduler` lock acquisition through `DecisionManager`, `DispatchOptimizer`, database persistence, and WebSocket broadcast.
+* **Key files:** `backend/services/scheduler.py`, `backend/services/decision_manager.py`, `backend/ws/websocket_manager.py`.
+* **Source:** [`docs/diagrams/seq-decision-cycle.mmd`](diagrams/seq-decision-cycle.mmd) · [PNG](images/diagrams/seq-decision-cycle.png)
 
-```mermaid
-flowchart LR
-    OM["Open-Meteo current weather"] --> FC["ml_forecaster.predict_realtime_point<br/>(ML or dummy P50)"]
-    FC --> STEP["generate_live_fluctuation_step<br/>mean-reverting Gaussian noise"]
-    STEP -->|"UPDATE asset_current_state<br/>INSERT telemetry_points"| DB[("DB")]
-    STEP -->|"twin_update"| WS["WebSocket clients"]
-    STEP -->|"every 8th step"| DM["DecisionManager cycle"]
-    SCHED["DecisionScheduler every 10 s"] --> DM
-    DM -->|"decision_cycles, logs, alternatives"| DB
-    DM -->|"full_cycle"| WS
-    DB -->|"GET /twin/live, /decisions/*"| UI["Console and mobile"]
-```
+### 6d. Emergency Stop
+![Emergency Stop Sequence](images/diagrams/seq-emergency-stop.svg)
+* **What it shows:** Admin-only E-stop toggle via `POST /api/v1/control/emergency-stop`, recording an `AuditEvent` in the DB while toggling an **in-memory** flag on `DecisionScheduler`. Crucially, `MLMicrogridSyncService` (the 3s stream) does not check this flag.
+* **Key files:** `backend/api/routes_control.py`, `backend/services/scheduler.py`, `backend/services/ml_microgrid_sync.py`.
+* **Source:** [`docs/diagrams/seq-emergency-stop.mmd`](diagrams/seq-emergency-stop.mmd) · [PNG](images/diagrams/seq-emergency-stop.png)
 
-1. At startup the lifespan starts `ml_sync_service.start_background_streaming(interval_seconds=3.0, site_id=1)`.
-2. Each step gets weather (cached for 60 s), computes a physics baseline and the model's P50, then moves the previous solar, wind and demand values towards it with Gaussian noise. The new state is written to `asset_current_state` and `telemetry_points`.
-3. Each step broadcasts `twin_update`. The console merges it into `WebSocketContext.twinData`; the mobile app sees the change on its next poll.
-4. Every eighth step (about 24 s) the stream runs a decision cycle and broadcasts `full_cycle`. The scheduler also runs a cycle every `DECISION_CYCLE_SECONDS`.
+### 6e. Report Generation (CSV / PDF)
+![Report Export Sequence](images/diagrams/seq-report-export.svg)
+* **What it shows:** Backend `ExportService` generating RFC 4180 CSV and ReportLab PDF responses behind `require_viewer_or_above`, contrasted with the current `Reports.tsx` UI defect (`?token=` query parameter instead of `Authorization: Bearer` header, returning 401).
+* **Key files:** `backend/api/routes_export.py`, `backend/services/export_service.py`, `frontend/src/pages/Reports.tsx`.
+* **Source:** [`docs/diagrams/seq-report-export.mmd`](diagrams/seq-report-export.mmd) · [PNG](images/diagrams/seq-report-export.png)
 
-## 8. Authentication and authorization boundaries
+---
 
-- **Public:** `/`, `/health*`, `/docs`, the auth endpoints, **all `/api/v1/forecast/*` routes** and **all ML twin routes** under `/api/v1/twin/...` (reset, apply, fluctuate).
-- **Any authenticated user:** twin reads, telemetry series, `/auth/me`, `/auth/logout`, the WebSocket.
-- **Role-gated:** decisions and export (viewer+), force-cycle and command acknowledgement (operator+), settings writes and emergency stop (admin).
+## 7. Database Entity-Relationship Diagram
 
-Details and diagram: [authentication-and-authorization.md](authentication-and-authorization.md). Risks: [security.md](security.md).
+![Database ER Diagram](images/diagrams/er-diagram.svg)
 
-## 9. Error propagation, recovery and concurrency
+* **What it shows:** All 14 SQLAlchemy tables (`users`, `sites`, `assets`, `telemetry_points`, `asset_current_state`, `decision_cycles`, `decision_logs`, `decision_alternatives`, `control_commands`, `building_configs`, `battery_configs`, `alert_thresholds`, `vnm_sharing_rules`, `audit_events`), their primary/foreign keys, and cardinality.
+* **Why it matters:** Reflects the exact schema managed by Alembic migrations `001_initial_schema.py` and `002_telemetry_decisions.py`.
+* **Key files:** `backend/models/*.py`, `backend/db/migrations/versions/*.py`.
+* **Source:** [`docs/diagrams/er-diagram.mmd`](diagrams/er-diagram.mmd) · [PNG](images/diagrams/er-diagram.png)
 
-- **HTTP errors:** route code raises `HTTPException` with `{code, message}`, which is converted to the error envelope. Unhandled exceptions are logged as JSON with the request ID and returned as `500 INTERNAL_SERVER_ERROR`.
-- **Scheduler:** each cycle runs under `asyncio.Lock`. A cycle that is triggered while another is running is skipped (`force-cycle` returns `409`). Exceptions are caught, counted in `consecutive_failures` and shown on `/health/scheduler`; the loop continues.
-- **ML stream:** exceptions in a step are logged as warnings and the loop continues after `interval_seconds`.
-- **Weather:** network failure falls back to the last cached value, then to a time-of-day solar model.
-- **Model files missing:** the forecaster substitutes `DummyQuantileModel`, which always predicts 50 × quantile factor, and generated metrics. `is_ready()` still returns `true`.
-- **Console:** many pages show hard-coded fallback data when an API call fails (see [frontend.md](frontend.md#fallback-and-mock-data)). The WebSocket reconnects with exponential backoff, and a banner shows the connection state.
+---
 
-### Process model constraint
+## 8. ML Training & Inference Pipeline
 
-All of the following live in module-level singletons inside one Python process:
+![ML Pipeline Diagram](images/diagrams/ml-pipeline.svg)
 
-| State | Location |
+* **What it shows:** Offline training scripts (`training/step1..6_*.py`, `train_vit_bhopal_models.py`), artifact paths (`./models/` in repo vs hardcoded `D:\codes\model files for surya` in `surya_ml_forecaster.py`), `DummyQuantileModel` fallback, and `/api/v1/forecast/*` endpoints.
+* **Why it matters:** Explains why cloud/dev deployments fall back to `DummyQuantileModel` despite `.joblib` files existing in `./models/`, and documents that `POST /api/v1/forecast/train-region` runs `step5` synchronously without auth.
+* **Key files:** `training/*.py`, `backend/services/surya_ml_forecaster.py`, `backend/api/routes_forecast.py`.
+* **Source:** [`docs/diagrams/ml-pipeline.mmd`](diagrams/ml-pipeline.mmd) · [PNG](images/diagrams/ml-pipeline.png)
+
+---
+
+## 9. Deployment Topologies
+
+![Deployment Topologies Diagram](images/diagrams/deployment.svg)
+
+* **What it shows:** Split cloud deployment (`render.yaml` + `vercel.json`) alongside self-hosted container deployment (`docker-compose.yml` + `nginx/nginx.conf`).
+* **Why it matters:** Captures real deployment constraints: `backend/Dockerfile` omits `training/` (breaking `routes_forecast` import), `backend/entrypoint.sh` defaults to 4 workers (duplicating schedulers), and `Overview.tsx`/`Forecast.tsx` use relative `/api/v1/forecast/48h` fetches on Vercel.
+* **Key files:** `render.yaml`, `vercel.json`, `docker-compose.yml`, `nginx/nginx.conf`, `backend/Dockerfile`, `frontend/Dockerfile`.
+* **Source:** [`docs/diagrams/deployment.mmd`](diagrams/deployment.mmd) · [PNG](images/diagrams/deployment.png)
+
+---
+
+## 10. Authentication & RBAC Matrix
+
+![Auth and RBAC Matrix](images/diagrams/auth-rbac-matrix.svg)
+
+* **What it shows:** Access matrix across `Anonymous`, `Viewer`, `Operator`, and `Admin` roles versus backend endpoint groups.
+* **Why it matters:** Flags unauthenticated forecast routes (including mutating `/reload`, `/train-region`, `/reset-to-zero`) and unauthenticated mutating twin routes (`/twin/reset-to-zero`, `/twin/fluctuate-*`), plus `/ws` skipping `token_version` revocation checks.
+* **Key files:** `backend/api/deps.py`, `backend/api/routes_*.py`, `backend/ws/routes_ws.py`.
+* **Source:** [`docs/diagrams/auth-rbac-matrix.mmd`](diagrams/auth-rbac-matrix.mmd) · [PNG](images/diagrams/auth-rbac-matrix.png)
+
+---
+
+## 11. Live UI Screenshots
+
+| Screen | Capture |
 | --- | --- |
-| Emergency-stop and closed-loop flags | `DecisionScheduler` instance |
-| WebSocket connections | `ws_manager` |
-| Rate-limit counters | `rate_limiter` |
-| ML stream task and last state | `ml_sync_service` |
-| Control-policy weight changes | cached `Settings` object |
-
-`render.yaml` deliberately runs **one** worker. `backend/entrypoint.sh` (Docker) defaults to `--workers 4`, which gives four schedulers, four ML streams writing the same rows, E-stop applying to only one worker, and WebSocket clients receiving only their own worker's events.
-
-## 10. Deployment topology
-
-Source: [diagrams/deployment-architecture.mmd](diagrams/deployment-architecture.mmd). Full instructions are in [deployment.md](deployment.md).
-
-```mermaid
-flowchart TB
-    subgraph Hosted
-        V["Vercel: frontend/dist + /simulator/"] -.->|"VITE_API_URL"| RW["Render: surya-backend (1 worker)"]
-        RW --> RDB[("Render Postgres")]
-    end
-    subgraph Compose["docker-compose"]
-        NG["nginx :80"] -->|"/api/, /ws, /health"| BE["backend :8000 (4 workers)"]
-        BE --> PG[("postgres:16")]
-    end
-```
-
-## 11. Configuration and environment separation
-
-`ENVIRONMENT` drives three behaviours (`backend/main.py`, `backend/config.py`):
-
-| | development / test | staging | production |
-| --- | --- | --- | --- |
-| Create tables at startup | yes | no (use Alembic) | no (use Alembic) |
-| Seed demo microgrid and accounts | yes | if `SEED_DEMO_DATA=true` | if `SEED_DEMO_DATA=true` |
-| Strict checks: no `*` in CORS, JWT secret ≥ 32 chars and not a known default, no stub adapter | no | no | yes (startup fails otherwise) |
-
-The frontend's only build-time configuration is `VITE_API_URL` and `VITE_GOOGLE_CLIENT_ID`. See [environment-configuration.md](environment-configuration.md).
-
-## 12. Scaling considerations and bottlenecks
-
-| Area | Current behaviour | Effect |
-| --- | --- | --- |
-| Horizontal scaling | In-process singletons (§9) | Only one instance and one worker is correct today |
-| DB write rate | About 9 telemetry rows every 3 s plus about 5 decision rows every 10 s, with no purge | Free-tier Postgres storage fills over time |
-| Event loop blocking | Synchronous Open-Meteo fetch (≤ 5 s, at most once a minute per region), synchronous model training in `/forecast/train-region` | API latency spikes; training blocks the whole server |
-| Twin endpoints | One state query per asset | Fine at 9 assets; would need a join for large sites |
-| Frontend bundle | One 717 kB JS chunk | Slower first load on mobile networks |
-| Render free plan | Instances sleep when idle | Cold starts; the background loops stop while the instance sleeps |
+| **Login** | ![SURYA Login Screen](images/screenshots/login.png) |
+| **Mission Control (Live Overview)** | ![Mission Control Live Overview](images/screenshots/dashboard-live-overview.png) |
+| **Digital Twin & 3D Simulator** | ![Campus Digital Twin with 3D Simulator](images/screenshots/digital-twin-3d.png) |
+| **ML Forecast & Uncertainty Bands** | ![48h Forecast with P10-P90 Uncertainty Bands](images/screenshots/forecast-uncertainty.png) |
+| **Optimizer & Decision Audit** | ![Optimizer Decision Audit Timeline](images/screenshots/optimizer-decision-audit.png) |
+| **Reports & Export** | ![Reports and Data Export Page](images/screenshots/reports-export.png) |
+| **Settings & Policies (Admin)** | ![System Settings and Policies](images/screenshots/settings-policies.png) |
+| **Mobile Viewport (390×844)** | ![Console Mobile Viewport UI](images/screenshots/mobile-viewport-ui.png) |
