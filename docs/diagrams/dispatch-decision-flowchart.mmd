@@ -1,0 +1,23 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#94a3b8', 'primaryTextColor': '#0f172a', 'lineColor': '#334155', 'secondaryColor': '#f1f5f9', 'tertiaryColor': '#fef3c7'}}}%%
+flowchart TD
+    START(["DecisionScheduler Tick (10s)\nbackend/services/scheduler.py"]) --> ESTOP{"In-Memory E-Stop\nActive?"}
+    ESTOP -->|"Yes"| SKIP["Skip Cycle / Halted Status\n(Note: ML 3s stream ignores this)"]
+    ESTOP -->|"No"| SNAP["Load DigitalTwinStore Snapshot\n(Assets, AssetCurrentState)"]
+
+    SNAP --> REL["ReliabilityGuard.assess()\nCheck Telemetry Quality, Reserve Margin,\nCritical Loads (Tier 1/2/3)"]
+    SNAP --> FCAST["ForecastEngine.generate()\n48h Campus Solar/Wind/Demand"]
+
+    REL --> CAND["DispatchOptimizer.optimize()\nGenerate Candidate Strategies"]
+    FCAST --> CAND
+
+    CAND --> EVAL["Evaluate Each Candidate:\n1. CostOptimizer (TOD Tariff INR)\n2. CarbonOptimizer (0.82 kg CO2/kWh)\n3. Physical Feasibility & BESS Reserve"]
+    EVAL --> SCORE["Score Feasible Candidates:\nWeighted Score = 0.6 * Cost + 0.4 * Carbon\n(Normalized [0..1], lower is better)"]
+
+    SCORE --> OPT_UNWIRED["BatteryScheduler / VNMOptimizer / LoadAdvisor"]
+    SCORE --> SELECT["Select Lowest-Score Feasible Strategy\nCreate DecisionLog + DecisionAlternatives"]
+    OPT_UNWIRED -.->|"Not invoked (DB configs not passed)"| SELECT
+
+    SELECT --> PERSIST["Persist to DB:\ndecision_cycles, decision_logs,\ndecision_alternatives"]
+    PERSIST --> CMD{"Closed-Loop Enabled\n& Battery Plans?"}
+    CMD -.->|"False / Empty plans"| NOCMD["control_commands stays empty"]
+    PERSIST --> BCAST["ws_manager.broadcast()\nNotify Web Console Clients"]
