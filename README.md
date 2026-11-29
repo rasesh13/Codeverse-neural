@@ -1,161 +1,110 @@
 # SURYA: Smart Unified Renewable Yield Automation
 
-SURYA is an energy-management platform for campus microgrids. It keeps a live digital twin of a campus (solar, wind, battery storage, buildings, grid), forecasts renewable generation with ML models driven by live weather, and runs an explainable cost-and-carbon optimiser every few seconds. Results are delivered to a web console, a 3D campus simulator and an Android alerts app.
+SURYA is an energy-management platform for campus microgrids. It maintains a digital twin of campus generation, storage, buildings, and grid interconnection, forecasts solar/wind/demand with quantile intervals (`P10`/`P50`/`P90`), and runs an explainable cost-and-carbon dispatch optimizer every 10 seconds.
 
-The reference deployment models **VIT Bhopal University**: 300 kW solar, 120 kW wind, 2 × 125 kW battery units, three buildings and an 11 kV grid feeder.
+The reference deployment models **VIT Bhopal University**: 300 kW solar PV, 120 kW wind, 2 × 125 kW (500 kWh) battery storage, three load-tiered buildings, and an 11 kV grid feeder.
 
-## Problem and objectives
+![SURYA Mission Control Live Overview](docs/images/screenshots/dashboard-live-overview.png)
 
-Campus microgrids mix variable renewables, storage and grid supply under time-of-day tariffs and carbon targets. Operators need to know the current state, what is coming, and what action is best and why. SURYA aims to:
+---
 
-- Present one live view of every energy asset and the campus totals.
-- Forecast solar, wind and demand with uncertainty bands (P10/P50/P90).
-- Choose dispatch strategies that balance cost and carbon (weights 0.6 / 0.4 by default), while protecting critical loads and battery reserves.
-- Record every decision with its reasons and the rejected alternatives, for audit.
-- Alert operators on their phones.
-
-## Features
-
-| Feature | Status |
-| --- | --- |
-| Live digital twin API, campus aggregates, WebSocket streaming | ✅ Implemented |
-| Explainable dispatch optimisation every 10 s with scored alternatives | ✅ Implemented |
-| 48-hour ML forecast (LightGBM / XGBoost quantiles) and live Open-Meteo weather | ⚠️ Partial: real models load only from a local path; deployments use placeholder models ([details](docs/ml-and-forecasting.md)) |
-| Battery scheduling, virtual net metering, load-shift advice | ⚠️ Implemented and tested but not invoked at runtime ([details](docs/backend.md#5-services)) |
-| Email/password and Google sign-in, admin/operator/viewer roles | ✅ Implemented |
-| Emergency stop, settings changes with an audit trail | ✅ Implemented (E-stop state is in memory) |
-| CSV / PDF reports | ✅ API; ⚠️ console download buttons currently fail ([details](docs/frontend.md#8-known-defects)) |
-| 3D campus simulator (12 campuses, weather and hazard drills) | ✅ Standalone visualisation, embedded in the console |
-| SURYA Ops Android app with on-device alert rules and notifications | ✅ Implemented (LAN HTTP) |
-| Hardware adapters (REST / Modbus / MQTT) | ⚠️ Implemented and tested, not wired |
-
-> **About the "live" data:** no metering hardware is connected. Live values are generated every 3 s from real weather (Open-Meteo), the forecast model's P50 and small random variation. See [workflows.md](docs/workflows.md#ml-fluctuation-stream-the-source-of-live-values).
-
-## Technology stack
-
-| Layer | Technologies |
-| --- | --- |
-| Backend | Python 3.11+, FastAPI, Uvicorn, Pydantic v2, SQLAlchemy 2 (async), Alembic, PyJWT, Argon2, ReportLab |
-| ML | pandas, NumPy, scikit-learn, LightGBM, XGBoost, joblib |
-| Database | PostgreSQL (asyncpg) in production; SQLite (aiosqlite) for development and tests |
-| Web console | React 18, TypeScript, Vite 5, Tailwind CSS 3, framer-motion, GSAP, Lenis, lucide-react |
-| Simulator | React 19, three.js, @react-three/fiber, @react-three/drei, Vite 8 |
-| Mobile | React 19, Capacitor 8 (Android), Vite 8 |
-| Infrastructure | Render (backend and Postgres), Vercel (console), Docker Compose with nginx (self-hosted) |
-| Integrations | Open-Meteo (weather), Google Identity Services, wttr.in (simulator weather) |
-
-## Architecture
+## Architecture at a Glance
 
 ```mermaid
 flowchart LR
-    WEB["Web console (React)"] -->|REST + WebSocket| API["FastAPI backend"]
-    WEB -->|iframe| SIM["3D simulator"]
-    MOB["SURYA Ops (Android)"] -->|REST polling| API
-    API --> DB[("PostgreSQL / SQLite")]
-    API -->|weather| OM["Open-Meteo"]
-    API -->|JWKS| G["Google"]
-    subgraph API_internal["inside the backend process"]
-        SCHED["Decision scheduler (10 s)"]
-        STREAM["ML fluctuation stream (3 s)"]
-    end
+    WEB["Web Console (React 18)"] -->|"REST + WS (/ws)"| API["FastAPI Backend (1 Worker)"]
+    WEB -.->|"iframe postMessage (unconsumed)"| SIM["3D Simulator (Three.js)"]
+    MOB["SURYA Ops (Android)"] -->|"REST Polling (10s)"| API
+    API -->|"Async SQLAlchemy"| DB[("PostgreSQL 16 / SQLite")]
+    API -->|"60s TTL Weather"| OM["Open-Meteo REST"]
+    API -->|"JWKS Verify"| G["Google Identity"]
 ```
 
-Full description: [docs/architecture.md](docs/architecture.md).
+> **Legend:** Solid = implemented and active at runtime · Dashed = implemented, not wired / unconsumed.  
+> **Source files:** `backend/main.py`, `frontend/src/App.tsx`, `frontend/src/pages/DigitalTwin.tsx`, `mobile/src/lib/api.ts`.  
+> Full architecture, 14 system diagrams (Mermaid + SVG/PNG), and sequence flows: **[docs/architecture.md](docs/architecture.md)** · **[docs/diagrams/README.md](docs/diagrams/README.md)**.
 
-## Repository structure
+---
 
-```text
-backend/      FastAPI app: api/ routes, services/ (optimisers, scheduler, ML), models/, db/ (migrations, seed), ws/, adapters/
-frontend/     React web console (src/pages, components, context, services)
-simulator/    3D campus simulator (built into frontend/public/simulator)
-mobile/       SURYA Ops Android app (Capacitor)
-training/     Offline ML training scripts
-tests/backend/  pytest suite
-docs/         Documentation
-nginx/        nginx config for the Docker frontend
-render.yaml, vercel.json, docker-compose.yml, alembic.ini, requirements.txt, pyproject.toml
-spec.md, PLAN.md  Original specification and plan (historical)
-```
+## Features & Runtime Status
 
-## Quick start
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Live digital twin API, campus aggregates, WebSocket streaming | Implemented | Simulated every 3s from Open-Meteo + P50 + noise (`ml_microgrid_sync.py`); no hardware meters wired |
+| Explainable dispatch optimization every 10s (`0.6` cost / `0.4` carbon) | Implemented | `scheduler.py` + `dispatch_optimizer.py` |
+| Multi-horizon ML forecast (24h–14d, `P10`/`P50`/`P90`) & Open-Meteo weather | Partial | `surya_ml_forecaster.py` looks for `D:\codes\model files for surya`; falls back to `DummyQuantileModel` when absent |
+| Battery scheduling, Virtual Net Metering (VNM), load-shift advice | Partial | Implemented & unit-tested, **not invoked at runtime** (`scheduler.py` does not pass DB configs) |
+| Email/password (Argon2id + JWT) and Google OAuth sign-in, RBAC | Implemented | Security findings tracked in [docs/security.md](docs/security.md) (e.g., unauthenticated forecast/mutating twin routes) |
+| Emergency stop & settings audit trail | Partial | Audit persisted in DB; E-stop flag held **in process memory** and ignored by the 3s ML stream |
+| CSV / PDF reports (ReportLab) | Partial | Backend API works with Bearer header; `Reports.tsx` passes `?token=` in URL, causing 401 in browser |
+| 3D campus simulator (11 Indian campuses, hazard drills) | Implemented | Standalone Three.js app embedded via `<iframe>` in `DigitalTwin.tsx` with its own energy model |
+| SURYA Ops Android app (Capacitor 8) | Implemented | LAN HTTP polling (`10s`); evaluates alert thresholds on-device |
+| Hardware adapters (REST / Modbus / MQTT) | Partial | Implemented & unit-tested in `backend/adapters/`, **not wired at runtime** |
 
-**Prerequisites:** Python 3.11 or 3.12, Node.js 22, Git. Details: [docs/installation-and-setup.md](docs/installation-and-setup.md).
+> **About the "live" data:** No physical metering hardware is connected. Live telemetry is synthesized every 3 seconds from Open-Meteo weather, `SuryaMLForecaster.predict_realtime_point()`, and bounded random variation (`backend/services/ml_microgrid_sync.py`).
+
+---
+
+## Visual Tour
+
+| View | Screenshot |
+| --- | --- |
+| **Landing Page (3D Scrollytelling)** | ![SURYA 3D Landing Hero](docs/images/screenshots/landing-hero.png) |
+| **ML Forecasting (`P10`–`P90` Uncertainty)** | ![ML Forecast Uncertainty Chart](docs/images/screenshots/forecast-uncertainty.png) |
+| **3D Campus Digital Twin** | ![3D Campus Simulator Embedded in Digital Twin](docs/images/screenshots/digital-twin-3d.png) |
+| **Optimizer & Decision Audit** | ![Optimizer Decision Audit Timeline](docs/images/screenshots/optimizer-decision-audit.png) |
+
+Additional captures (`login.png`, `reports-export.png`, `settings-policies.png`, `mobile-viewport-ui.png`) live in `docs/images/screenshots/`.
+
+---
+
+## Quick Start
+
+**Prerequisites:** Python 3.11+, Node.js 22, Git. See [docs/installation-and-setup.md](docs/installation-and-setup.md) for full details.
 
 ```bash
 git clone https://github.com/rasesh13/Codeverse-neural.git
 cd Codeverse-neural
 
-# Backend (from the repository root)
+# 1. Backend (repository root; creates SQLite DB & seeds VIT Bhopal demo data)
 python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 cp .env.example .env                 # set JWT_SECRET_KEY; defaults use SQLite
 uvicorn backend.main:app --reload --port 8000
-# → http://127.0.0.1:8000/docs   (development mode creates tables and seeds the demo campus)
+# -> http://127.0.0.1:8000/docs
 
-# Web console (second terminal)
+# 2. Web console (second terminal)
 cd frontend
 npm ci
-npm run build:simulator              # optional: 3D view for the Digital Twin tab
-npm run dev                          # → http://localhost:5173 (proxies /api and /ws to :8000)
+npm run build:simulator              # optional: builds 3D view into frontend/public/simulator
+npm run dev                          # -> http://127.0.0.1:5173 (proxies /api and /ws to :8000)
 ```
 
-**Environment:** see [docs/environment-configuration.md](docs/environment-configuration.md). Many variables in `.env.example` are validated at startup but not used at runtime.
+> **Single-worker constraint:** Run Uvicorn with **one worker** (`--workers 1`). The `DecisionScheduler`, `WebSocketManager`, `MLMicrogridSyncService`, rate limiter, and emergency-stop flag all live in process memory.
 
-**Database:** SQLite needs no setup. For PostgreSQL, set `DATABASE_URL` and run `alembic upgrade head` ([docs/database.md](docs/database.md)).
-
-### Production builds
+### Tests & Diagram Generation
 
 ```bash
-npm --prefix frontend run build:simulator && npm --prefix frontend run build   # → frontend/dist
-alembic upgrade head && uvicorn backend.main:app --host 0.0.0.0 --port $PORT   # single worker
+python -m pytest                     # Backend unit & integration tests (133 tests)
+python -m ruff check backend tests   # Backend linter
+npm --prefix frontend run build      # TypeScript + Vite production build
+npm --prefix simulator test          # Simulator unit tests (19 tests)
+bash scripts/generate-diagrams.sh    # Re-render docs/diagrams/*.mmd -> SVG & PNG
 ```
 
-### Tests
-
-```bash
-python -m pytest                     # backend
-python -m ruff check backend tests   # lint
-npm --prefix frontend run lint
-npm --prefix simulator test
-```
-
-Current results, including known failures, are in [docs/testing.md](docs/testing.md).
-
-## Deployment
-
-- **Backend and Postgres:** Render blueprint (`render.yaml`).
-- **Web console:** Vercel (`vercel.json`); set `VITE_API_URL` to the backend URL.
-- **Self-hosted:** `docker compose up --build`. Read the known issues first.
-
-See [docs/deployment.md](docs/deployment.md). Run the backend with **one worker**: the scheduler, WebSocket hub and emergency-stop state are held in process memory.
-
-The configuration references `https://surya-sim.vercel.app` as the console origin. Its availability was not verified while writing this documentation.
-
-## Security
-
-Read [docs/security.md](docs/security.md) before deploying. In brief:
-
-- Demo admin credentials are in the public source and are seeded when `SEED_DEMO_DATA=true`.
-- Several ML and forecast routes that change state are unauthenticated.
-- A hard-coded email address is promoted to admin on Google sign-in.
-
-## Known limitations
-
-See [docs/limitations-and-roadmap.md](docs/limitations-and-roadmap.md) for the full list of partial features, verified defects and the proposed roadmap.
+---
 
 ## Documentation
 
-The full index is at **[docs/README.md](docs/README.md)**:
+- **[Architecture & Diagrams](docs/architecture.md)** · **[Diagram Index](docs/diagrams/README.md)**
+- **[Backend](docs/backend.md)** · **[Frontend](docs/frontend.md)** · **[API Reference](docs/api-reference.md)** · **[Database](docs/database.md)**
+- **[Auth & RBAC](docs/authentication-and-authorization.md)** · **[Security](docs/security.md)** · **[Deployment](docs/deployment.md)**
+- **[ML & Forecasting](docs/ml-and-forecasting.md)** · **[3D Simulator](docs/simulator.md)** · **[Mobile App](docs/mobile-app.md)**
+- **[Limitations & Roadmap](docs/limitations-and-roadmap.md)** · **[Known Issues](docs/KNOWN_ISSUES.md)** · **[Contributing](docs/contributing.md)**
 
-- [Architecture](docs/architecture.md) · [Backend](docs/backend.md) · [Frontend](docs/frontend.md) · [API reference](docs/api-reference.md) · [Database](docs/database.md)
-- [Auth](docs/authentication-and-authorization.md) · [Security](docs/security.md) · [Deployment](docs/deployment.md) · [Testing](docs/testing.md) · [Troubleshooting](docs/troubleshooting.md)
-- [ML & forecasting](docs/ml-and-forecasting.md) · [Simulator](docs/simulator.md) · [Mobile app](docs/mobile-app.md) · [User guide](docs/user-guide.md) · [Contributing](docs/contributing.md)
-
-## Contributing
-
-See [docs/contributing.md](docs/contributing.md) for the workflow, coding conventions, how to add endpoints, pages and entities, and the review checklist.
+---
 
 ## License
 
-There is no `LICENSE` file in the repository. The previous README stated: "Proprietary and Confidential." Ask the repository owner before reusing the code.
+There is no `LICENSE` file in this repository. Ask the repository owner before reusing the code.
