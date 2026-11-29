@@ -1,0 +1,17 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#94a3b8', 'primaryTextColor': '#0f172a', 'lineColor': '#334155', 'secondaryColor': '#f1f5f9', 'tertiaryColor': '#fef3c7'}}}%%
+flowchart LR
+    OM["Open-Meteo Live API\n(GHI, DNI, Temp, Wind, Cloud)"] -->|"60s TTL Cache\n(urllib.request)"| FC["SuryaMLForecaster\n(surya_ml_forecaster.py)"]
+    OM -.->|"On network timeout/error"| PHYS["Analytical Diurnal Fallback\n(sin^2 solar + wind curve)"]
+    PHYS --> FC
+
+    MODELS["Model Artifacts\n(D:\\codes\\model files for surya)"] -.->|"Absent in cloud/dev"| DUMMY["DummyQuantileModel\n(Placeholder Fallback)"]
+    DUMMY --> FC
+
+    FC -->|"predict_realtime_point()\nP50 Solar, Wind, Demand"| SYNC["MLMicrogridSyncService\n(3.0s background loop)"]
+    SYNC -->|"Adds small random noise\n(No hardware meters connected)"| STATE["Updated AssetCurrentState\n+ TelemetryPoint rows"]
+    STATE -->|"SQLAlchemy Commit"| DB[("SQLite / PostgreSQL")]
+
+    SYNC -->|"WebSocket broadcast\n(fluctuation_step)"| WS["WebSocketManager (/ws)"]
+    WS -->|"Live JSON frame"| UI["Web Console (React Context)\n+ Overview / Forecast / Twin"]
+
+    HW["Real Hardware Meters\n(Modbus / MQTT / REST)"] -.->|"Not wired at runtime"| SYNC
