@@ -1,0 +1,34 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#94a3b8', 'primaryTextColor': '#0f172a', 'lineColor': '#334155', 'secondaryColor': '#f1f5f9', 'tertiaryColor': '#fef3c7'}}}%%
+flowchart LR
+    subgraph Roles["Roles (backend/api/deps.py)"]
+        ANON["Anonymous (No JWT)"]
+        VIEW["Viewer"]
+        OP["Operator"]
+        ADM["Admin"]
+    end
+
+    subgraph Endpoints["API & WebSocket Endpoints"]
+        PUB["GET /health*, POST /auth/login, /signup, /google"]
+        FCAST["Forecast Routes (/api/v1/forecast/*)\nIncludes mutating /reload, /train-region, /reset-to-zero\n[SECURITY FINDING S2/S3: UNAUTHENTICATED]"]
+        TWIN_MUT["Mutating Twin Routes\n/twin/reset-to-zero, /apply-ml-prediction, /fluctuate-*\n[SECURITY FINDING S2: UNAUTHENTICATED]"]
+        READ["Read Routes\n/twin/live, /decisions/*, /export/*, GET /settings/*"]
+        CTRL["Operator Controls\nPOST /control/force-cycle, /commands/{id}/acknowledge"]
+        ADMIN_R["Admin Governance\nPOST /control/emergency-stop, PUT/POST /settings/*"]
+        WS_R["WS /ws?token=JWT\n(Skips token_version check S9)"]
+    end
+
+    ANON --> PUB
+    ANON -.->|"Allowed (Missing Auth Guard)"| FCAST
+    ANON -.->|"Allowed (Missing Auth Guard)"| TWIN_MUT
+
+    VIEW --> READ
+    VIEW --> WS_R
+
+    OP --> READ
+    OP --> CTRL
+    OP --> WS_R
+
+    ADM --> READ
+    ADM --> CTRL
+    ADM --> ADMIN_R
+    ADM --> WS_R
