@@ -96,7 +96,7 @@ Follow this 5-minute tour to experience all core capabilities of the SURYA platf
 3. **Emergency Reserve Floor**: $20.0\%$ SoC is locked strictly for Tier 1 Critical loads and cannot be discharged for economic tariff arbitrage.
 
 #### Q3: "What happens if external weather forecasting APIs go down?"
-**Answer**: In `backend/services/agnitia_ml_forecaster.py`, weather API calls are cached with a 60-second TTL. If external network access fails, the engine gracefully falls back to an internal analytical diurnal solar curve ($P_{\text{solar}} \propto \sin^2$) and regional wind distributions, tagging the output confidence as degraded.
+**Answer**: In `backend/services/surya_ml_forecaster.py`, weather API calls are cached with a 60-second TTL. If external network access fails, the engine gracefully falls back to an internal analytical diurnal solar curve ($P_{\text{solar}} \propto \sin^2$) and regional wind distributions, tagging the output confidence as degraded.
 
 #### Q4: "How does your Virtual Net Metering (VNM) solver work?"
 **Answer**: Implemented in `backend/services/vnm_optimizer.py`. Indian state regulations require inter-building solar credits to follow registered sharing ratios. We enforce $\sum \alpha_i = 1.000$. We support two strategies: *Proportional* (distributes energy strictly by configured ratio) and *Critical-First* (allocates solar credits to Tier 1 Critical buildings up to their measured interval consumption first, distributing remaining surplus proportionally).

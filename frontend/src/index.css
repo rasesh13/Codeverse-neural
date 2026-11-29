@@ -12,7 +12,7 @@
   --neu-shadow: rgba(162, 177, 198, 0.56);
   --neu-ink: #0f172a;
   font-family: 'Plus Jakarta Sans', 'Outfit Variable', system-ui, sans-serif;
-  line-height: 1.5;
+  line-height: 1.6;
   font-weight: 400;
   color-scheme: light;
   background-color: #e4ebf5;
@@ -25,14 +25,15 @@ body {
   min-height: 100vh;
   background-color: #e4ebf5;
   color: #0f172a;
+  letter-spacing: -0.01em;
 }
 
 h1,
 h2,
 h3,
 .font-display {
-  font-family: 'Space Grotesk', 'Outfit Variable', system-ui, sans-serif;
-  letter-spacing: -0.025em;
+  font-family: 'Plus Jakarta Sans', 'Outfit Variable', system-ui, sans-serif;
+  letter-spacing: -0.015em;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -183,8 +184,8 @@ h3,
 
 @keyframes suryaRise {
   0% {
-    opacity: 0;
-    transform: translateY(10px);
+    opacity: 0.85;
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -199,14 +200,14 @@ h3,
 }
 
 .surya-page {
-  animation: suryaRise 0.32s cubic-bezier(0.32, 0.72, 0, 1) backwards;
+  animation: suryaRise 0.18s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .surya-page h1,
 .surya-page h2,
 .surya-page h3 {
-  font-family: 'Space Grotesk', 'Outfit Variable', system-ui, sans-serif;
-  letter-spacing: -0.025em;
+  font-family: 'Plus Jakarta Sans', 'Outfit Variable', system-ui, sans-serif;
+  letter-spacing: -0.015em;
 }
 
 .surya-pop {
@@ -266,15 +267,6 @@ h3,
 .surya-console .surya-tabs::-webkit-scrollbar {
   display: none;
 }
-
-.surya-page > div > * {
-  animation: suryaRise 0.42s cubic-bezier(0.32, 0.72, 0, 1) backwards;
-}
-.surya-page > div > *:nth-child(2) { animation-delay: 0.04s; }
-.surya-page > div > *:nth-child(3) { animation-delay: 0.08s; }
-.surya-page > div > *:nth-child(4) { animation-delay: 0.12s; }
-.surya-page > div > *:nth-child(5) { animation-delay: 0.16s; }
-.surya-page > div > *:nth-child(n + 6) { animation-delay: 0.2s; }
 
 .surya-page h1 {
   color: #0f172a;

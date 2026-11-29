@@ -4,7 +4,7 @@ Initializes and seeds:
   - Campus Site (VIT Bhopal University - Kothri Kalan Microgrid)
   - 8 Connected Assets (300 kW Solar PV, 120 kW Wind Turbines, 500 kWh BESS, Academic Blocks, MPMKVVCL 11kV Grid)
   - Building Criticality Configurations & Battery Boundaries
-  - Live Initial Telemetry & States calibrated to Agnitia ML Model (Central India - Bhopal)
+  - Live Initial Telemetry & States calibrated to SURYA ML Model (Central India - Bhopal)
   - Initial Optimization Decision Cycles & Alternatives
 """
 import asyncio
@@ -29,7 +29,7 @@ from backend.models.telemetry import (
     TelemetryQuality,
 )
 from backend.models.user import User, UserRole
-from backend.services.agnitia_ml_forecaster import ml_forecaster
+from backend.services.surya_ml_forecaster import ml_forecaster
 from backend.services.auth_crypto import hash_password
 from backend.services.decision_manager import DecisionManager
 
@@ -40,18 +40,18 @@ async def seed_vit_bhopal_microgrid(session: AsyncSession) -> None:
     now = utc_now()
 
     # 1. Seed or Verify Users
-    stmt = select(User).where(User.email == "operator@surya.local")
+    stmt = select(User).where(User.email == "operator@surya-campus.in")
     existing_user = (await session.execute(stmt)).scalar_one_or_none()
     if not existing_user:
         admin_user = User(
-            email="operator@surya.local",
+            email="operator@surya-campus.in",
             password_hash=hash_password("SuryaAdmin2026!"),
             role=UserRole.ADMIN,
             is_active=True,
             token_version=1,
         )
         session.add(admin_user)
-        logger.info("Created admin user: operator@surya.local")
+        logger.info("Created admin user: operator@surya-campus.in")
 
     stmt_edu = select(User).where(User.email == "admin@vitbhopal.ac.in")
     existing_edu = (await session.execute(stmt_edu)).scalar_one_or_none()

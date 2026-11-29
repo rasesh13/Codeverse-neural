@@ -82,7 +82,7 @@ How to read it: arrows show who initiates a connection. Everything inside "FastA
 | Digital twin | `backend/api/routes_twin.py`, `backend/services/digital_twin_store.py`, `backend/db/repositories/twin_repo.py` | Latest asset states and campus aggregates |
 | Decision engine | `backend/services/decision_manager.py` plus `forecast_engine`, `reliability_guard`, `dispatch_optimizer` (`cost_optimizer`, `carbon_optimizer`), `battery_scheduler`, `vnm_optimizer`, `load_advisor` | One optimisation cycle: forecast, reliability check, candidate dispatch scoring, persistence |
 | Scheduler | `backend/services/scheduler.py` | Runs a cycle every `DECISION_CYCLE_SECONDS` under an `asyncio.Lock`; holds the E-stop and closed-loop flags |
-| ML forecasting | `backend/services/agnitia_ml_forecaster.py` | Loads models, 48-hour forecasts, real-time point predictions, live weather |
+| ML forecasting | `backend/services/surya_ml_forecaster.py` | Loads models, 48-hour forecasts, real-time point predictions, live weather |
 | ML sync / fluctuation | `backend/services/ml_microgrid_sync.py` | Writes ML-derived values into the twin every 3 s and broadcasts them |
 | Realtime hub | `backend/ws/` | Authenticated WebSocket connections and broadcast |
 | Export | `backend/services/export_service.py` | CSV and PDF (ReportLab) reports |

@@ -25,8 +25,8 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 import xgboost as xgb
 
 try:
-    WEATHER_DIR = Path(r"D:\codes\datasets for agnitia hack it\regional_weather")
-    MODEL_OUT_DIR = Path(r"D:\codes\model files for agnitia hack it\regional")
+    WEATHER_DIR = Path(r"D:\codes\datasets for surya\regional_weather")
+    MODEL_OUT_DIR = Path(r"D:\codes\model files for surya\regional")
     WEATHER_DIR.mkdir(parents=True, exist_ok=True)
     MODEL_OUT_DIR.mkdir(parents=True, exist_ok=True)
 except Exception:
@@ -76,7 +76,7 @@ def fetch_or_load_regional_weather(
         f"&timezone=Asia%2FKolkata"
     )
 
-    req = urllib.request.Request(url, headers={"User-Agent": "AgnitiaVPP/2.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "SuryaVPP/2.0"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         raw_json = json.loads(resp.read().decode("utf-8"))
 

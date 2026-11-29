@@ -1,0 +1,173 @@
+{
+  "solar_plant_inverter": {
+    "target": "solar_ac_power_kw",
+    "plant": "Plant 1 Inverter Sensors (15-min)",
+    "baseline_metrics": {
+      "MAE": 1033.83,
+      "RMSE": 1661.23,
+      "MAPE": 36.3,
+      "WAPE": 16.46,
+      "R2": 0.9565
+    },
+    "lgb_metrics": {
+      "MAE": 209.7,
+      "RMSE": 437.69,
+      "MAPE": 12.51,
+      "WAPE": 3.34,
+      "R2": 0.997,
+      "coverage_pct": 77.22,
+      "sharpness_kw": 506.02
+    },
+    "xgb_metrics": {
+      "MAE": 235.77,
+      "RMSE": 476.32,
+      "MAPE": 5.34,
+      "WAPE": 3.75,
+      "R2": 0.9964,
+      "coverage_pct": 94.46,
+      "sharpness_kw": 2644.23
+    },
+    "ensemble_cqr_metrics": {
+      "MAE": 217.24,
+      "RMSE": 447.8,
+      "MAPE": 2.58,
+      "WAPE": 3.46,
+      "R2": 0.9968,
+      "coverage_pct": 93.35,
+      "sharpness_kw": 1058.4
+    },
+    "features": [
+      "IRRADIATION",
+      "AMBIENT_TEMPERATURE",
+      "MODULE_TEMPERATURE",
+      "temp_diff",
+      "hour_sin",
+      "hour_cos",
+      "irrad_derated",
+      "irrad_sq",
+      "irrad_lag1",
+      "irrad_lag2",
+      "irrad_roll4_mean",
+      "irrad_roll4_std",
+      "irrad_diff1",
+      "mod_temp_lag1",
+      "temp_diff_lag1"
+    ]
+  },
+  "solar_plant_2_inverter": {
+    "target": "solar_ac_power_kw",
+    "plant": "Plant 2 Inverter Sensors (15-min)",
+    "baseline_metrics": {
+      "MAE": 1349.65,
+      "RMSE": 2431.67,
+      "MAPE": 6168.22,
+      "WAPE": 30.09,
+      "R2": 0.8057
+    },
+    "lgb_metrics": {
+      "MAE": 648.98,
+      "RMSE": 1746.18,
+      "MAPE": 6185.8,
+      "WAPE": 14.47,
+      "R2": 0.8998,
+      "coverage_pct": 75.15,
+      "sharpness_kw": 1547.67
+    },
+    "xgb_metrics": {
+      "MAE": 723.73,
+      "RMSE": 1783.94,
+      "MAPE": 5774.69,
+      "WAPE": 16.13,
+      "R2": 0.8954,
+      "coverage_pct": 88.65,
+      "sharpness_kw": 3399.44
+    },
+    "ensemble_cqr_metrics": {
+      "MAE": 662.24,
+      "RMSE": 1729.3,
+      "MAPE": 5976.02,
+      "WAPE": 14.76,
+      "R2": 0.9017,
+      "coverage_pct": 87.73,
+      "sharpness_kw": 2113.47
+    },
+    "features": [
+      "IRRADIATION",
+      "AMBIENT_TEMPERATURE",
+      "MODULE_TEMPERATURE",
+      "temp_diff",
+      "hour_sin",
+      "hour_cos",
+      "irrad_derated",
+      "irrad_sq",
+      "irrad_lag1",
+      "irrad_lag2",
+      "irrad_roll4_mean",
+      "irrad_roll4_std",
+      "irrad_diff1",
+      "mod_temp_lag1",
+      "temp_diff_lag1"
+    ]
+  },
+  "wind_turbine_scada": {
+    "target": "wind_turbine_active_power_kw",
+    "plant": "Commercial Turbine SCADA (10-min)",
+    "baseline_metrics": {
+      "MAE": 350.25,
+      "RMSE": 474.67,
+      "MAPE": 134.64,
+      "WAPE": 69.51,
+      "R2": 0.0433
+    },
+    "lgb_metrics": {
+      "MAE": 39.47,
+      "RMSE": 62.21,
+      "MAPE": 185.47,
+      "WAPE": 7.83,
+      "R2": 0.9836,
+      "coverage_pct": 80.93,
+      "sharpness_kw": 132.99
+    },
+    "xgb_metrics": {
+      "MAE": 45.91,
+      "RMSE": 73.02,
+      "MAPE": 269.09,
+      "WAPE": 9.11,
+      "R2": 0.9774,
+      "coverage_pct": 96.53,
+      "sharpness_kw": 478.01
+    },
+    "ensemble_cqr_metrics": {
+      "MAE": 41.7,
+      "RMSE": 66.16,
+      "MAPE": 226.39,
+      "WAPE": 8.27,
+      "R2": 0.9814,
+      "coverage_pct": 95.23,
+      "sharpness_kw": 305.5
+    },
+    "features": [
+      "WindSpeed",
+      "wind_speed_sq",
+      "wind_speed_cube",
+      "wind_dir_sin",
+      "wind_dir_cos",
+      "AmbientTemperatue",
+      "air_density_proxy",
+      "wind_power_density",
+      "ws_lag1",
+      "ws_lag2",
+      "ws_lag3",
+      "ws_lag6",
+      "ws_roll6_mean",
+      "ws_roll6_std",
+      "ws_turbulence",
+      "ws_diff1",
+      "yaw_error_deg",
+      "hour_sin",
+      "hour_cos",
+      "month_sin",
+      "month_cos"
+    ]
+  }
+}

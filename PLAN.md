@@ -1,6 +1,6 @@
 # SURYA: Implementation Plan & Milestone Roadmap
 
-This document outlines the step-by-step implementation plan for **SURYA** (Smart Unified Renewable Yield Automation), a production-oriented virtual power plant platform for multi-building campuses, strictly following [`spec.md`](file:///c:/Users/Kunal/OneDrive/Desktop/test/Agnitia-hack-it/spec.md).
+This document outlines the step-by-step implementation plan for **SURYA** (Smart Unified Renewable Yield Automation), a production-oriented virtual power plant platform for multi-building campuses, strictly following `spec.md`.
 
 > **Hard Boundary Reminder**: No simulator, synthetic curves, demo playback, or fake live data shall be implemented. Real adapter boundaries with offline/stale state indicators are used throughout.
 

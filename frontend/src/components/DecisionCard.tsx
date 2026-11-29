@@ -20,6 +20,18 @@ interface DecisionCardProps {
   onViewAlternatives?: (cycleId: string) => void;
 }
 
+const formatIstTime = (dateStr: string) => {
+  if (!dateStr) return '';
+  const dStr = dateStr.endsWith('Z') || dateStr.includes('+') ? dateStr : `${dateStr}Z`;
+  return new Date(dStr).toLocaleTimeString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true,
+  });
+};
+
 export const DecisionCard: React.FC<DecisionCardProps> = ({ decision, onViewAlternatives }) => {
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
 
@@ -78,7 +90,7 @@ export const DecisionCard: React.FC<DecisionCardProps> = ({ decision, onViewAlte
         <div className="flex items-center gap-3 text-xs text-slate-400">
           <span className="flex items-center gap-1 font-mono">
             <Clock className="h-3.5 w-3.5 text-slate-500" />
-            {new Date(decision.created_at).toLocaleTimeString()}
+            {formatIstTime(decision.created_at)}
           </span>
           <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-mono text-slate-300">
             Confidence: {(decision.confidence * 100).toFixed(0)}%

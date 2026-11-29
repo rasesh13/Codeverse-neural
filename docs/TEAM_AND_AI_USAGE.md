@@ -1,7 +1,7 @@
 # Team Contributions & AI Usage Disclosure
 
 > **Transparency, Authorship Metrics, and Artificial Intelligence Collaboration Record**  
-> Agnitia Hackathon 2026
+> SURYA Platform 2026
 
 ---
 

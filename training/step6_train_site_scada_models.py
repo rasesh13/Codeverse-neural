@@ -11,7 +11,7 @@ Trains:
      - Compared against Cubic Aerodynamic Power Curve baseline.
 
 Artifacts saved to:
-  D:\\codes\\model files for agnitia hack it\\site_models\\
+  D:\\codes\\model files for surya\\site_models\\
 """
 import json
 import time
@@ -25,8 +25,8 @@ import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 import xgboost as xgb
 
-SITE_DATA_DIR = Path(r"D:\codes\datasets for agnitia hack it\site_scada")
-MODEL_OUT_DIR = Path(r"D:\codes\model files for agnitia hack it\site_models")
+SITE_DATA_DIR = Path(r"D:\codes\datasets for surya\site_scada")
+MODEL_OUT_DIR = Path(r"D:\codes\model files for surya\site_models")
 MODEL_OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 

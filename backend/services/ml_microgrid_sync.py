@@ -24,7 +24,7 @@ from backend.db.repositories.twin_repo import TwinRepository
 from backend.models.base import utc_now
 from backend.models.digital_twin import Asset
 from backend.models.telemetry import AssetCurrentState, TelemetryPoint, TelemetryQuality
-from backend.services.agnitia_ml_forecaster import ml_forecaster
+from backend.services.surya_ml_forecaster import ml_forecaster
 from backend.services.decision_manager import DecisionManager
 from backend.services.digital_twin_store import CampusAggregate, DigitalTwinStore
 from backend.ws import ws_manager
@@ -223,7 +223,8 @@ class MLMicrogridSyncService:
 
         await session.flush()
 
-        # 3. Compute updated campus aggregate
+        # 3. Compute updated campus aggregate and load asset metadata for the live payload.
+        assets = await repo.get_site_assets(site_id=site_id)
         raw_states = await repo.get_all_asset_states(site_id=site_id)
         campus_agg = store.compute_campus_aggregates(site_id=site_id, asset_states=raw_states, captured_at=now)
 
@@ -238,18 +239,29 @@ class MLMicrogridSyncService:
         await session.commit()
 
         # 5. Broadcast updated twin & cycle over WebSocket
+        assets = await repo.get_site_assets(site_id=site_id)
+        solar_total = flow_summary["total_solar_kw"]
+        wind_total = flow_summary["total_wind_kw"]
+        tot_gen = flow_summary["total_generation_kw"]
+        tot_load = flow_summary["total_demand_kw"]
+        batt_power = flow_summary["net_battery_kw"]
+        net_balance = flow_summary["net_balance_kw"]
+        grid_power = flow_summary["grid_import_kw"] if net_balance <= 0 else flow_summary["grid_export_kw"]
+        setpoints = asset_setpoints
         try:
             site_payload = {
                 "id": site_id,
                 "site_id": site_id,
                 "name": "VIT Bhopal University (Kothri Kalan Microgrid)",
                 "aggregates": {
-                    "total_solar_generation_kw": solar_total,
-                    "total_wind_generation_kw": wind_total,
-                    "total_renewable_generation_kw": tot_gen,
-                    "total_campus_demand_kw": tot_load,
-                    "total_battery_power_kw": batt_power,
-                    "net_grid_exchange_kw": -grid_power if net_balance > 0 else grid_power,
+                    "total_solar_generation_kw": flow_summary["total_solar_kw"],
+                    "total_wind_generation_kw": flow_summary["total_wind_kw"],
+                    "total_renewable_generation_kw": flow_summary["total_generation_kw"],
+                    "total_campus_demand_kw": flow_summary["total_demand_kw"],
+                    "total_battery_power_kw": flow_summary["net_battery_kw"],
+                    "net_grid_exchange_kw": (
+                        flow_summary["grid_import_kw"] - flow_summary["grid_export_kw"]
+                    ),
                     "average_battery_soc_percent": campus_agg.average_battery_soc_percent or 75.0,
                     "data_freshness_status": "live_predicted",
                 },
@@ -264,7 +276,7 @@ class MLMicrogridSyncService:
                         "state": {
                             "asset_id": a.id,
                             "operational_status": "online",
-                            "active_power_kw": setpoints.get(a.id, 0.0),
+                            "active_power_kw": asset_setpoints.get(a.id, 0.0),
                             "energy_kwh": 0.0,
                             "soc_percent": 75.0,
                             "voltage_v": 415.0,

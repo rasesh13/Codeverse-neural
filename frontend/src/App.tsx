@@ -136,6 +136,12 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
     setActiveTab(id);
     localStorage.setItem(ACTIVE_TAB_KEY, id);
     window.scrollTo({ top: 0 });
+    setTimeout(() => {
+      const btn = navRef.current?.querySelector(`[data-tab-id="${id}"]`);
+      if (btn) {
+        btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+    }, 50);
   };
 
   useEffect(() => {
@@ -180,12 +186,12 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
       <div className="pointer-events-none fixed inset-x-0 top-0 z-0 h-72 bg-[radial-gradient(ellipse_at_top_right,rgba(14,165,233,0.08),transparent_60%)]" />
 
       {/* Extruded Neumorphic Top Navigation Dock */}
-      <header className="sticky top-0 z-40 bg-[#e4ebf5]/90 px-3 pt-3 pb-2 backdrop-blur-xl sm:px-6 lg:px-8">
-        <div className="surya-neu-surface mx-auto max-w-[1600px] px-4 py-3 sm:px-5 space-y-3">
+      <header className="sticky top-0 z-40 bg-[#e4ebf5]/90 px-3 pt-3.5 pb-2.5 backdrop-blur-xl sm:px-6 lg:px-8">
+        <div className="surya-neu-surface mx-auto max-w-[1600px] px-5 py-3.5 sm:px-6 space-y-3.5">
           <div className="flex items-center justify-between gap-4">
             {/* Logo & Platform Identity */}
             <div className="flex items-center gap-3">
-              <SuryaMark size={36} className="rounded-xl shadow-[-3px_-3px_7px_rgba(255,255,255,0.9),3px_3px_7px_rgba(162,177,198,0.5)]" />
+              <SuryaMark size={38} className="rounded-xl shadow-[-3px_-3px_7px_rgba(255,255,255,0.9),3px_3px_7px_rgba(162,177,198,0.5)]" />
               <div className="leading-tight">
                 <div className="font-display text-lg font-bold tracking-tight text-[#0f172a]">
                   SURYA
@@ -210,16 +216,16 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
             </div>
 
             {/* Status, Clock, Notifications & User Pill */}
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
               <div
-                className={`hidden items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold shadow-[-3px_-3px_7px_rgba(255,255,255,0.85),3px_3px_7px_rgba(162,177,198,0.45)] sm:flex ${status.pill}`}
+                className={`hidden items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold shadow-[-3px_-3px_7px_rgba(255,255,255,0.85),3px_3px_7px_rgba(162,177,198,0.45)] sm:flex whitespace-nowrap ${status.pill}`}
               >
-                <span className={`h-2 w-2 rounded-full ${status.dot}`} />
+                <span className={`h-2 w-2 rounded-full flex-shrink-0 ${status.dot}`} />
                 <span>{statusLabel}</span>
               </div>
 
-              <div className="hidden items-center gap-1.5 text-sm font-semibold tabular-nums text-[#0f172a] md:flex">
-                <Clock className="h-4 w-4 text-slate-500" strokeWidth={1.5} />
+              <div className="hidden items-center gap-1.5 text-xs font-semibold tabular-nums text-[#0f172a] md:flex whitespace-nowrap">
+                <Clock className="h-3.5 w-3.5 text-slate-500 flex-shrink-0" strokeWidth={1.5} />
                 <span>{clock} IST</span>
               </div>
 
@@ -364,9 +370,10 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
                 return (
                   <button
                     key={item.id}
+                    data-tab-id={item.id}
                     onClick={() => selectTab(item.id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`group relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold transition-all duration-200 ${
+                    className={`group relative flex flex-shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold tracking-normal transition-all duration-200 ${
                       isActive
                         ? 'surya-neu-pill-dark text-[#ffffff]'
                         : 'text-[#475569] hover:bg-[#ecf1f9]/70 hover:text-[#0f172a]'

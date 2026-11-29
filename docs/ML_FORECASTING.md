@@ -17,7 +17,7 @@ Forecast horizons span **24 to 48 hours** at 1-hour resolution, providing **Quan
 
 ## 2. Feature Engineering & Numerical Weather Prediction (NWP)
 
-Feature transformation is implemented in [`training/step2_train_models.py`](../training/step2_train_models.py) and [`backend/services/agnitia_ml_forecaster.py`](../backend/services/agnitia_ml_forecaster.py).
+Feature transformation is implemented in [`training/step2_train_models.py`](../training/step2_train_models.py) and [`backend/services/surya_ml_forecaster.py`](../backend/services/surya_ml_forecaster.py).
 
 ### 2.1 Astronomical & Solar Geometry Features
 - **Solar Zenith Angle**: Evaluated using campus latitude ($\phi = 23.08^\circ\text{N}$ for Bhopal) and solar declination:
@@ -83,7 +83,7 @@ Models are evaluated on holdout campus SCADA datasets using five core metrics:
 ## 5. Fallback Mechanisms & Runtime Limitations
 
 ### 5.1 Weather API Caching
-The Open-Meteo API is queried with an in-memory 60-second Time-To-Live (TTL) cache (`backend/services/agnitia_ml_forecaster.py`). If the API is unreachable, the cached forecast is extended.
+The Open-Meteo API is queried with an in-memory 60-second Time-To-Live (TTL) cache (`backend/services/surya_ml_forecaster.py`). If the API is unreachable, the cached forecast is extended.
 
 ### 5.2 Analytical Diurnal Fallback
 If pre-trained model files are not found (for instance, on cloud deployments where external training directories are omitted), the service automatically executes its **Analytical Diurnal Fallback Engine**:
@@ -93,5 +93,5 @@ If pre-trained model files are not found (for instance, on cloud deployments whe
 - **P10/P90 Multipliers**: Computed as $-12\%$ and $+12\%$ of median expectation, ensuring consistent quantile envelope behavior without runtime exceptions.
 
 ### 5.3 Documented Technical Limitations
-1. **Local Model Directory Dependency**: Model training scripts in `training/` save serialized `.joblib` files to `D:\codes\model files for agnitia hack it`. When deployed in container environments without this mounted volume, the forecaster runs in the verified analytical fallback mode.
+1. **Local Model Directory Dependency**: Model training scripts in `training/` save serialized `.joblib` files to `D:\codes\model files for surya`. When deployed in container environments without this mounted volume, the forecaster runs in the verified analytical fallback mode.
 2. **Sudden Cloud Cover (Ramp Events)**: Hourly resolution NWP data may lag sub-hourly cloud formation events (e.g. monsoon squalls). In production, Modbus inverter telemetry updates override the forecast every 3 seconds.

@@ -191,7 +191,7 @@ def train_models():
             pred = np.clip(m.predict(X_test), 0.0, cap * 1.05)
             lgb_preds[q] = pred
 
-            # Save under both naming conventions expected by agnitia_ml_forecaster
+            # Save under both naming conventions expected by surya_ml_forecaster
             joblib.dump(m, REGIONAL_DIR / f"{region_id}_{target}_{q}.joblib")
             joblib.dump(m, REGIONAL_DIR / f"{region_id}_{target}_lgb_{q}.joblib")
             print(f"  Saved checkpoint: {region_id}_{target}_{q}.joblib")

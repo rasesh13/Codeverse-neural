@@ -1,11 +1,11 @@
 from pathlib import Path
 from typing import Dict, List, Optional
 from pydantic import BaseModel, Field
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.db.database import get_db, get_session_maker
-from backend.services.agnitia_ml_forecaster import ForecastResponse, RegionInfo, ml_forecaster
+from backend.services.surya_ml_forecaster import ForecastResponse, RegionInfo, ml_forecaster
 from backend.services.ml_microgrid_sync import ml_sync_service
 from training.step5_test_and_train_custom_region import train_and_evaluate_region
 
@@ -39,11 +39,23 @@ async def list_available_regions():
 
 
 @router.get("/48h", response_model=ForecastResponse)
-async def get_48h_forecast(region_id: str = "central_india_mp_bhopal"):
+async def get_48h_forecast(
+    region_id: str = "central_india_mp_bhopal",
+    horizon_hours: int = Query(48, ge=1, le=336, description="Forecast horizon in hours (24h to 336h / 14 days)"),
+):
     """Retrieve 48-hour hourly forecasts comparing Baseline vs ML (LightGBM & XGBoost P10/P50/P90)
     for VIT Bhopal University (Kothri Kalan Microgrid).
     """
-    return ml_forecaster.forecast_48h(region_id=region_id)
+    return ml_forecaster.forecast_horizon(region_id=region_id, horizon_hours=horizon_hours)
+
+
+@router.get("/multi-horizon", response_model=ForecastResponse)
+async def get_multi_horizon_forecast(
+    region_id: str = "central_india_mp_indore",
+    horizon_hours: int = Query(336, ge=1, le=336, description="Forecast horizon in hours (up to 336h / 14 days)"),
+):
+    """Retrieve 10-day to 14-day (240h-336h) multi-horizon hourly forecasts powered by live NWP & LightGBM."""
+    return ml_forecaster.forecast_horizon(region_id=region_id, horizon_hours=horizon_hours)
 
 
 @router.get("/metrics")
@@ -93,7 +105,10 @@ async def train_new_region(payload: TrainRegionRequest):
 @router.get("/site-metrics")
 async def get_site_sensor_metrics():
     """Retrieve fine-grained inverter and turbine sensor benchmarks (Plant 1 Inverter & Commercial Wind Turbine)."""
-    site_metrics_file = Path(r"D:\codes\model files for agnitia hack it\site_models\site_evaluation_metrics.json")
+    from backend.services.surya_ml_forecaster import MODEL_DIR
+    site_metrics_file = MODEL_DIR / "site_models" / "site_evaluation_metrics.json"
+    if not site_metrics_file.exists():
+        site_metrics_file = Path(r"D:\codes\model files for surya\site_models\site_evaluation_metrics.json")
     if site_metrics_file.exists():
         import json
         with open(site_metrics_file, "r") as f:

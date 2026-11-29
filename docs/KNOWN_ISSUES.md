@@ -23,7 +23,7 @@ Per strict security practices, no raw secrets or passwords are reproduced here. 
 ### 2.1 Python Static Analysis (`ruff check backend tests`)
 - **Status**: 140 errors reported.
 - **Root Cause**:
-  - `E501` (Line too long $> 100$ characters): Found in `backend/services/ml_microgrid_sync.py`, `backend/services/scheduler.py`, `backend/services/agnitia_ml_forecaster.py`, and test files.
+  - `E501` (Line too long $> 100$ characters): Found in `backend/services/ml_microgrid_sync.py`, `backend/services/scheduler.py`, `backend/services/surya_ml_forecaster.py`, and test files.
   - `I001` (Unsorted import blocks): Unsorted import statements in recently added ML synchronization and regional validation tests.
   - `F401` (Unused imports): A small number of unused imports in test suites.
 - **Impact**: Code formatting and style only; **zero runtime logic or functional defects**.
@@ -41,7 +41,7 @@ Per strict security practices, no raw secrets or passwords are reproduced here. 
 ## 3. Runtime & Architectural Observations
 
 ### 3.1 External Model Directory Path Dependency
-- **Observation**: In `backend/services/agnitia_ml_forecaster.py`, the constant `MODEL_DIR` is set to `Path(r"D:\codes\model files for agnitia hack it")`.
+- **Observation**: In `backend/services/surya_ml_forecaster.py`, the constant `MODEL_DIR` is set to `Path(r"D:\codes\model files for surya")`.
 - **Behavior**: On cloud deployments, Linux servers, or Docker containers where this host-specific Windows path does not exist, the service cleanly catches the `FileNotFound` exception and switches to its built-in **Analytical Diurnal Fallback Engine** with live Open-Meteo weather ingestion.
 - **Remediation**: Package lightweight pre-trained model `.joblib` files inside the repository (e.g. `backend/models/weights/`) or fetch from cloud object storage (S3 / GCS) via signed URLs.
 

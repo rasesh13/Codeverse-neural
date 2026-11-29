@@ -20,7 +20,7 @@ const INITIAL_DEMO_ALERTS: SystemAlert[] = [
     severity: 'warning',
     title: 'High Solar Generation Window — Curtailment Risk',
     description: 'LightGBM 24h forecast predicts solar generation reaching 188.0 kW (exceeding daytime campus base load of 145 kW). Curtailment risk without active BESS storage.',
-    source: 'Agnitia ML Forecast Engine',
+    source: 'SURYA ML Forecast Engine',
     metric_name: 'forecast_solar_peak_kw',
     current_value: 188.0,
     threshold_value: 160.0,
@@ -32,7 +32,7 @@ const INITIAL_DEMO_ALERTS: SystemAlert[] = [
     severity: 'warning',
     title: 'Rapid Wind Ramp-Down Alert',
     description: 'Multi-horizon aerodynamic forecast detects >30% hourly drop from 43.6 kW to 9.5 kW at T+6h. Storage buffer discharge required to prevent deficit.',
-    source: 'Agnitia ML Forecast Engine',
+    source: 'SURYA ML Forecast Engine',
     metric_name: 'forecast_wind_ramp_rate',
     current_value: -34.2,
     threshold_value: -30.0,
@@ -61,7 +61,9 @@ const INITIAL_DEMO_ALERTS: SystemAlert[] = [
     current_value: 18.2,
     threshold_value: 20.0,
     created_at: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
-    is_acknowledged: false,
+    is_acknowledged: true,
+    acknowledged_at: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
+    acknowledged_by: 'bess_recharge_auto',
   },
   {
     id: 'alt-003',
@@ -87,7 +89,7 @@ export const Alerts: React.FC = () => {
 
   // Fetch forecast alerts from the live backend
   useEffect(() => {
-    fetch('/api/v1/forecast/48h?region_id=central_india_mp_bhopal')
+    fetch('/api/v1/forecast/48h?region_id=central_india_mp_indore')
       .then((r) => r.json())
       .then((data) => {
         if (data?.alerts && data.alerts.length > 0) {
@@ -100,7 +102,7 @@ export const Alerts: React.FC = () => {
                 severity: fAlert.severity as AlertSeverity,
                 title: fAlert.title,
                 description: `${fAlert.message} Recommended Action: ${fAlert.recommended_action}`,
-                source: 'Agnitia ML Forecast Engine',
+                source: 'SURYA ML Forecast Engine',
                 metric_name: fAlert.target === 'solar' ? 'forecast_solar_kw' : 'forecast_wind_kw',
                 current_value: 185.0,
                 created_at: fAlert.timestamp || new Date().toISOString(),

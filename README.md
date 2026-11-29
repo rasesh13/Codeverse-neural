@@ -2,7 +2,7 @@
 
 SURYA is an energy-management platform for campus microgrids. It keeps a live digital twin of a campus (solar, wind, battery storage, buildings, grid), forecasts renewable generation with ML models driven by live weather, and runs an explainable cost-and-carbon optimiser every few seconds. Results are delivered to a web console, a 3D campus simulator and an Android alerts app.
 
-The reference deployment models **VIT Bhopal University**: 300 kW solar, 120 kW wind, 2 × 125 kW battery units, three buildings and an 11 kV grid feeder. The project was built for the Agnitia Hackathon 2026.
+The reference deployment models **VIT Bhopal University**: 300 kW solar, 120 kW wind, 2 × 125 kW battery units, three buildings and an 11 kV grid feeder.
 
 ## Problem and objectives
 
@@ -82,8 +82,8 @@ spec.md, PLAN.md  Original specification and plan (historical)
 **Prerequisites:** Python 3.11 or 3.12, Node.js 22, Git. Details: [docs/installation-and-setup.md](docs/installation-and-setup.md).
 
 ```bash
-git clone https://github.com/rasesh13/Agnitia-hack-it.git
-cd Agnitia-hack-it
+git clone https://github.com/rasesh13/Codeverse-neural.git
+cd Codeverse-neural
 
 # Backend (from the repository root)
 python -m venv .venv
@@ -158,4 +158,4 @@ See [docs/contributing.md](docs/contributing.md) for the workflow, coding conven
 
 ## License
 
-There is no `LICENSE` file in the repository. The previous README stated: "Proprietary and Confidential. Developed for Agnitia Hackathon 2026." Ask the repository owner before reusing the code.
+There is no `LICENSE` file in the repository. The previous README stated: "Proprietary and Confidential." Ask the repository owner before reusing the code.

@@ -55,7 +55,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   const accent = accentFor(iconColor);
   return (
     <div
-      className="surya-neu-surface group relative flex flex-col justify-between overflow-hidden p-5 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5"
+      className="surya-neu-surface group relative flex flex-col justify-between overflow-hidden p-5 sm:p-6 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5"
       style={{ '--accent': accent } as React.CSSProperties}
     >
       {/* Subtle ambient accent glow */}
