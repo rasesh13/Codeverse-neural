@@ -1,0 +1,60 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#94a3b8', 'primaryTextColor': '#0f172a', 'lineColor': '#334155', 'secondaryColor': '#f1f5f9', 'tertiaryColor': '#fef3c7'}}}%%
+flowchart LR
+    subgraph Routers["API & WS Routers (backend/api/, backend/ws/)"]
+        RA["routes_auth.py"]
+        RT["routes_twin.py"]
+        RF["routes_forecast.py\n(Unauthenticated)"]
+        RD["routes_decisions.py"]
+        RC["routes_control.py"]
+        RS["routes_settings.py"]
+        RE["routes_export.py"]
+        RH["routes_health.py"]
+        RWS["routes_ws.py"]
+    end
+
+    subgraph Services["Domain Services (backend/services/)"]
+        AUTH["auth_crypto.py\ngoogle_identity.py"]
+        DM["DecisionManager\n(decision_manager.py)"]
+        SCHED["DecisionScheduler\n(scheduler.py)"]
+        OPT["DispatchOptimizer\nCostOptimizer / CarbonOptimizer\nReliabilityGuard / ForecastEngine"]
+        UNWIRED_OPT["BatteryScheduler\nVNMOptimizer / LoadAdvisor\n(Not wired at runtime)"]
+        MLSYNC["MLMicrogridSyncService\n(ml_microgrid_sync.py)"]
+        MLFC["SuryaMLForecaster\n(surya_ml_forecaster.py)"]
+        EXP["ExportService\n(export_service.py)"]
+        TWIN["DigitalTwinStore\n(digital_twin_store.py)"]
+        QUAL["TelemetryQuality\n(telemetry_quality.py)"]
+    end
+
+    subgraph Adapters["Hardware Adapters (backend/adapters/) — NOT WIRED"]
+        ADP["RESTAdapter / ModbusAdapter\nMQTTAdapter / StubAdapter"]
+    end
+
+    subgraph Data["Repositories & Models (backend/db/, backend/models/)"]
+        REPOS["UserRepository\nTwinRepository\nDecisionRepository"]
+        MODELS["SQLAlchemy 2 Models\n(14 Tables)"]
+        DB[("PostgreSQL / SQLite")]
+    end
+
+    RA --> AUTH --> REPOS
+    RT --> TWIN --> REPOS
+    RT --> MLSYNC
+    RF --> MLFC
+    RF --> MLSYNC
+    RD --> REPOS
+    RC --> SCHED
+    RC --> REPOS
+    RS --> REPOS
+    RE --> EXP --> REPOS
+    RH --> SCHED
+    RWS --> SCHED
+
+    SCHED --> DM
+    DM --> OPT
+    DM -.->|"Configs not passed from DB"| UNWIRED_OPT
+    MLSYNC --> MLFC
+    MLSYNC --> REPOS
+
+    ADP -.->|"Implemented & tested, not invoked"| QUAL
+    ADP -.->|"Not wired into scheduler"| TWIN
+
+    REPOS --> MODELS --> DB
