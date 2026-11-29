@@ -1,0 +1,49 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#94a3b8', 'primaryTextColor': '#0f172a', 'lineColor': '#334155', 'secondaryColor': '#f1f5f9', 'tertiaryColor': '#fef3c7'}}}%%
+flowchart LR
+    subgraph Browser["Browser (Client Tier)"]
+        WEB["Web Console SPA\nReact 18 + Vite 5\n(No URL Router; localStorage tab)"]
+        SIM["3D Campus Simulator\nReact 19 + Three.js\n(/simulator/index.html?embed=1)"]
+        WEB -.->|"iframe embed (postMessage unconsumed)"| SIM
+    end
+
+    subgraph Android["Android Device"]
+        MOB["SURYA Ops App\nCapacitor 8 + React 19\n(On-device alert rules)"]
+    end
+
+    subgraph BackendProc["FastAPI Single-Worker Process (Uvicorn)"]
+        REST["REST API Routers\n(/api/v1/*, /health)"]
+        WSHUB["WebSocketManager (/ws)\nIn-Memory Connection Set"]
+        SCHED["DecisionScheduler\n10s Asyncio Loop\n(In-Memory E-Stop Flag)"]
+        STREAM["MLMicrogridSyncService\n3s Asyncio Stream\n(Bypasses E-Stop Flag)"]
+        ML["SuryaMLForecaster\nD:\\codes\\... or DummyQuantileModel"]
+    end
+
+    DB[("PostgreSQL 16 (Prod)\nSQLite aiosqlite (Dev)\n14 Tables")]
+
+    subgraph Ext["External APIs"]
+        OM["Open-Meteo\napi.open-meteo.com"]
+        G["Google JWKS\nwww.googleapis.com"]
+        WTTR["wttr.in"]
+    end
+
+    subgraph Legend["Status Legend"]
+        S1["Solid: Active Runtime"]
+        S2["Dashed: Unconsumed / Unwired"]
+        S3["Dotted: Fallback / Placeholder"]
+    end
+
+    WEB -->|"HTTPS / JSON + JWT Bearer"| REST
+    WEB -->|"WS /ws?token=JWT"| WSHUB
+    MOB -->|"HTTP REST Polling (10s)"| REST
+
+    REST -->|"Async ORM"| DB
+    SCHED -->|"Reads/Writes Cycles & Logs"| DB
+    SCHED -->|"Broadcasts decision_cycle"| WSHUB
+    STREAM -->|"Reads Weather & P50"| ML
+    STREAM -->|"Writes TelemetryPoint & AssetState"| DB
+    STREAM -.->|"apply_ml_prediction WS (NameError D1)"| WSHUB
+
+    ML -->|"HTTPS JSON (60s TTL)"| OM
+    REST -->|"HTTPS JWKS Verify"| G
+    SIM -->|"Browser Fetch"| WTTR
+    SIM -.->|"Fallback Fetch"| OM
